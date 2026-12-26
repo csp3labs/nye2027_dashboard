@@ -1,0 +1,9 @@
+<body style="margin:0"><canvas id=c width=3250 height=2350></canvas><script type="module">
+const D=await(await fetch('geo/flat.json')).json(),c=document.getElementById('c'),x=c.getContext('2d'),s=.25;
+x.fillStyle='#0a2f6b';x.fillRect(0,0,3250,2350);x.translate(1625,1175);x.scale(s,-s);x.lineJoin=x.lineCap='round';
+const path=p=>{p.forEach((q,i)=>x[i?'lineTo':'moveTo'](q[0],q[1]))},fill=(L,col)=>{x.fillStyle=col;x.beginPath();L.forEach(p=>{path(p);x.closePath()});x.fill('nonzero')};
+fill(D.l,'#0c1436');fill(D.w,'#0a2f6b');x.strokeStyle='rgba(57,194,255,.55)';x.lineWidth=30;x.beginPath();D.l.forEach(p=>{path(p);x.closePath()});x.stroke();
+x.fillStyle='#18245c';for(const p of D.b){x.beginPath();path(p);x.fill()}
+const st=(k,w,col)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();D.r.filter(r=>r[0]===k).forEach(r=>path(r[1]));x.stroke()};
+st(0,5,'#223478');st(1,10,'#3558c4');st(2,26,'rgba(47,109,255,.3)');st(2,12,'#4f8dff');st(3,44,'rgba(47,140,255,.35)');st(3,17,'#8fc6ff');st(3.5,40,'rgba(154,72,255,.5)');st(3.5,13,'#e2c4ff');window.ready=1;
+</script>

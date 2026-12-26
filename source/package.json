@@ -1,0 +1,6 @@
+{
+  "name": "nye-2027-build",
+  "private": true,
+  "description": "Tools for rebuilding the NYE 2027 pages",
+  "dependencies": { "gridstack": "14.1.1" }
+}

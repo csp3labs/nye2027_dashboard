@@ -1,0 +1,4 @@
+import {chromium} from 'playwright-core';import fs from 'fs';
+const S=JSON.parse(fs.readFileSync('views.json')),only=process.argv.slice(2);
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+await Promise.all(Object.entries(S).filter(([n])=>!only.length||only.includes(n)).map(async([n,o])=>{const p=await b.newPage({viewport:{width:o.v.w,height:o.v.h}});p.on('pageerror',e=>console.log('ERR',n,e.message));await p.goto('http://localhost:8123/city.html?k='+o.k+'&v='+encodeURIComponent(JSON.stringify(o.v))+'&p='+encodeURIComponent(JSON.stringify(o.p)));await p.waitForFunction('window.ready',null,{timeout:55000});await p.screenshot({path:`geo/${n}.png`});const t=await p.title();fs.writeFileSync(`geo/${n}.pins.json`,t);console.log(n,t)}));await b.close();

@@ -1,0 +1,21 @@
+# kickoff launch page v2: launch.src.html + holo.js + three.iife.js + holo.json + pictures -> launch.html
+# usage: python3 mklaunch.py <brand_src folder> <out.html> [dashboard file name]   (photos: photos/bgc-1.jpg, bgc-2.jpg, bgc-3.jpg (upright), moa-1.jpg, mkt-1.jpg ...; an optional credit in photos/bgc-1.txt ...)
+import sys,io,base64,os,glob,json
+from PIL import Image
+brand,out=sys.argv[1:3];dash=sys.argv[3] if len(sys.argv)>3 else 'index.html'
+uri=lambda b,t:f'data:{t};base64,'+base64.b64encode(b).decode()
+def web(im,q):
+    f=io.BytesIO();im.save(f,'WEBP',quality=q);return uri(f.getvalue(),'image/webp')
+def pic(p,h):
+    a=Image.open(f'{brand}/{p}').convert('RGBA');return web(a.resize((round(a.width*h/a.height),h),Image.LANCZOS),92)
+R=lambda p:open(p).read()
+V={'@FONT@':uri(open('font.woff2','rb').read(),'font/woff2'),'@GLOBE@':pic('globe.png',160),'@HUAWEI@':pic('huawei.png',200),'@CSP@':pic('csp3.png',320),'@DASH@':dash,'@FILM@':base64.b64encode(open('opti-film.mp4','rb').read()).decode(),'@DATA@':json.dumps({**json.load(open('holo.json')),'luz':json.load(open('luzon.json'))},separators=(',',':')),'@HOLO@':R('holo.js'),'@THREE@':R('three.iife.js').replace('</script','<\\/script')}
+for k in('bgc','moa','mkt'):
+    L=[]
+    for p in sorted(glob.glob(f'photos/{k}-*.jpg')):
+        c=p[:-4]+'.txt';L.append({'src':uri(open(p,'rb').read(),'image/jpeg'),'credit':R(c).strip() if os.path.exists(c) else ''})
+    V[f'@PH_{k.upper()}@']=json.dumps(L).replace('<','\\u003c')
+s=R('launch.src.html')
+for k,v in V.items():
+    assert k in s,k;s=s.replace(k,v)
+open(out,'w').write(s);print(out,len(s))

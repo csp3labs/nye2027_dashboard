@@ -1,0 +1,9 @@
+node_modules/
+source/.work/
+source/out/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+.env*

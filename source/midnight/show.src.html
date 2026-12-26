@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome 2027 midnight show</title>
+<meta name="claude:search" content="Welcome 2027 midnight show: a two and a half minute New Year animation for a big 16:9 screen, played when the countdown reaches zero. Golden sparks form 2027 over a night skyline with fireworks, then a wheel of the twelve Chinese zodiac animals turns from the Horse to the Goat, and Globe and Huawei well wishes follow. Play, pause and jump to a scene.">
+<style>
+@font-face{font-family:"Red Hat Display";src:url(@FONT@) format("woff2");font-weight:300 900}
+@font-face{font-family:Animals;src:url(@ANIMALS@)}
+@font-face{font-family:Chars;src:url(@CHARS@)}
+:root{--u:min(100vw/1920,100vh/1080);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#04050f}
+body{color:#fffaf0;font:700 16px/1.25 "Red Hat Display","Segoe UI",system-ui,sans-serif}
+/* the picture: always 16:9, as large as the screen allows. Every size inside is in --u, 1/1920 of its width */
+#show{position:fixed;left:50%;top:50%;width:calc(1920*var(--u));height:calc(1080*var(--u));translate:-50% -50%;overflow:hidden;background:#04050f;user-select:none;-webkit-user-select:none}
+#gl,#glow,.shade,.flash{position:absolute;inset:0;width:100%;height:100%}
+#glow{filter:blur(calc(14*var(--u)));mix-blend-mode:screen;opacity:.8}
+.shade{background:linear-gradient(transparent 60%,rgba(3,4,18,.72));opacity:0}
+.flash{background:radial-gradient(circle at 50% 42%,#fff,#ffe9b0 35%,#ff9d3c 90%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.cap{position:absolute;visibility:hidden;font-weight:900;line-height:1.08;letter-spacing:-.018em;text-wrap:balance;text-shadow:0 0 calc(26*var(--u)) rgba(20,4,10,.75),0 calc(3*var(--u)) calc(8*var(--u)) rgba(20,4,10,.7)}
+.cap span{display:inline-block;white-space:pre}
+.cap small{display:block;margin-top:.32em;font-size:.56em;font-weight:700;line-height:1.2;letter-spacing:-.005em;color:#ffe3a6}
+.mid{left:0;width:100%;text-align:center}
+.zh{font-family:Chars,"Noto Serif TC",serif;letter-spacing:.06em;color:#ffd978}
+/* the partners' logos in their own colours, on a light strip, as on the dashboard */
+.brand{--b:var(--u);position:absolute;left:50%;top:0;visibility:hidden;height:calc(148*var(--b));padding:0 calc(20*var(--b)) 0 calc(40*var(--b));display:flex;align-items:center;gap:calc(30*var(--b));border-radius:calc(38*var(--b));background:linear-gradient(100deg,#fff,#eef2ff);box-shadow:0 0 calc(60*var(--b)) rgba(255,214,140,.5);white-space:nowrap}
+.brand .gl{height:calc(82*var(--b))}.brand i{width:calc(3*var(--b));height:calc(92*var(--b));background:#1b469d;opacity:.35}.brand .bg{height:calc(134*var(--b))}
+.brand p{display:grid;justify-items:center;gap:calc(8*var(--b));font-size:calc(31*var(--b));font-weight:800;line-height:1;letter-spacing:.02em;color:#0a1a4f}.brand p img{height:calc(76*var(--b))}
+.credit{position:absolute;right:calc(26*var(--u));bottom:calc(16*var(--u));font-size:calc(20*var(--u));font-weight:500;color:#a9b4cf;visibility:hidden}
+/* preview controls: they hide while the show plays */
+#start{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:rgba(4,5,15,.55)}
+#start h1{font-size:clamp(30px,4.4vw,72px);line-height:1.05;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 20px #04050f}
+#start p{font-size:clamp(16px,1.5vw,24px);max-width:44ch;text-shadow:0 1px 10px #04050f}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#go{padding:18px 38px;border-radius:16px;font-size:clamp(18px,1.6vw,28px);font-weight:800;color:#3a0508;background:linear-gradient(#ffe7a4,#ffb846)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px max(12px,2vw) 14px;display:grid;gap:8px;background:linear-gradient(transparent,rgba(4,5,15,.9) 40%);transition:opacity .35s}
+.hide #bar{opacity:0;pointer-events:none}.hide{cursor:none}
+#bar div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+#bar button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.14);font-size:15px}#bar button[aria-current=true]{background:#ffc65a;color:#3a0508}
+#seek{width:100%;height:24px;accent-color:#ffc65a}
+/* on an upright phone there is room below the picture, so the controls stay */
+body.pick #bar{opacity:1;pointer-events:auto}.pick #seek,.pick #start{display:none}.pick #chips{flex-wrap:wrap;justify-content:center}.pick{cursor:auto}
+@media(max-aspect-ratio:1){#start[hidden]~#bar{opacity:1;pointer-events:auto}}
+.embed #bar,.embed #start{display:none}[hidden]{display:none!important}
+</style></head><body class="hide">
+<main id="show"><canvas id="gl"></canvas><canvas id="glow"></canvas><div class="shade" id="shade"></div>
+<div id="caps"></div>
+<div class="brand" id="brand"><img class="gl" alt="Globe" src="@GLOBE@"><i></i><p><img alt="" src="@HUAWEI@">HUAWEI</p><img class="bg" alt="CSP3, Comprehensive Strategic Partnership 2026" src="@CSP@"></div>
+<p class="credit" id="credit">© OpenStreetMap, Overture Maps</p><div class="flash" id="flash"></div></main>
+<section id="start"><h1>Welcome 2027 midnight show</h1><p id="note">Preview. It starts with the last ten seconds of the countdown, then plays for two and a half minutes.</p><button id="go" disabled>Getting ready</button></section>
+<nav id="bar" aria-label="Preview controls"><input id="seek" type="range" step="0.1" aria-label="Time in the show"><div id="chips"></div></nav>
+<script>/* three.js 0.170.0, MIT licence, https://threejs.org */
+@THREE@</script>
+<script>const MAPDATA=@DATA@;</script>
+<script>@HOLO@</script>
+<script>@ART@</script>
+<script>@ICONS@
+@GOATS@</script>
+<script>@SPARKS@</script>
+<script>
+{
+/* ============ SETTINGS ============ times are seconds after midnight */
+const END=150,LEAD=10,SPARKS=46000;
+/* the goat of the zodiac scene, A to F, see goats.js. CHOICES=true makes the page that shows them one by one */
+const GOAT='C',CHOICES=false;
+/* the well wishes, one after another, each with its picture made of sparks: tower, home, helmet or summit */
+const WISHES=[
+ ['tower','May 2027 bring stronger signals and closer connections'],
+ ['home','Good health and good fortune to every Filipino family'],
+ ['helmet','Thank you to every engineer and crew member on duty tonight'],
+ ['summit','To new heights together, Globe and Huawei']];
+const PLACES=[['bgc','Bonifacio Global City'],['moa','Mall of Asia'],['mkt','Ayala Triangle, Makati']];
+/* when each part starts */
+const P={places:16,wheel:37,horse:45,goat:51,head:56,duo:76,logos:82,wishes:92,finale:124},WISH=(P.finale-P.wishes)/WISHES.length,SITE=(P.wheel-P.places)/3;
+/* words on the screen: from, to, text, place on the 1920 x 1080 sheet and size. A new line in smaller letters follows the | */
+const CAPS=[
+ [2.2,9,'Happy New Year!',{mid:1,y:770,s:150}],
+ [9.4,15.4,'Manigong Bagong Taon!',{mid:1,y:770,s:136}],
+ ...PLACES.map(([,n],i)=>[P.places+i*SITE+.8,P.places+(i+1)*SITE-.3,'Happy New Year|'+n,{x:90,y:790,s:112}]),
+ [P.horse-.4,P.goat-.5,'Thank you, Year of the Horse',{mid:1,y:850,s:104}],
+ [P.goat+.6,P.head-.4,'Welcome, Year of the Goat',{mid:1,y:850,s:112}],
+ [P.head+2,P.head+10.5,'羊年大吉',{x:1030,y:270,s:190,zh:1}],
+ [P.head+3,P.head+10.5,'Great fortune in the Year of the Goat',{x:1030,y:540,s:96,w:850}],
+ [P.head+11,P.duo-.6,'Kind, creative, patient and loyal|The Lunar New Year begins on February 6, 2027',{x:1030,y:330,s:104,w:850}],
+ [P.logos+1.2,P.wishes-.4,'Congratulations, Globe and Huawei!|Strategic partners, welcoming 2027 together',{mid:1,y:740,s:102}],
+ ...WISHES.map(([,w],i)=>[P.wishes+i*WISH+1,P.wishes+(i+1)*WISH-.3,w,{x:880,y:360,s:102,w:950}]),
+ [P.finale+4,END-3,'Happy New Year!|From all of us at Globe and Huawei',{mid:1,y:625,s:128}]];
+const SCENES=[['Countdown',-LEAD],['Midnight',0],['Three cities',P.places],['Zodiac wheel',P.wheel],['Year of the Goat',P.head],['Globe and Huawei',P.duo],['Well wishes',P.wishes],['Finale',P.finale]];
+
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=v=>{v=cl(v);return v*v*(3-2*v)},out=v=>1-(1-cl(v))**4,mix=(a,b,k)=>a+(b-a)*k,span=(t,a,b,f=1)=>ease((t-a)/f)*(1-ease((t-b)/f));
+/* captions: words arrive one by one */
+const caps=CAPS.map(([a,b,text,o])=>{const e=document.createElement('p');e.className='cap'+(o.mid?' mid':'')+(o.zh?' zh':'');e.style.cssText=`top:calc(${o.y}*var(--u));font-size:calc(${o.s}*var(--u));`+(o.mid?'':`left:calc(${o.x}*var(--u));width:calc(${o.w||1700}*var(--u))`);if(o.zh)e.lang='zh-Hant';
+ const words=(s,to)=>(o.zh?[...s]:s.split(' ')).map((w,i,l)=>{const q=document.createElement('span');q.textContent=w;to.append(q);if(i<l.length-1&&!o.zh)to.append(' ');return q}),[big,sub]=text.split('|'),list=words(big,e);if(sub){const s=document.createElement('small');list.push(...words(sub,s));e.append(s)}$('caps').append(e);return{a,b,e,list,on:false}});
+const drawCaps=t=>{for(const c of caps){const on=t>=c.a&&t<c.b+.1;if(on!==c.on){c.on=on;c.e.style.visibility=on?'visible':'hidden'}if(!on)continue;const gone=ease((t-c.b+.6)/.6);c.e.style.opacity=1-gone;
+ c.list.forEach((s,i)=>{const k=(t-c.a-i*.11)/.8,q=out(k);s.style.opacity=cl(k*1.8);s.style.transform=q>=1?'none':`translateY(${(1-q)*.42}em) scale(${1+(1-q)*.18})`})}};
+
+let H=null,S=null,L=[],pick=null;const herd={};const at=(t0,d,s,o={})=>L.push({t0,d,s,...o});
+/* which picture the sparks make, and when. d: seconds to get there; burst: how far they scatter on the way; sway: they turn a little, to show depth */
+const build=()=>{S=makeSparks(SPARKS);const G=S.shape,air=G(null,{embers:1500}),cold=['#ffffff','#a8dcff','#4f9dff'];
+ at(-99,1,air);
+ for(let i=LEAD;i>0;i--)at(-i,.5,G(()=>ART.num(''+i,960,790,560,cold),{thick:60,ember:[.5,.75,1]}),{burst:120});
+ at(0,.75,G(null,{ball:1250,by:60}));
+ at(.8,1.5,G(()=>ART.num('2027',960,640,440),{deep:60,w:1300,thick:40,fire:.10,dens:2.1}),{burst:160,sway:.16});
+ at(P.places-1,2.4,air,{burst:300});
+ const wheel=G(()=>ART.wheel(960,540,400,176),{top:1,cx:960,cy:540,big:4,thin:1.5});/* it is drawn small enough to sample whole, then moved and enlarged */
+ {const k=2.05,p=wheel.p,q=wheel.q;for(let i=0;i<SPARKS;i++)if(q[i*4+3]>-.5){p[i*3]*=k;p[i*3+1]=p[i*3+1]*k-600}wheel.o.cy=1140;wheel.size=4.6}
+ at(P.wheel,2.6,wheel,{burst:420,spin:t=>{const a=out((t-P.wheel)/(P.horse-P.wheel));return-(Math.PI*2*(a-1)+Math.PI+Math.PI/6*(t<P.goat-1.4?0:1-Math.exp(-(t-P.goat+1.4)*2.6)*Math.cos((t-P.goat+1.4)*5)))}});
+ const goat=k=>G(()=>GOATS[k][1](520,535,860),{cx:520,cy:540,w:860,deep:k==='A'?150:60,thick:30,fire:k==='A'?.17:.09});
+ at(P.head,2.8,goat(GOAT),{burst:380,sway:.2});
+ if(CHOICES){const e=L.at(-1);pick=k=>{e.s=herd[k]??=goat(k);run(P.head-.6);for(const b of $('chips').children)b.setAttribute('aria-current',b.dataset.k===k)};L.push({t0:1e9});return}
+ at(P.duo-.5,2.2,G(null,{embers:0,ball:1}),{burst:900,sync:1});
+ const loop=G(()=>ART.loop(960,400,800,270),{cy:400,thick:46,run:(x,y)=>Math.atan2(y-400,x-960)/6.283+1});
+ at(P.duo-.4,3.4,loop,{burst:520,sway:.12});
+ WISHES.forEach(([k],i)=>at(P.wishes+i*WISH-.3,2,G(()=>ART.icon[k](460,590,640),{cx:460,thick:40,deep:40,w:640,run:(x,y)=>1-y/1080}),{burst:260,sway:.28}));
+ at(P.finale-.3,.9,G(null,{ball:1300,by:120}));
+ at(P.finale+1.5,2.3,G(()=>ART.num('2027',960,545,390),{deep:60,w:1200,thick:40,fire:.12,dens:2.1}),{burst:160,sway:.16});
+ at(END-3,3,air,{burst:300});
+ L=L.filter(e=>!e.sync)};if(CHOICES){document.body.classList.add('pick');document.title='Goat choices for the midnight show'}
+
+const brand=$('brand');
+const plate=t=>{const a=span(t,P.logos,P.finale-1,.9),b=span(t,P.finale+6,END-2.4,.9),on=a>0||b>0;brand.style.visibility=on?'visible':'hidden';if(!on)return;let s,y;
+ if(b>0){s=.95;y=960}else{const k=ease((t-P.wishes+.8)/1.6);s=mix(1.62,.92,k)*mix(.8,1,a);y=mix(400,130,k)}
+ brand.style.opacity=b||a;brand.style.setProperty('--b',`calc(${s.toFixed(4)}*var(--u))`);brand.style.transform=`translate(-50%,-50%) translateY(calc(${y.toFixed(1)}*var(--u)))`};
+
+/* the whole picture at second t */
+const draw=t=>{
+ drawCaps(t);plate(t);
+ let i=0;while(i<L.length-1&&L[i+1].t0<=t)i++;const b=L[i],a=L[Math.max(0,i-1)],m=cl((t-b.t0)/b.d);
+ S.set(a.s,b.s,calm?ease(m):m,{burst:calm?0:b.burst||0,sa:a.spin?.(t)||0,sb:b.spin?.(t)||0,sway:calm?0:mix(a.sway||0,b.sway||0,ease(m))*Math.sin(t*.7),dim:t>END-1.5?1-ease((t-END+1.5)/1.5):1});
+ const red=span(t,P.wheel-1.2,P.duo-.2,1.4),duo=ease((t-P.duo+.6)/1.6)*(1-ease((t-P.finale+.6)/1.2)),B=S.BU,A=Math.max(red,duo,t<P.duo||t>P.finale?0:1,.42*(span(t,1.2,P.places-.6,1.4)+span(t,P.finale+1.2,END-2.5,1.4)));
+ B.uA.value=A;const sum=red+duo||1;B.uRed.value=red/sum;B.uDuo.value=duo/sum*(1-.42*ease((t-P.wishes)/2));B.uX.value=-.82*ease((t-P.head)/2.6);B.uMeet.value=ease((t-P.duo-1.5)/3);
+ const fin=t>P.finale;S.LU.uLs.value=fin?1:0;S.LU.uLa.value=fin?span(t,P.finale+2,END-2.5,2)*.9:span(t,P.wheel+.4,P.duo-1.2,1.6);
+ const over=R=>S.draw(R,t+20),base={over,u:$('show').clientHeight/1080};
+ const s=(t-P.places)/SITE;
+ if(A>.995)H.only(over);
+ else if(s>=0&&s<3){const j=s|0,l=(s-j)*SITE;H.draw(PLACES[j][0],t+20,{...base,k:l/SITE,up:1,boom:calm?-1:l,far:[1.12,1.3,1.12][j]-.12*l/SITE,at:[1060,[690,800,700][j]]})}
+ else{const f=t>=P.finale-2,l=f?t-P.finale:t;H.draw('city',t+20,{...base,k:f?1-cl((l+2)/(END-P.finale+2)):cl((t+LEAD)/(P.places+LEAD)),boom:calm||l<0||t<-1?-1:l+(f?.6:.55),far:f?1.12:1.3-.22*ease((t+5)/12),at:[960,760]})}
+ /* one flash of light at midnight, a softer one at each change of place and at the finale */
+ let fl=0;for(const[x,v]of[[0,.95],[P.places,.55],[P.places+SITE,.5],[P.places+SITE*2,.5],[P.finale,.6]]){const q=t-x;if(q>-.12)fl=Math.max(fl,v*(q<0?1+q/.12:Math.exp(-q*3.2)))}
+ $('flash').style.opacity=calm?0:fl;$('shade').style.opacity=span(t,P.places,P.wheel-1,.6);const map=t>=P.places&&t<P.wheel-1,own='CD'.includes(GOAT)&&!CHOICES&&t>P.head+2&&t<P.duo-.6,cr=$('credit'),w=own?'Goat adapted from Skoll, game-icons.net, CC BY 3.0':'© OpenStreetMap, Overture Maps';if(cr.textContent!==w)cr.textContent=w;cr.style.visibility=map||own?'visible':'hidden'};
+
+/* ============ PLAYING ============ */
+let t=-LEAD,play=false,last=0,live=null,idle=0,ended=false;const embed=location.hash==='#auto'||parent!==self&&window.name==='nye-celebrate',root=document.body;
+const chips=$('chips'),seek=$('seek');seek.min=-LEAD;seek.max=END;seek.value=-LEAD;
+const pause=document.createElement('button');chips.append(pause);
+for(const[n,x]of SCENES){const b=document.createElement('button');b.textContent=n;b.dataset.t=x;b.onclick=()=>{b.blur();run(x)};chips.append(b)}
+{const f=document.createElement('button');f.textContent='Full screen';f.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>f.hidden=true);f.hidden=!document.fullscreenEnabled;chips.append(f)}
+const label=()=>{pause.textContent=play?'Pause':'Play'};
+const wake=()=>{root.classList.remove('hide');idle=performance.now()};
+const run=(x,zero)=>{if(!S)return;live=zero??null;if(x!=null)t=x;ended=false;play=true;$('start').hidden=true;last=0;label();wake()};
+const hold=()=>{play=false;live=null;label();wake()};
+pause.onclick=()=>play?hold():run(ended?-LEAD:null);$('go').onclick=()=>run(-LEAD);
+seek.oninput=()=>{t=+seek.value;live=null;ended=false;$('start').hidden=true;draw(t);wake()};
+for(const e of['pointermove','pointerdown','focusin'])addEventListener(e,()=>{if($('start').hidden)wake()});
+addEventListener('keydown',e=>{if(e.target.matches?.('button,input')&&e.key!=='Escape')return;if(e.key===' '||e.key==='Enter'){e.preventDefault();play?hold():run(ended?-LEAD:null)}});
+/* the dashboard loads this page ahead of time in a frame named nye-celebrate, and is told 'nye:show-ready' once the 3D graphics work.
+   It then sends {nye:'celebrate',at,zero}. at: seconds from midnight (-10 at 11:59:50 PM, more than 0 if it is late). zero: midnight on Date.now()'s clock; worked out from at if left out. From then on the show
+   follows the real clock, so a slow computer skips pictures but never runs behind. {nye:'celebrated'} is sent back when it is over */
+const tell=m=>parent!==self&&parent.postMessage(m,'*');let asked=null;
+addEventListener('message',e=>{if(e.data?.nye!=='celebrate')return;const x=Number.isFinite(e.data.at)?e.data.at:-LEAD,z=Number.isFinite(e.data.zero)?e.data.zero:Date.now()-x*1000;if(window.NYE)run((Date.now()-z)/1000,z);else asked=z});
+const tick=now=>{requestAnimationFrame(tick);const dt=last?now-last:0;last=now;if(!play){if(!embed&&!$('start').hidden)draw(-60+now/1000%40);return}
+ if(CHOICES&&t>P.duo-1.4){t=P.head-.6}t=live===null?t+Math.min(dt,500)/1000:(Date.now()-live)/1000;if(dt)H.pace(dt);if(t>=END){t=END;play=false;ended=true;label();wake();tell({nye:'celebrated'})}
+ draw(t);if(!root.classList.contains('hide')){seek.value=t;let c=null;for(const b of chips.querySelectorAll('[data-t]')){b.removeAttribute('aria-current');if(+b.dataset.t<=t)c=b}c?.setAttribute('aria-current','true');if(play&&now-idle>3000)root.classList.add('hide')}};
+Promise.all([['900 20px "Red Hat Display"','2'],['700 20px Animals','🐐'],['900 20px Chars','羊']].map(([f,c])=>document.fonts.load(f,c))).then(()=>{H=makeHolo($('gl'),$('glow'),MAPDATA);build();label();if(embed)root.classList.add('embed');
+ $('go').textContent='Play the show';$('go').disabled=false;/* every kind of scene is drawn once now, so that none of them stutters the first time */for(const x of CHOICES?[60]:[1,18,25,32,48,60,86,95,135,-LEAD])draw(x);window.NYE={draw,run,L,now:()=>t};if(location.hash==='#test'){$('start').hidden=true;return}if(CHOICES){chips.replaceChildren(...Object.keys(GOATS).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=k+'. '+GOATS[k][0];b.onclick=()=>{b.blur();pick(k)};return b}));requestAnimationFrame(tick);pick('B');return}requestAnimationFrame(tick);tell('nye:show-ready');if(asked!==null)run((Date.now()-asked)/1000,asked);else if(location.hash==='#auto')run(-LEAD)}).catch(e=>{console.error(e);$('note').textContent='This browser could not start the 3D graphics. Open the page in Chrome or Edge on a computer with graphics turned on.';$('go').hidden=true});
+}
+</script></body></html>
