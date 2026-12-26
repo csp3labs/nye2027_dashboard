@@ -50,9 +50,8 @@ line("const add=()=>{const f=FEED","const add=()=>{for(let k=0;k<FEED.length&&FE
 sub(" box(FEED[at]);move=rail"," at=rail.firstChild.n;box(FEED[at]);move=rail")
 sub("const done=move;at=(at+1)%FEED.length;rail.firstChild.remove()","const done=move;rail.firstChild.remove()")
 sub("rz=setTimeout(()=>{move.onfinish=null;move.cancel();rail.replaceChildren();made=at;crawl()},250)});","rz=setTimeout(refeed,250)});\nfunction refeed(){if(!move)return;move.onfinish=null;move.cancel();rail.replaceChildren();made=at;crawl()}")
-sub("const advance=()=>{front=(front+1)%3;if(front)return place();const r=route();goTo(r[(r.indexOf(loc)+1)%r.length])};","""const advance=()=>{const has=(l,o)=>!REAL||TESTED[l][o].length||!tested(l); /* operators without a test here do not come to the front */
- for(let f=front+1;f<3;f++)if(has(loc,f)){front=f;return place()}
- const r=route(),l=r[(r.indexOf(loc)+1)%r.length];front=Math.max(0,[0,1,2].findIndex(o=>has(l,o)));goTo(l)};""")
+sub("const advance=()=>{front=(front+1)%3;if(front)return place();const r=route();goTo(r[(r.indexOf(loc)+1)%r.length])};","""/* all three operators always take their turn, also those without a test here: otherwise the phones stand still while the sheet has only a few answers */
+const advance=()=>{front=(front+1)%3;if(front)return place();const r=route(),l=r[(r.indexOf(loc)+1)%r.length];l===loc?place():goTo(l)};""")
 # ---- export and highlight preview ----
 sub("sample=!LINK.good;","sample=!REAL;")
 sub("DATA.forEach((d,l)=>d.ops.forEach((o,i)=>o.speed.forEach(","DATA.forEach((d,l)=>d.ops.forEach((o,i)=>seenAt(l,o)&&o.speed.forEach(")

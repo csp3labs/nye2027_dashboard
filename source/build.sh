@@ -2,7 +2,7 @@
 # Rebuilds the three pages into source/out/. The pages in the top folder are not touched.
 # Usage: bash build.sh <version number>     (first: npm install, pip install -r requirements.txt)
 set -euo pipefail
-version=${1:?Give the version number, for example: bash build.sh 57}
+version=${1:?Give the version number, for example: bash build.sh 58}
 here=$(cd "$(dirname "$0")" && pwd); work="$here/.work"; out="$here/out"
 [ -d "$here/node_modules/gridstack" ] || { echo "Run npm install in source/ first."; exit 1; }
 rm -rf "$work"; mkdir -p "$work" "$out"
