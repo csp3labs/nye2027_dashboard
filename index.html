@@ -341,6 +341,10 @@ html.mob,.mob body{height:auto;overflow:visible}.mob body{overflow-x:clip}
 .tick .o em{display:none}.part .tick .o em,.tick .part em{display:block;font-style:normal;font-size:calc(26*var(--u));font-weight:800;letter-spacing:0;line-height:1;padding:calc(5*var(--u)) calc(9*var(--u));border:calc(2.5*var(--u)) solid #4d2600;border-radius:calc(9*var(--u));color:#4d2600}
 .mob .part .tick .o em,.mob.part .tick .o em{font-size:calc(17*var(--u));padding:calc(3*var(--u)) calc(6*var(--u));border-width:calc(2*var(--u));border-radius:calc(6*var(--u))}
 
+/* ---- a new result: five slow blinks, less than one a second ---- */
+.bk{position:absolute!important;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;background:#fff3cf}.ph.fresh .bk{animation:bk 1.25s ease-in-out 5}@keyframes bk{45%,55%{opacity:.36}}
+@media(prefers-reduced-motion:reduce){.ph.fresh .bk{animation:none}}
+
 /* ---- phone view, additions ---- */
 .mob .menu .brg{width:calc(64*var(--u));height:calc(64*var(--u))}
 .mob .sd{justify-content:center}
@@ -371,7 +375,7 @@ try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&
 <section class="tile tick" id="tick" aria-label="Latest results from all test spots"><div class="lb" id="tkl"></div><div class="vw"><div class="rn" id="tkr"></div></div><div class="name">Ticker<small>latest results, all spots</small></div></section>
 <aside class="tile drawer" id="drawer" aria-label="Filters and controls"><header>Filters and controls<button id="shut" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1L1 13"/></svg></button></header>
 <div class="cols"><div class="col"><h4>Show tests from</h4><div class="fms" id="fms"><button type="button" data-f="date" aria-expanded="false" aria-controls="fml"><span>All dates</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><button type="button" data-f="hour" aria-expanded="false" aria-controls="fml"><span>All hours</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><div class="fml" id="fml" role="group" hidden></div></div><div class="fmr"><p class="note" id="fmn" role="status"></p><div class="opt"><button type="button" id="fmc" hidden>Clear</button></div></div><h4>Cycle through</h4><div class="opt" id="fAr"></div><h4>Test location</h4><div class="opt" id="fLoc"></div><h4>In front</h4><div class="opt" id="fOp"></div><h4>Network</h4><div class="opt one" id="fNet"><button data-n="" aria-pressed="true">All</button><button data-n="4G" aria-pressed="false">LTE</button><button data-n="5G" aria-pressed="false">5G</button></div>
-</div><div class="col"><h4>Controls</h4><div class="opt"><button id="auto" aria-pressed="true">Auto cycle</button><button id="run" aria-pressed="true">Move ticker</button><button id="sch" aria-pressed="true">Show chat</button><button id="snd" aria-pressed="true">Clock sound</button><button id="full" aria-pressed="false">Full screen</button><button id="demo">Try highlight</button><button id="smp" aria-pressed="false">Sample data</button><button id="blocks" aria-pressed="false">Tile names only</button></div>
+</div><div class="col"><h4>Controls</h4><div class="opt"><button id="auto" aria-pressed="true">Auto cycle</button><button id="run" aria-pressed="true">Move ticker</button><button id="sch" aria-pressed="true">Show chat</button><button id="snd" aria-pressed="true">Sound</button><button id="full" aria-pressed="false">Full screen</button><button id="demo">Try highlight</button><button id="smp" aria-pressed="false">Sample data</button><button id="blocks" aria-pressed="false">Tile names only</button></div>
 <h4>Connections</h4><ul class="cn" id="cn"></ul>
 <h4>Results and picture</h4><div class="opt"><button id="xls">Export sheet</button><button id="gs">Go to GSheet</button><button id="png">Save as PNG</button></div><p class="note" id="gsn"></p>
 <h4>Event</h4><div class="opt"><a id="lp" href="launch.html">Launch page</a><button id="reh">Try last minute</button></div><p class="note ver" id="ver"></p></div></div></aside><div class="toast" id="toast" role="status"></div><button id="stop" hidden>Stop the preview</button>
@@ -462,7 +466,7 @@ addEventListener('resize',()=>setTimeout(()=>names(shown),300));document.fonts.r
 /* when the shown test was sent in; empty when that operator has no test here yet */
 const seenAt=(l,o)=>REAL?lastOf(l,OPS.indexOf(o.name))?.when:WHEN[l],stampOf=(f,l,o)=>{const w=seenAt(l,o);return w?f.format(w):''};
 /* one operator, one phone */
-const panel=(o,loc)=>`<div class="case t-${o.name.toLowerCase()}"><i class="btn vol"></i><i class="btn pow"></i><div class="scn">${isSample(loc,OPS.indexOf(o.name))?'<b class="stg">Sample</b>':''}<div class="bar"><time><span>${stampOf(dayOf,loc,o)}</span><span>${stampOf(timeOf,loc,o)}</span></time><i></i>${signal(RAD(o,loc))}</div><div class="hd"><h3 class="op"><img src="${LOGO[o.name]}" alt="${o.name}"></h3><div><span${LOCS[loc].length>12?' style="font-size:.86em"':''}>${PIN}${LOCS[loc]}</span><em>PCI</em> ${has(RAD(o,loc)[3])}</div></div>
+const panel=(o,loc)=>`<div class="case t-${o.name.toLowerCase()}"><i class="btn vol"></i><i class="btn pow"></i><div class="scn"><i class="bk"></i>${isSample(loc,OPS.indexOf(o.name))?'<b class="stg">Sample</b>':''}<div class="bar"><time><span>${stampOf(dayOf,loc,o)}</span><span>${stampOf(timeOf,loc,o)}</span></time><i></i>${signal(RAD(o,loc))}</div><div class="hd"><h3 class="op"><img src="${LOGO[o.name]}" alt="${o.name}"></h3><div><span${LOCS[loc].length>12?' style="font-size:.86em"':''}>${PIN}${LOCS[loc]}</span><em>PCI</em> ${has(RAD(o,loc)[3])}</div></div>
  <div class="a grow"><div class="k">${KEY}</div>${o.speed.map((r,i)=>`<div class="row">${logo(r.test)}<div class="v d dl">${VT('DL')}${N(r.down)}</div>${spark(past(o,i,loc),r.test)}<div class="e"><div class="v ul">${VT('UL')}${N(r.up)}</div>${spark(past(o,i,loc,"up"),r.test,"up")}<div class="v pg">${VT('PING')}${N(r.ping)}</div></div></div>`).join('')}</div><div class="two">${state('Apps',o.apps.slice(0,4))}${state('Services',o.apps.slice(4))}</div>${mini(o)}<i class="home"></i></div></div>`;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),COL={Smart:'var(--smart)',Globe:'var(--globe)',DITO:'var(--dito)'},avg=(o,k)=>{const v=o.speed.map(r=>r[k]).filter(x=>x!=null);return v.length?v.reduce((t,x)=>t+x,0)/v.length:null};
 const mob=()=>document.documentElement.classList.contains('mob');
@@ -514,7 +518,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 63, Dec 27, 2026, 11:43 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 64, Dec 28, 2026, 12:14 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -544,7 +548,7 @@ const resultState=()=>DEMO&&SAMPLES?['',SAMPLES<LOCS.length*OPS.length?'Real res
 /* the line beside the phones, and the list in the menu while it is open */
 const status=()=>{const r=resultState(),e=$('#sd');const s=!REAL||DEMO&&SAMPLES>0;e.className='sd '+(s?'smp':r[0]);put(e.lastChild,s?$('#screen').classList.contains('part')?'Some are\nsamples':'Sample data':r[1].replace(/^(Synced|Last sync) /,'$1\n'));
  if(!$('#drawer').classList.contains('open'))return;const c=$('#cts').textContent,L=[['Internet',...(navigator.onLine?['ok','Connected']:['bad','No connection'])],['Results sheet',r[0],r[1]+(LINK.skipped&&!DEMO?`, ${LINK.skipped} skipped`:'')],
-  ['Video feed',LINK.video,{ok:'Playing',bad:'Stopped'}[LINK.video]||'Not connected'],['Clock sound',...soundState()],['Live chat',...(c==='Live'?['ok','Connected']:/^(Reconnecting|No form link|Not sent)$/.test(c)?['bad',c]:['','This device only'])]];
+  ['Video feed',LINK.video,{ok:'Playing',bad:'Stopped'}[LINK.video]||'Not connected'],['Sound',...soundState()],['Live chat',...(c==='Live'?['ok','Connected']:/^(Reconnecting|No form link|Not sent)$/.test(c)?['bad',c]:['','This device only'])]];
  const h=L.map(([n,k,t])=>`<li class="${k}"><i></i>${n}<span>${t}</span></li>`).join('');if(status.h!==h)$('#cn').innerHTML=status.h=h};
 /* rows: every result in the sheet, as {loc, op, when, speed, apps, radio}. The newest one per place and operator goes on the phones, the older ones into the sparklines */
 const EMPTY=()=>({speed:TESTS.map(()=>({down:null,up:null,ping:null})),apps:APPS.map(n=>[n,null]),radio:['','','','']});
@@ -597,7 +601,10 @@ const viaGoogle=async()=>{const base=`https://docs.google.com/spreadsheets/d/${S
  return new Promise((ok,no)=>{const cb='rs'+Date.now(),el=document.createElement('script'),stop=(f,v)=>{clearTimeout(t);el.remove();window[cb]=()=>{};f(v)},t=setTimeout(()=>stop(no,new Error('timed out')),12000);window[cb]=d=>d?.status==='ok'?stop(ok,[d.table.cols.map(c=>c.label),...d.table.rows.map(r=>r.c.map(c=>c?String(c.f??c.v??''):''))]):stop(no,new Error('not shared'));el.onerror=()=>stop(no,new Error('blocked'));el.src=base+'gviz/tq?headers=1&tqx=out:json;responseHandler:'+cb+end;document.head.append(el)})};
 let misses=0;const readSheet=async()=>{try{sync(readRows(await(window.claude?.use?viaClaude():viaGoogle())));misses=0}catch(e){if(++misses>1||!LINK.good)syncFailed()}setTimeout(readSheet,(document.hidden?4:1)*(misses>2?2:1)*(window.claude?.use?2:1)*READ)};
 /* runs five times a second with the clock */
-const shine=()=>{if(booting||document.hidden)return;const now=Date.now();[...$('#phones').children].forEach((p,i)=>{const n=NEWS[loc][i];if(n.came){if(now-n.came<STALE)n.till=now+GLOW;n.came=0}p.classList.toggle('fresh',n.till>now)})};
+const ding=()=>{const d=(MIDNIGHT-now())/1000;if(!SOUND.on||showing||d<=60&&d>-400||Date.now()-(ding.at||0)<3000)return;ding.at=Date.now();wakeSound();const c=SOUND.ctx;
+ if(c?.state!=='running'){if(!ding.told)setTimeout(()=>{if(SOUND.ctx?.state!=='running'){ding.told=true;toast('Click anywhere to turn on the sound',9000)}},300);return}
+ const t=c.currentTime+.02;[[1174.7,.15,1.5],[2349.3,.04,.8],[3520,.015,.4]].forEach(([f,v,l])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(c.destination);o.start(t);o.stop(t+l+.05)});ding.n=(ding.n||0)+1};
+const shine=()=>{let lit=false;if(booting||document.hidden)return;const now=Date.now();[...$('#phones').children].forEach((p,i)=>{const n=NEWS[loc][i];if(n.came){if(now-n.came<STALE){n.till=now+GLOW;lit=true}n.came=0}p.classList.toggle('fresh',n.till>now)});if(lit)ding()};
 /* the menu's preview: made-up numbers for the operator in front, then the next one each time */
 let tries=0;
 const preview=()=>{const op=(front+tries++)%3;if(REAL){Object.assign(NEWS[loc][op],{came:Date.now(),till:0});return shine()} /* real numbers are never replaced */
@@ -697,7 +704,7 @@ const SHOW='celebrate.html',LOAD=150,LATE_JOIN=20;
 let ahead=0; /* the preview moves the clock ahead by this much */
 const now=()=>Date.now()+ahead,isMark=x=>x>=60&&x<=600&&x%60===0||x>=10&&x<60&&x%10===0;
 const SOUND={on:true,ctx:null};try{SOUND.on=localStorage.getItem('nye_sound')!=='0'}catch{}$('#snd').setAttribute('aria-pressed',SOUND.on);
-const wakeSound=()=>{try{if(!SOUND.ctx){SOUND.ctx=new AudioContext();SOUND.ctx.onstatechange=()=>{if(SOUND.ctx.state==='running'&&/^Click anywhere/.test($('#toast').textContent))toast('Clock sound is on',2500)}}if(SOUND.ctx.state!=='running')SOUND.ctx.resume().catch(()=>{})}catch{}};
+const wakeSound=()=>{try{if(!SOUND.ctx){SOUND.ctx=new AudioContext();SOUND.ctx.onstatechange=()=>{if(SOUND.ctx.state==='running'&&/^Click anywhere/.test($('#toast').textContent))toast('Sound is on',2500)}}if(SOUND.ctx.state!=='running')SOUND.ctx.resume().catch(()=>{})}catch{}};
 ['pointerdown','pointerup','keydown'].forEach(k=>addEventListener(k,wakeSound,true));
 const soundState=()=>!SOUND.on?['','Off']:SOUND.ctx?.state==='running'?['ok','Ready']:['bad','Click the page once'];
 /* one clear tone; higher in the last minute */
@@ -709,7 +716,7 @@ const flash=high=>{const e=$('#fx');e.classList.toggle('last',!!high);e.getAnima
 let left=null,frame=null,ready=false,showing=false,asked=0;
 const lastMinutes=x=>{const was=left;left=x;if(booting)return;
  if(was!==null&&was>x&&was-x<4)for(let m=was-1;m>=x;m--)if(isMark(m)){beep(m<60);flash(m<60);break}
- if(!ahead&&SOUND.on&&x>10&&x<=1200&&SOUND.ctx?.state!=='running'){if(Date.now()-asked>15000){asked=Date.now();wakeSound();setTimeout(()=>{if(SOUND.ctx?.state!=='running')toast('Click anywhere to turn on the clock sound',14000)},300)}}
+ if(!ahead&&SOUND.on&&x>10&&x<=1200&&SOUND.ctx?.state!=='running'){if(Date.now()-asked>15000){asked=Date.now();wakeSound();setTimeout(()=>{if(SOUND.ctx?.state!=='running')toast('Click anywhere to turn on the sound',14000)},300)}}
  const gone=(now()-MIDNIGHT)/1000;
  if(showing&&gone>400)return endShow(); /* never stuck on the show */
  if(!frame&&gone>-LOAD&&gone<LATE_JOIN&&!lastMinutes.done)loadShow();
@@ -856,7 +863,7 @@ if(BACK.chat===false)$('#sch').click();if(typeof BACK.draft==='string')$('#ctt')
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='8b158be219',CHECK=60000;
+const BUILD='7535642a89',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
