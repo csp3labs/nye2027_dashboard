@@ -85,7 +85,7 @@ h1{margin-top:calc(16*var(--u));font-size:calc(88*var(--u));line-height:1.2;lett
 .boot:not(.load) .helm{animation:gone .5s calc(var(--boot) - .5s) both}@keyframes gone{to{opacity:0}}
 .sweep{left:0;width:100%;height:calc(170*var(--u));top:0;background:linear-gradient(transparent,rgba(90,205,255,.05) 40%,rgba(120,225,255,.34) 97%,#d9f8ff)}
 .boot:not(.load) .sweep{animation:sweep 2.1s 2s cubic-bezier(.5,0,.5,1) 2 alternate both}
-@keyframes sweep{from{transform:translateY(calc(-190*var(--u)))}to{transform:translateY(calc(1090*var(--u)))}}
+@keyframes sweep{from{transform:translateY(calc(-190*var(--u)))}to{transform:translateY(calc((var(--h) + 10)*var(--u)))}}
 
 /* ---- the Opti film inside the power-up. The reactor melts into it. LAND seconds after the press its last picture, the finished logo, shrinks to a disc of light and the reactor closes round it ---- */
 .dim{position:absolute;inset:0;background:#01030b;opacity:0}
@@ -121,13 +121,23 @@ h1{margin-top:calc(16*var(--u));font-size:calc(88*var(--u));line-height:1.2;lett
 .pin b{position:absolute;left:50%;bottom:calc(100% + 10*var(--u));translate:-50% 0;white-space:nowrap;font-size:calc(46*var(--u));font-weight:800;text-shadow:0 0 calc(12*var(--u)) var(--bg),0 0 calc(12*var(--u)) var(--bg)}
 .pin small{position:absolute;left:50%;top:calc(100% + 8*var(--u));translate:-50% 0;white-space:nowrap;font-size:calc(36*var(--u));font-weight:800;color:#7dffc4;text-shadow:0 0 calc(12*var(--u)) var(--bg),0 0 calc(12*var(--u)) var(--bg);opacity:0}
 .pin.on small{opacity:1;transition:opacity .3s .85s}
-.area{position:absolute;width:0;height:0;opacity:0;font-size:calc(40*var(--u));font-weight:800;line-height:1;text-shadow:0 0 calc(12*var(--u)) var(--bg),0 0 calc(12*var(--u)) var(--bg),0 0 calc(5*var(--u)) var(--bg)}
-.area::before{content:"";position:absolute;left:calc(-10*var(--u));top:calc(-10*var(--u));width:calc(20*var(--u));height:calc(20*var(--u));border-radius:50%;background:var(--amber);box-shadow:0 0 calc(18*var(--u)) var(--amber)}
-.area b{position:absolute;top:calc(-21*var(--u));left:calc(26*var(--u));white-space:nowrap}.area.left b{left:auto;right:calc(26*var(--u))}
-.area.on{opacity:1}.area.on b{animation:slip .4s cubic-bezier(.2,.8,.2,1) both}.area.on::before{animation:lock .45s cubic-bezier(.2,.9,.2,1),live .4s .8s forwards}
-@keyframes live{to{background:#7dffc4;box-shadow:0 0 calc(18*var(--u)) #7dffc4}}
+/* while the map is close to one place: a larger mark round its crowd, its name large, and only this one */
+.pins.near .pin:not(.hot){opacity:0!important;transition:opacity .2s}.pin.hot{width:calc(430*var(--u));height:calc(330*var(--u));margin:calc(-165*var(--u)) 0 0 calc(-215*var(--u));background-size:13% calc(6*var(--u)),calc(6*var(--u)) 17%}
+.pin.hot b{font-size:calc(92*var(--u));font-weight:900;line-height:1}.pin.hot small{opacity:0!important}
+.pins.sum .pin small{color:#ffd08a;font-size:calc(52*var(--u))}.pins.sum .pin.on small{transition:none}
+/* how many people are expected there */
+.who{left:calc(1420*var(--u));top:calc(690*var(--u));width:calc(960*var(--u));margin-left:calc(-480*var(--u));opacity:0;transition:opacity .3s;line-height:1;text-shadow:0 0 calc(14*var(--u)) var(--bg),0 0 calc(14*var(--u)) var(--bg)}
+.who.on{opacity:1}.who b{display:block;font-size:calc(190*var(--u));font-weight:900;letter-spacing:-.03em;color:#ffd08a;filter:drop-shadow(0 0 calc(22*var(--u)) rgba(255,170,70,.55))}
+.who span{display:block;font-size:calc(62*var(--u));font-weight:800}.who small{display:block;margin-top:calc(16*var(--u));font-size:calc(32*var(--u));font-weight:600;color:#bfe6f7}
+.area{position:absolute;width:0;height:0;opacity:0;transition:opacity .4s;color:var(--c)}
+.area::before{content:"";position:absolute;left:calc(-9*var(--u));top:calc(-9*var(--u));width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:#fff;box-shadow:0 0 calc(20*var(--u)) calc(4*var(--u)) var(--c)}
+.area i{position:absolute;height:calc(4*var(--u));margin-top:calc(-2*var(--u));transform-origin:0 50%;background:var(--c)}
+.area p{position:absolute;display:grid;gap:calc(5*var(--u));white-space:nowrap;line-height:1;translate:0 -50%;font-weight:800;text-shadow:0 0 calc(12*var(--u)) var(--bg),0 0 calc(12*var(--u)) var(--bg),0 0 calc(5*var(--u)) var(--bg)}
+.area.left p{translate:-100% -50%;text-align:right}.area b{font-size:calc(38*var(--u));color:var(--ink)}.area small{font-size:calc(28*var(--u))}
+.area.on{opacity:1}.area.on p{animation:slip .5s .1s cubic-bezier(.2,.8,.2,1) both}
+.area.near b{font-size:calc(52*var(--u))}.area.near small{font-size:calc(38*var(--u))}.area.zone b{font-size:calc(42*var(--u));line-height:1.08}.area.zone small{font-size:calc(46*var(--u))}
 .count .area{opacity:0;transition:opacity .2s}.far .pin{opacity:0;transition:opacity .3s}
-.count .pin{opacity:0;transition:opacity .2s}
+.count .pin{opacity:0;transition:opacity .2s}.count .who,.far .who{opacity:0}
 .credit{right:calc(26*var(--u));bottom:calc(18*var(--u));font-size:calc(20*var(--u));font-weight:500;color:#8fb9cf}
 
 /* ---- glass panes with photos of past celebrations. They fly in one after the other over the hologram ---- */
@@ -197,18 +207,23 @@ body.part iframe{animation:come var(--open) cubic-bezier(.3,0,.2,1) both}
 @keyframes flash2{0%{opacity:0;animation-timing-function:ease-in}30%,35%{opacity:1;animation-timing-function:cubic-bezier(.3,0,.4,1)}}
 /* ---- only with PHONE_VIEW on, on an upright phone: the dial above, the hologram below ---- */
 .tall{--w:1080;--h:1920;
-.top{top:calc(110*var(--u))}h1{font-size:calc(116*var(--u));line-height:1;white-space:normal}.sub{margin-top:calc(20*var(--u));font-size:calc(48*var(--u))}
-.dial{left:calc(540*var(--u));top:calc(960*var(--u));scale:1.15}.load .dial{left:calc(540*var(--u));top:calc(500*var(--u));scale:1.3}
-.say{left:calc(540*var(--u));top:calc(1500*var(--u));width:calc(1040*var(--u));margin-left:calc(-520*var(--u));font-size:calc(62*var(--u))}.load .say{left:calc(540*var(--u));top:calc(944*var(--u));width:calc(1040*var(--u));margin-left:calc(-520*var(--u));font-size:calc(80*var(--u))}.say small{font-size:calc(48*var(--u))}
-.credit{font-size:calc(26*var(--u))}.shots{translate:calc(-870*var(--u)) calc(900*var(--u))}
-h2{top:calc(560*var(--u))}.yr{font-size:calc(80*var(--u))}.es{font-size:calc(150*var(--u))}.by{top:calc(850*var(--u));font-size:calc(48*var(--u))}.leaf .sheet>.brand{top:calc(380*var(--u))}.leaf .veil{background:radial-gradient(100% 34% at 50% 48%,rgba(3,9,26,.86),rgba(3,9,26,.6) 60%,transparent)}}
+.top{top:calc(70*var(--u))}h1{font-size:calc(116*var(--u));line-height:1;white-space:normal}.sub{margin-top:calc(20*var(--u));font-size:calc(48*var(--u))}
+.dial{left:calc(540*var(--u));top:calc(1080*var(--u));scale:1.15}.load .dial{left:calc(540*var(--u));top:calc(500*var(--u));scale:1.3}
+.say{left:calc(540*var(--u));top:calc(1540*var(--u));width:calc(1040*var(--u));margin-left:calc(-520*var(--u));font-size:calc(62*var(--u))}.load .say{left:calc(540*var(--u));top:calc(944*var(--u));width:calc(1040*var(--u));margin-left:calc(-520*var(--u));font-size:calc(80*var(--u))}.say small{font-size:calc(48*var(--u))}
+.credit{font-size:calc(26*var(--u))}/* the power-up in the middle of the screen; the film as wide as the screen and a little more, with soft edges */
+&:has(.boot:not(.load)){.dial,.gyro,.wave{left:calc(540*var(--u));top:calc(960*var(--u))}.say{top:calc(1500*var(--u));font-size:calc(72*var(--u))}}
+.gyro{scale:.98}.sweep{top:calc(50% - 50vh)}.filmbox{width:124%;height:auto;aspect-ratio:16/9;mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+.who{left:calc(540*var(--u));top:calc(1585*var(--u))}.who b{font-size:calc(156*var(--u))}.who small{font-size:calc(38*var(--u))}
+/* the photos below the words of the countdown */
+.shots{scale:.84;translate:calc(-640*var(--u)) calc(1085*var(--u))}
+h2{top:calc(560*var(--u))}.yr{font-size:calc(80*var(--u))}.es{font-size:calc(138*var(--u))}.by{top:calc(850*var(--u));font-size:calc(48*var(--u))}.leaf .sheet>.brand{top:calc(380*var(--u))}.leaf .veil{background:radial-gradient(100% 34% at 50% 48%,rgba(3,9,26,.86),rgba(3,9,26,.6) 60%,transparent)}}
 /* a computer set to show less motion gets fades in place of the split, the turning rings and the fireworks */
 @media(prefers-reduced-motion:reduce){.dial .spin,.idle .coil,.idle .dial::before,.idle .dial::after,.core .hit,.boot .tri path,.boot .helm *,.boot:not(.load) .dial,.doors .veil,.doors .leaf .brand,.doors h2 b,.doors .by,.say .in,.count .shots.in .pane,.pin.on,body.part iframe{animation:none}.gyro,.wave,.sweep{display:none}.part .seam{display:none}.doors .gate{animation:rise 1s 1.5s both}.part .leaf.l,.part .leaf.r{animation-name:fade}@keyframes fade{to{opacity:0}}}
 </style></head><body>
 <iframe id="dash" name="nye-launch" title="NYE 2027 dashboard" src="@DASH@" onload="this.dataset.in=1" allow="fullscreen; autoplay" tabindex="-1"></iframe>
 <main class="show idle" id="show">
  <canvas id="gl"></canvas><canvas id="glow"></canvas><div class="scan"></div><div class="shade"></div><div class="dim"></div>
- <div id="pins" class="hud"></div>
+ <div id="pins" class="pins hud"></div>
  <div class="sheet hud">
   <p class="warn" id="warn" hidden>Dashboard not found. Keep this page in the same folder as @DASH@.</p>
   <div class="top"><div class="brand"><img class="gl" alt="Globe" src="@GLOBE@"><i></i><p><img alt="" src="@HUAWEI@">HUAWEI</p><img class="bg" alt="CSP3, Comprehensive Strategic Partnership 2026" src="@CSP@"></div><h1>New Year 2027 Countdown Event Support</h1><p class="sub">Globe in Partnership with Huawei Philippines</p></div>
@@ -216,6 +231,7 @@ h2{top:calc(560*var(--u))}.yr{font-size:calc(80*var(--u))}.es{font-size:calc(150
   <button class="dial" id="go" aria-label="Launch NYE 2027 Event Support"><svg viewBox="0 0 1000 1000" aria-hidden="true" id="rings"></svg><span class="core"><span id="core">Launch<small>NYE 2027</small><small>Event Support</small></span></span></button>
   <div class="gyro" id="gyro" aria-hidden="true"></div>
   <p class="say" id="say" aria-live="polite">Press the button to begin</p>
+  <p class="who" id="who"><b></b><span>expected attendees</span><small></small></p>
    <p class="credit" id="credit">© OpenStreetMap, Overture Maps</p>
  </div>
  <video class="filmbox" id="film" muted playsinline preload="auto" aria-hidden="true"></video>
@@ -235,33 +251,46 @@ const BOOT=7,COUNT=10,HOLD=13,OPEN=3;
 /* HOLD is the whole Event Support page. Its first CLEAR seconds are the countdown melting into light, and everything is in place about 8 seconds in */
 const CLEAR=1.4;
 /* false: an upright phone shows the whole big screen, shrunk to fit. true: it gets its own arrangement */
-const PHONE_VIEW=false;
+const PHONE_VIEW=true;
 /* the Opti film plays during the power-up: it starts START seconds after the press, its finished logo goes into the reactor at LAND, and the power-up then lasts FILMBOOT in all.
    SOUND=false plays it without its sound.
    FILM=false leaves it out. A device that can't play it, or is set to show less motion, gets the short power-up of BOOT seconds */
 const FILM=true,SOUND=true,START=1,LAND=15.6,FILMBOOT=19.8;
 /* the words during the power-up after the button is pressed, one after another. With the film the last two come after the logo is in the reactor */
 const POWER=['Powering up','Scanning the city','Get ready for the countdown'];
-/* after the three places above come these, on the map of Luzon. at: longitude, latitude. side: where the name stands. Add a line for each new location: the loading gets longer by itself,
-   by STEP seconds for each. ZOOM is the time it takes to pull back from Metro Manila */
-const STEP=.95,ZOOM=1.1,AREAS=[
- {name:'Quezon City',at:[121.05,14.65],side:'right'},
- {name:'Pampanga',at:[120.69,15.03],side:'right'},
- {name:'Clark',at:[120.55,15.19],side:'left'},
- {name:'Baguio',at:[120.60,16.41],side:'left'},
- {name:'Laguna',at:[121.33,14.24],side:'right'},
- {name:'Batangas',at:[121.06,13.76],side:'left'},
- {name:'Bicol',at:[123.41,13.42],side:'right'}];
+/* the three places come first. The map flies to each and stays EACH seconds, while a light for every 100 people expected gathers there; then all three stand together for SUM seconds */
+const EACH=5,SUM=3.8;
+/* after the three places come Globe's territories, in this order, each as one area, REST seconds each. parts: its cities and provinces (names as in terr.json; a province that is in no list
+   stays dark). view: 'metro' is the close view, then 'mid', 'wide' and 'all'. at: longitude and latitude its label points to; to: where the label stands from there, in sheet units, left of
+   zero or right; up: the same on an upright phone; near, upnear: the same in the close view. The loading gets longer by itself.
+   At the end the whole of Luzon is lit for LUZON seconds, then the map pulls back in PAN seconds and shows the whole country for COUNTRY seconds */
+const REST=1.7,PAN=1.1,LUZON=3.4,COUNTRY=5,TERR=[
+ {no:4,name:'South NCR',color:'#4df0b0',view:'metro',at:[121.0,14.47],to:[-150,88],up:[-120,80],near:[170,196],upnear:[90,170],parts:['Manila','Mandaluyong','San Juan','Makati','Taguig','Pateros','Pasay','Parañaque','Las Piñas','Muntinlupa']},
+ {no:3,name:'North NCR',color:'#46b8ff',view:'metro',at:[121.22,14.68],to:[150,14],up:[130,62],near:[190,-190],upnear:[150,-170],parts:['Quezon City','Malabon','Valenzuela','Navotas','Caloocan','Pasig','Marikina','Antipolo','Rizal']},
+ {no:2,name:'Bulacan to Pampanga',color:'#ffb84d',view:'mid',at:[121.0,15.02],to:[170,-64],up:[130,-24],parts:['Bulacan','Pampanga','Bataan','Zambales']},
+ {no:1,name:'Tarlac to Batanes',color:'#7d8bff',view:'wide',at:[121.75,17.2],to:[110,-20],up:[96,-100],parts:['Tarlac','Nueva Ecija','Pangasinan','Aurora','La Union','Benguet','Nueva Vizcaya','Quirino','Ifugao','Ilocos Sur','Mountain Province','Isabela','Abra','Kalinga','Ilocos Norte','Apayao','Cagayan','Batanes']},
+ {no:5,name:'Cavite to Sorsogon',color:'#d67bff',view:'all',at:[123.45,13.35],to:[34,186],up:[30,150],parts:['Cavite','Laguna','Batangas','Quezon','Oriental Mindoro','Occidental Mindoro','Marinduque','Romblon','Palawan','Camarines Norte','Camarines Sur','Catanduanes','Albay','Sorsogon','Masbate']}];
+/* the areas on the map of the whole country */
+const ZONES=[
+ {name:'Luzon',text:'Huawei CSP Event<br>Support Area',color:'#ffc861',at:[121.75,17.2],to:[120,-10],up:[96,-40]},
+ {name:'Visayas',text:'Globe Event<br>Support Area',color:'#63d2ff',at:[124.95,11.2],to:[84,-50],up:[70,-90]},
+ {name:'Mindanao',text:'Globe Event<br>Support Area',color:'#63d2ff',at:[126.0,7.9],to:[60,10],up:[50,120]}];
+/* people: attendees expected, from last year. All three are the Metro Manila police's estimates for the night of 31 December 2025, printed in The Philippine Star on 2 January 2026
+   (the organisers' own figures are higher: Mall of Asia 250,000, Ayala Avenue 64,000). SOURCE is the line under the number */
+const SOURCE="Based on the police estimate for New Year's Eve 2025";
 /* key: which hologram. name and note: shown during the countdown. photos: pictures of past celebrations, up to three, each with an optional credit */
 const PLACES=[
- {key:'bgc',short:'BGC',name:'Bonifacio Global City',note:'Welcoming 2026: fireworks from two zones',photos:@PH_BGC@},
- {key:'moa',short:'Mall of Asia',name:'Mall of Asia seaside',note:'Welcoming 2026: about 250,000 people',photos:@PH_MOA@},
- {key:'mkt',short:'Makati',name:'Ayala Triangle, Makati',note:'Welcoming 2026: 15 minutes of fireworks',photos:@PH_MKT@}];
+ {key:'bgc',short:'BGC',people:82000,name:'Bonifacio Global City',note:'Welcoming 2026: fireworks from two zones',photos:@PH_BGC@},
+ {key:'moa',short:'Mall of Asia',people:105000,name:'Mall of Asia seaside',note:'Welcoming 2026: fireworks by the bay',photos:@PH_MOA@},
+ {key:'mkt',short:'Makati',people:32000,name:'Ayala Triangle, Makati',note:'Welcoming 2026: 15 minutes of fireworks',photos:@PH_MKT@}];
 
 const $=i=>document.getElementById(i),show=$('show'),body=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('pins').innerHTML=PLACES.map(p=>`<div class="pin"><b>${p.short}</b><small>Active</small></div>`).join('');const pins=[...$('pins').children];
-$('pins').insertAdjacentHTML('beforeend',AREAS.map(a=>`<div class="area ${a.side}"><b>${a.name}</b></div>`).join(''));const areas=[...$('pins').querySelectorAll('.area')];
-const ALL=PLACES.length+AREAS.length,WIDE=.7+PLACES.length*STEP,LOAD=WIDE+(AREAS.length?ZOOM+AREAS.length*STEP:0)+.8;
+$('pins').insertAdjacentHTML('beforeend',TERR.map(a=>`<div class="area${a.to[0]<0?' left':''}" style="--c:${a.color}"><i></i><p><small>Territory ${a.no}</small><b>${a.name}</b></p></div>`).join('')+ZONES.map(z=>`<div class="area zone" style="--c:${z.color}"><i></i><p><small>${z.name}</small><b>${z.text}</b></p></div>`).join(''));$('who').lastChild.textContent=SOURCE;
+const areas=[...$('pins').querySelectorAll('.area')];let close=true;const LABELS=[...TERR,...ZONES];
+const placeLabels=()=>areas.forEach((e,i)=>{const L=LABELS[i],up=PHONE_VIEW&&innerWidth<innerHeight,[x,y]=close&&(up&&L.upnear||L.near)||up&&L.up||L.to,l=Math.hypot(x,y),[ln,p]=e.children;e.classList.toggle('left',x<0);e.classList.toggle('near',close);ln.style.cssText=`width:calc(${l}*var(--u));transform:rotate(${Math.atan2(y,x)}rad)`;p.style.cssText=`left:calc(${x+(x<0?-14:14)}*var(--u));top:calc(${y}*var(--u))`});placeLabels();addEventListener('resize',placeLabels);
+/* when each territory begins and each of its places lights up, in seconds of the loading */
+const FIRST=.7,CITY=FIRST+PLACES.length*EACH,WIDE=CITY+SUM,LIT={};let LOAD=WIDE+.9;TERR.forEach((a,i)=>{if(i&&a.view!==TERR[i-1].view)LOAD+=PAN;a.from=LOAD;const n=parseInt(a.color.slice(1),16),col=[n>>16,n>>8&255,n&255].map(v=>(v/255)**1.8);a.parts.forEach(p=>LIT[p]={at:a.from,col,no:a.no});LOAD+=REST});const FULL=LOAD;const PHIL=FULL+LUZON;LIT['+']={at:PHIL+.5,col:[.15,.52,.78],no:9};LOAD+=TERR.length?LUZON+PAN+COUNTRY:0;
 const shots=PLACES.map(p=>{const d=document.createElement('div');d.className='shots '+p.key;for(const q of p.photos){const f=document.createElement('figure'),i=new Image();f.className='pane';i.alt='New Year celebration, '+p.name;i.src=q.src;f.append(i);if(q.credit){const c=document.createElement('figcaption');c.textContent=q.credit;f.append(c)}d.append(f)}$('credit').before(d);return d});
 const twin=$('gate').firstElementChild.cloneNode(true);twin.className='leaf r';twin.setAttribute('aria-hidden','true');twin.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));$('gate').append(twin);
 body.style.setProperty('--open',OPEN+'s');body.style.setProperty('--land',LAND+'s');
@@ -300,13 +329,13 @@ $('dash').addEventListener('load',look);
 if($('dash').dataset.in)look();
 
 /* without 3D graphics the show still runs, on a plain background */
-let holo=null;try{holo=makeHolo($('gl'),$('glow'),MAPDATA,AREAS.map(a=>a.at))}catch(e){console.warn('No 3D graphics:',e.message)}
+let holo=null;try{holo=makeHolo($('gl'),$('glow'),MAPDATA,LIT,PLACES.map((p,i)=>({people:p.people,at:FIRST+i*EACH+.8})))}catch(e){console.warn('No 3D graphics:',e.message)}
 
 /* the picture and the dial lean a little towards the pointer or finger */
 let px=0,py=0,tx=0,ty=0;addEventListener('pointermove',e=>{const b=show.getBoundingClientRect();tx=(e.clientX-b.left)/b.width*2-1;ty=Math.max(-1,Math.min(1,(e.clientY-b.top)/b.height*2-1))});
 
 /* where the hologram's middle stands on the sheet at each step: under the button, then beside the dial (below it on an upright screen) */
-let done=0;const tall=()=>PHONE_VIEW&&innerWidth<innerHeight,spots=()=>tall()?{sheet:[1080,1920],idle:[540,938],side:[540,1500],mid:[540,960],gate:[540,1300],near:1.5,map:1.55,far:1.4,luz:[500,1500]}:{sheet:[1920,1080],idle:[960,700],side:[1420,500],mid:[960,540],gate:[960,800],near:1.2,map:1.5,far:1.14,luz:[1330,672]};
+let done=0;const tall=()=>PHONE_VIEW&&innerWidth<innerHeight,spots=()=>tall()?{sheet:[1080,1920],idle:[540,1058],side:[540,1500],mid:[540,960],gate:[540,1300],near:1.5,map:1.55,far:1.4,metro:[330,1550,.13],mid2:[430,1530,.46],wide:[440,1640,1.5],all:[430,1530,2.1],ph:[400,1385,3.6],close:[540,1400,.86]}:{sheet:[1920,1080],idle:[960,700],side:[1420,500],mid:[960,540],gate:[960,800],near:1.2,map:1.5,far:1.14,metro:[1068,590,.133],mid2:[1300,720,.42],wide:[1290,772,1.2],all:[1280,522,1.85],ph:[1180,408,2.85],close:[1420,400,.8]};
 const go=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 
 /* ---- the sequence: idle, boot, load, count, doors, part, done ---- */
@@ -330,14 +359,25 @@ const frame=now=>{
  }else if(step==='load'){
   /* the ring waits just short of full if the dashboard is still loading, for 10 seconds at most */
   let k=Math.min(1,t/LOAD);if(!loaded&&t<LOAD+10)k=Math.min(k,.99);
-  /* how many are active: the three places first, then the areas on the map of Luzon */
-  const wide=t>=WIDE,z=(t-WIDE-ZOOM)/STEP,n=wide?Math.min(ALL,PLACES.length+Math.max(0,Math.floor(z)+1)):Math.max(0,Math.min(PLACES.length,Math.floor((t-.7)/STEP)+1));
-  set($('core'),Math.floor(k*100)+'%');lit(Math.floor(n/ALL*COUNT+.001));
-  if(!wide||!AREAS.length)holo?.draw('all',s,{up:Math.min(.12+.88*ease(t/1.6),wide?1:1-.9*ease((t-WIDE+.55)/.55)),k:t/LOAD,far:P.near+(P.map-P.near)*ease(t/1.2)+(wide?0:3*ease((t-WIDE+.55)/.55)),tilt:-19*(1-ease(t/1.2)),at:go(P.mid,P.side,ease(t/.9)),...lean});
-  else holo?.draw('luz',s,{up:.02+.98*ease((t-WIDE)/1.9),k:(t-WIDE)/(LOAD-WIDE),boom:z+.25,far:1.25-.25*ease((t-WIDE)/1.6),at:P.luz,...lean});
-  show.classList.toggle('far',t>WIDE-.55&&AREAS.length>0);
-  if(holo)if(wide)areas.forEach((e,i)=>{const[x,y]=holo.geo(...AREAS[i].at);e.style.left=x+'%';e.style.top=y+'%'});else pins.forEach((p,i)=>{const[x,y]=holo.spot(i);p.style.left=x+'%';p.style.top=y+'%'});
-  while(done<n){const i=done++,a=AREAS[i-PLACES.length];if(holo)(a?areas[i-PLACES.length]:pins[i]).classList.add('on');say('Activating '+(a?a.name:PLACES[i].short),'Event Support',true)}
+  /* the three places on the city map, then the territories: which one is on, and between which two views the camera is */
+  const wide=t>=WIDE,V=a=>P[a.view==='mid'?'mid2':a.view];let w=-1;TERR.forEach((a,i)=>{if(t>=a.from)w=i});const full=TERR.length>0&&t>=FULL,phil=full&&t>=PHIL+.2,n=wide?PLACES.length+w+1+full+phil:Math.max(0,Math.min(PLACES.length,Math.floor((t-FIRST)/EACH)+1));
+  set($('core'),Math.floor(k*100)+'%');lit(Math.floor(k*COUNT+.001));
+  if(!wide||!TERR.length){
+   /* the camera: the whole city, then from place to place, a little higher on the way, and back out */
+   const j=Math.min(PLACES.length,Math.floor((t-FIRST)/EACH)),from=t-FIRST-j*EACH,e=j<0?0:ease(from/1.3),near=i=>i>=0&&i<PLACES.length,spot=i=>near(i)&&holo?holo.place(i):[0,0],lens=i=>near(i)?P.close[2]:P.map,mid=i=>near(i)?P.close:P.side;
+   holo?.draw('all',s,{up:Math.min(.12+.88*ease(t/1.6),wide?1:1-.9*ease((t-WIDE+.55)/.55)),k:t/LOAD,far:(j<=0?P.near+(P.map-P.near)*ease(t/1.2):lens(j-1))*(1-e)+lens(j)*e+(j>0&&near(j)?.4*Math.sin(Math.PI*e):0)+(wide?0:3*ease((t-WIDE+.55)/.55)),tilt:-19*(1-ease(t/1.2)),at:j<=0?go(go(P.mid,P.side,ease(t/.9)),mid(j),e):go(mid(j-1),mid(j),e),on:go(spot(j-1),spot(j),e),who:t,...lean});
+   /* the mark round the place, and its number counting up while the crowd comes in */
+   const on=near(j)&&from>.9&&from<EACH-.15,c=ease((from-.65)/2);$('pins').classList.toggle('near',near(j)&&from>.05);if(j>=PLACES.length&&!$('pins').classList.contains('sum')){$('pins').classList.add('sum');say('BGC, MOA and Makati','Event Support Active',true)}
+   pins.forEach((p,i)=>{p.classList.toggle('hot',i===j&&near(j));p.classList.toggle('on',!!holo&&(i===j?on:j>=PLACES.length&&from>.9));if(j>=PLACES.length)set(p.lastChild,PLACES[i].people.toLocaleString('en-US'))});
+   $('who').classList.toggle('on',on);if(near(j)&&on)set($('who').firstChild,(Math.round(PLACES[j].people*c/100)*100).toLocaleString('en-US'))}
+  else{const a=V(TERR[Math.max(0,w)]),nx=TERR[Math.min(TERR.length-1,w+1)],b=V(nx),e=ease((t-nx.from+PAN+.1)/(PAN+.5)),e2=w>0?ease((t-TERR[w].from+PAN+.1)/(PAN+.5)):1,p=w>0?V(TERR[w-1]):a,out=t>=PHIL,from=out?a:e2<1?p:a,to=out?P.ph:e2<1?a:b,m=out?ease((t-PHIL)/(PAN+.4)):e2<1?e2:w<0?1:e;
+   holo?.draw('luz',s,{up:Math.min(1,.0024*417**((t-WIDE)/1.4)),k:(t-WIDE)/(LOAD-WIDE),boom:t,all:full?t-FULL+.01:0,far:from[2]*(to[2]/from[2])**m*(1+.35*(1-ease((t-WIDE)/1.2)))*(1-.07*ease((t-FULL)/LUZON)),at:go(from,to,m),...lean});
+   /* the labels: large in the close view, hidden while the camera leaves it */
+   const near=to===P.metro||(from===P.metro&&m<.5),clear=from!==P.metro||to===P.metro||m<.05||m>.8;if(near!==close){close=near;placeLabels()}
+   if(holo)LABELS.forEach((a,i)=>{const e=areas[i],[x,y]=holo.geo(...a.at);e.style.left=x+'%';e.style.top=y+'%';e.classList.toggle('on',i<TERR.length?i<=w&&clear&&!full:out&&m>.6)})}
+  show.classList.toggle('far',t>WIDE-.55&&TERR.length>0);
+  if(holo&&!wide)pins.forEach((p,i)=>{const[x,y]=holo.spot(i);p.style.left=x+'%';p.style.top=y+'%'});
+  while(done<n){const i=done++;if(i===PLACES.length+TERR.length+1)say('Event Support','Active',true);else say('Activating '+(PLACES[i]?.short||(TERR[i-PLACES.length]?'Territory '+TERR[i-PLACES.length].no:'all of Luzon')),'Event Support',true)}
   if(k>=1)enter('count',now);
  }else if(step==='count'){
   const i=Math.floor(t),n=COUNT-i,part=(COUNT-1)/3,at=Math.min(3,Math.floor(t/part));

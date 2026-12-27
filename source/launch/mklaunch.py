@@ -9,7 +9,7 @@ def web(im,q):
 def pic(p,h):
     a=Image.open(f'{brand}/{p}').convert('RGBA');return web(a.resize((round(a.width*h/a.height),h),Image.LANCZOS),92)
 R=lambda p:open(p).read()
-V={'@FONT@':uri(open('font.woff2','rb').read(),'font/woff2'),'@GLOBE@':pic('globe.png',160),'@HUAWEI@':pic('huawei.png',200),'@CSP@':pic('csp3.png',320),'@DASH@':dash,'@FILM@':base64.b64encode(open('opti-film.mp4','rb').read()).decode(),'@DATA@':json.dumps({**json.load(open('holo.json')),'luz':json.load(open('luzon.json'))},separators=(',',':')),'@HOLO@':R('holo.js'),'@THREE@':R('three.iife.js').replace('</script','<\\/script')}
+V={'@FONT@':uri(open('font.woff2','rb').read(),'font/woff2'),'@GLOBE@':pic('globe.png',160),'@HUAWEI@':pic('huawei.png',200),'@CSP@':pic('csp3.png',320),'@DASH@':dash,'@FILM@':base64.b64encode(open('opti-film.mp4','rb').read()).decode(),'@DATA@':json.dumps({**json.load(open('holo.json')),'luz':json.load(open('terr.json'))},separators=(',',':')),'@HOLO@':R('holo.js'),'@THREE@':R('three.iife.js').replace('</script','<\\/script')}
 for k in('bgc','moa','mkt'):
     L=[]
     for p in sorted(glob.glob(f'photos/{k}-*.jpg')):

@@ -1,5 +1,5 @@
 /* ============ HOLOGRAMS ============ real streets and buildings (metres, y up, north = -z), drawn with three.js */
-function makeHolo(canvas,glow,DATA,AREAS=[]){
+function makeHolo(canvas,glow,DATA,LIT={},WHO=[]){
 const T=THREE,BG=[.010,.028,.078],R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});R.setClearColor(new T.Color().setRGB(...BG,'srgb-linear'),1);R.outputColorSpace='srgb-linear';
 const cam=new T.PerspectiveCamera(30,16/9,5,16000),gc=glow.getContext('2d');
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,V=(a,n)=>new T.Float32BufferAttribute(a,n);
@@ -13,7 +13,7 @@ const sky=()=>{const g=new T.BufferGeometry();g.setAttribute('position',V([-1,-1
  float w=sin(x*1.7+uT*.07+sin(x*.8-uT*.05)*1.4)*.16+.62,b=exp(-pow((h-w)*4.2,2.))*(.55+.45*sin(x*5.+uT*.13+sin(x*2.3)*2.)),w2=sin(x*1.1-uT*.05+2.)*.2+.95,b2=exp(-pow((h-w2)*3.4,2.))*(.6+.4*sin(x*3.4-uT*.1));
  c+=vec3(.03,.20,.34)*max(b,0.)*.55+vec3(.16,.08,.36)*max(b2,0.)*.5;
  vec2 g=vec2(x,n.y)*62.,i=floor(g),o=vec2(hash(i+3.1),hash(i+7.7))*.7+.15;float s=step(.90,hash(i))*smoothstep(.16,.0,length(fract(g)-o))*(.35+.65*hash(i+1.3))*(.7+.3*sin(uT*1.6+hash(i+5.)*40.));
- c+=vec3(.75,.9,1.)*s*smoothstep(.08,.6,h);c+=vec3(.26,.20,.34)*uFl*exp(-h*1.7);gl_FragColor=vec4(c,1.);}`,{free:1});
+ c+=vec3(.75,.9,1.)*s*smoothstep(.08,.6,h);c+=vec3(.26,.20,.34)*uFl*exp(-h*1.7)*(uAs<1.?.75*smoothstep(0.,.55,h):1.);gl_FragColor=vec4(c,1.);}`,{free:1});
  m.depthWrite=false;const q=new T.Mesh(g,m);q.renderOrder=-10;return q};
 
 /* buildings: walls know their own size, so corners, floors and windows are drawn by the shader */
@@ -110,10 +110,17 @@ const W=[4,5,8,12,18],S={};
  const f=[];for(let i=0;i<17;i++)f.push([.4+i*.17,(rnd()-.5)*430,310+rnd()*120,(rnd()-.5)*300,76+rnd()*48,i%4===1?2:i%5===3?1:0]);
  S.mkt=scene(600,[table(600),streets(d.r,600,W),buildings(d.b,600,h=>h>=190),g.mesh(),beams([[-20,20,340,24,0,0],[10,-20,340,24,2,1],[-50,-10,330,24,4,0],[30,30,330,24,5,1]]),works(f,1.35,600)[0]],{y:165,d:[1150,900],el:[27,18],az:[196,222]})}
 
+/* the people expected at each place: one light for every 100, running in from all sides and packing into a round crowd.
+   WHO: for each place {people, at: second they start to come}. The clock is who, in seconds; below zero there is nobody */
+const people=L=>{const p=[],o=[],a=[];L.forEach(([x,y],i)=>{const w=WHO[i];if(!w)return;const n=Math.round(w.people/100);for(let j=0;j<n;j++){const q=j*2.39996,r=3.3*Math.sqrt(j+.5),l=r+150+rnd()*170,b=q+(rnd()-.5)*.7;p.push(x+Math.cos(q)*r,3,-y+Math.sin(q)*r);o.push(x+Math.cos(b)*l,3,-y+Math.sin(b)*l);a.push(w.at+.9*j/n+rnd()*.25,rnd()*6.28,rnd())}});
+ const g=new T.BufferGeometry();g.setAttribute('position',V(p,3));g.setAttribute('aO',V(o,3));g.setAttribute('aA',V(a,3));
+ const m=new T.Points(g,mat('attribute vec3 aO,aA;uniform float uWho;varying vec4 v;void main(){float t=uWho-aA.x,k=clamp(t/.9,0.,1.);k=1.-pow(1.-k,3.);vec3 q=mix(aO,position,k);q.y+=k*max(0.,sin(uT*5.+aA.y))*2.5;vec4 m=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(1.8,7.5*uPx/-m.z);v=vec4(mix(vec3(1.,.70,.32),vec3(1.,.93,.78),step(.6,aA.z)),step(0.,t)*step(0.,uWho)*(.75+.35*sin(uT*4.+aA.y)));}',
+ 'varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(v.rgb*v.a*pow(max(0.,1.-d),1.2),1.);}',{add:1,free:1}));m.material.uniforms.uWho={value:-1};return m};
+
 /* the city map with the three places */
 {const d=DATA.all,g=lights(),b=[];d.p.forEach(([x,y],i)=>{b.push([x,-y,210,9,i*2,0]);for(let r=1;r<4;r++)for(let j=0;j<70;j++){const q=j/70*6.283;g.add(x+Math.cos(q)*r*13,2,-y+Math.sin(q)*r*13,[1,.75,.4],4.5,r*1.7,5)}});
  const f=[];for(let i=0;i<46;i++)f.push([.1+i*.17+(i>5?.1:0),(rnd()-.5)*1150,250+rnd()*170,(rnd()-.5)*360-60,60+rnd()*58,i%5===3?2:i%4===2?1:0]);
- S.all=scene(560,[table(560),streets(d.r,560,[0,2.2,3,4.2,4.5],1),g.mesh(),beams(b),works(f,1.1,560)[0]],{y:0,d:[1500,1330],el:[40,46],az:[-14,8]})}
+ S.all=scene(560,[table(560),streets(d.r,560,[0,2.2,3,4.2,4.5],1),g.mesh(),people(d.p),beams(b),works(f,1.1,560)[0]],{y:0,d:[1500,1330],el:[40,46],az:[-14,8]})}
 
 /* the skyline for the opening screen and the Event Support page: Ayala Avenue's towers from low down, with the city carrying on behind.
    Bursts at 100 and later are the quiet loop for the opening screen, the ones from 0 are the finale */
@@ -123,38 +130,55 @@ const W=[4,5,8,12,18],S={};
  for(let i=0;i<84;i++)f.push([.1+i*.165,(rnd()-.5)*1500,330+rnd()*230,-120-rnd()*420,82+rnd()*62,i%5===3?2:i%4===2?1:0]);
  S.city=scene(2300,[table(2300,0,1),streets(d.r,2300,W),buildings(d.b.map(([h,c])=>[h*1.25,c]),2300,h=>h>=235,1),buildings(more,2300,h=>h>200,1),g.mesh(),beams([[-420,-200,620,34,0,0],[-300,-320,620,34,2,1],[330,-300,620,34,1,0],[450,-180,620,34,4,1],[-60,-420,620,34,5,0]]),works(f,1.5,2300)[0]],{y:120,d:[1150,1060],el:[5,7],az:[-9,9]})}
 
-/* Luzon, in kilometres from Metro Manila: coast, province borders, and a line of light from Metro Manila to each area.
-   AREAS: [longitude, latitude] of each. Its clock (boom) counts areas: at 2.0 the line to the third one starts */
+/* Luzon, in kilometres from Metro Manila: every city and province a slab of light that rises when its territory is activated.
+   LIT: name -> {at: second it lights up, col: [r,g,b], no: its territory}; '+' is the rest of the country, the nearest islands first. A place that is not in the list stays dark.
+   A territory is one area: no lines are drawn between places of the same one. The scene's clock is boom, in seconds */
 const geo=(lon,lat)=>[(lon-121.03)*107.53,(lat-14.56)*110.57];
-if(DATA.luz){const d=DATA.luz,pos=[],nor=[];
- for(const c of d.c){const pt=[];for(let i=0;i<c.length-2;i+=2)pt.push(new T.Vector2(c[i],c[i+1]));for(const f of T.ShapeUtils.triangulateShape(pt,[]))for(const i of f)pos.push(pt[i].x,0,-pt[i].y)}
- const g=new T.BufferGeometry();g.setAttribute('position',V(pos,3));
- const isle=new T.Mesh(g,mat('varying vec3 q;void main(){q=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- 'varying vec3 q;void main(){float r=length(q.xz)/uR,go=uUp*1.15;if(r>go)discard;vec2 f=fract(q.xz/7.)-.5;float w=fwidth(q.x)/7.,k=1.-smoothstep(.16,.16+w*1.6,length(f)),n=.55+.45*sin(q.x*.03+uT*.6)*sin(q.z*.024-uT*.4);gl_FragColor=vec4(vec3(.014,.075,.165)+vec3(.10,.42,.66)*k*n*.75+vec3(.4,.8,1.)*exp(-(go-r)*26.)*step(uUp,.999),1.);}',{R:900}));
- const N=150,lp=[],la=[];AREAS.forEach((a,i)=>{const[x,y]=geo(...a),n=Math.hypot(x,y),up=14+n*.2;for(let j=0;j<=N;j++){const u=j/N;lp.push(x*u,2+Math.sin(u*3.1416)*up,-y*u);la.push(i,u,0,1)}
-  for(let k=1;k<4;k++)for(let j=0;j<60;j++){const q=j/60*6.283;lp.push(x+Math.cos(q)*k*5,2,-y+Math.sin(q)*k*5);la.push(i,.8+k*.1,1,k)}});
- const lg=new T.BufferGeometry();lg.setAttribute('position',V(lp,3));lg.setAttribute('aP',V(la,4));
- const link=new T.Points(lg,mat('attribute vec4 aP;varying vec4 v;void main(){float t=(uUp-aP.x)*1.7,on=step(aP.y,t);vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;float head=exp(-max(0.,t-aP.y)*9.),run=pow(.5+.5*sin(aP.y*16.-uT*5.),8.);gl_PointSize=max(1.8,(aP.z>.5?3.6:4.4+head*7.)*uPx/-m.z);v=vec4(aP.z>.5?vec3(1.,.72,.36)*(.4+.6*sin(uT*4.-aP.w*1.4)*sin(uT*4.-aP.w*1.4)):mix(vec3(.25,.75,1.),vec3(1.),head)*(.5+.9*run+head*1.4),on);}',
- 'varying vec4 v;void main(){if(v.a<.5)discard;float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(v.rgb*pow(max(0.,1.-d),1.4),1.);}',{add:1,free:1}));
- S.luz=scene(900,[table(900,1,1),isle,streets([...d.p.map(l=>[1,l]),...d.c.map(l=>[4,l])],900,[0,1.1,0,0,2.3],1),link],{y:0,d:[1440,1400],el:[61,66],az:[-7,3]})}
+if(DATA.luz){const p=[],a=[],lp=[],ln=[],la=[],own={},R6=v=>Math.round(v*20);
+ const key=(r,i)=>{const A=R6(r[i])+','+R6(r[i+1]),B=R6(r[i+2])+','+R6(r[i+3]);return A<B?A+B:B+A};
+ for(const[n,R]of Object.entries(DATA.luz))for(const r of R)for(let i=0;i<r.length-2;i+=2)(own[key(r,i)]??=[]).push(LIT[n]?.no??0);
+ for(const[n,R]of Object.entries(DATA.luz)){const L=n[0]==='+'?LIT['+']:LIT[n],c=L?[...L.col,L.at+(n[0]==='+'?Math.hypot(R[0][0],R[0][1])/1500:0)]:[.2,.5,.7,1e6];
+  for(const r of R){const pt=[];for(let i=0;i<r.length-2;i+=2)pt.push(new T.Vector2(r[i],r[i+1]));
+   for(const f of T.ShapeUtils.triangulateShape(pt,[]))for(const i of f){p.push(pt[i].x,1,-pt[i].y);a.push(...c)}
+   for(let i=0;i<r.length-2;i+=2){const x=r[i],z=-r[i+1],X=r[i+2],Z=-r[i+3],o=own[key(r,i)],inner=o.length>1&&o.every(v=>v===o[0]);
+    if(inner)continue;{p.push(x,0,z,X,0,Z,X,1,Z,x,0,z,X,1,Z,x,1,z);for(let k=0;k<6;k++)a.push(...c)}
+    const l=Math.hypot(X-x,Z-z)||1,nx=-(Z-z)/l,nz=(X-x)/l;for(const[e,s]of[[0,1],[0,-1],[1,-1],[0,1],[1,-1],[1,1]]){lp.push(e?X:x,1,e?Z:z);ln.push(nx*s,nz*s,s,inner?0:1);la.push(...c)}}}}
+ const G=(p,a)=>{const g=new T.BufferGeometry();g.setAttribute('position',V(p,3));g.setAttribute('aP',V(a,4));return g};
+ /* the slabs' height and the lines' width follow the camera's distance, so they look the same near and far */
+ const UP='attribute vec4 aP;varying vec4 v;varying vec3 q;varying float D;uniform float uIn;vec3 rise(){D=length(cameraPosition);float t=uUp-aP.w,k=1.-exp(-max(t,0.)*5.);k*=1.+.35*exp(-max(t,0.)*3.)*sin(max(t,0.)*9.);v=vec4(aP.rgb,t);vec3 o=position;q=position;o.y*=D*(.0015+.014*k);return o;}';
+ const top=G(p,a),slab=new T.Mesh(top,mat(UP+'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(rise(),1.);}',
+ `varying vec4 v;varying vec3 q;varying float D;uniform float uIn,uAll;void main(){float go=uIn*1500.,r=length(q.xz);if(r>go)discard;float s=D/95.;vec2 f=fract(q.xz/s)-.5;float dt=1.-smoothstep(.17,.35,length(f)),on=smoothstep(0.,.35,v.a);
+ vec3 dark=vec3(.012,.055,.125)+vec3(.05,.20,.34)*dt*.55,lit=v.rgb*(.20+.30*dt+.07*sin(uT*2.2-r*22./D))+vec3(.01,.03,.07);
+ vec3 c=mix(dark,lit,on)+(v.rgb*.7+.3)*exp(-max(v.a,0.)*4.)*step(0.,v.a)*.9;if(q.y<.999)c=mix(vec3(.02,.10,.18),v.rgb*(.12+.75*q.y),on);
+ /* at the end a wave of gold runs out from Metro Manila and lights everything together */
+ if(uAll>0.&&v.a>uAll){float w=uAll*1300.-r,g=smoothstep(0.,60.,w);vec3 au=vec3(1.,.70,.26)*(.62+.34*dt+.10*sin(uT*3.-r*.02));if(q.y<.999)au*=.35+.6*q.y;c=mix(c,au,g*.92)+vec3(1.,.9,.7)*exp(-abs(w-30.)/45.)*.8;}
+ c+=vec3(.4,.8,1.)*exp(-(go-r)*20./D)*step(uIn,.999);gl_FragColor=vec4(c,1.);}`));
+ const lg=G(lp,la);lg.setAttribute('aN',V(ln,4));
+ const line=new T.Mesh(lg,mat('attribute vec4 aN;varying vec2 e;'+UP+'void main(){vec3 o=rise();float w=D*(aN.w>.5?.0017:.0009);o.xz+=aN.xy*w;o.y+=D*.0004;e=aN.zw;gl_Position=projectionMatrix*modelViewMatrix*vec4(o,1.);}',
+ 'varying vec2 e;varying vec4 v;varying vec3 q;varying float D;uniform float uIn,uAll;void main(){if(length(q.xz)>uIn*1500.)discard;float on=smoothstep(0.,.35,v.a),k=1.-smoothstep(.35,1.,abs(e.x)),n=e.y>.5?1.:.42*mix(1.,.0,smoothstep(300.,700.,D)*step(length(q.xz),52.));vec3 c=mix(vec3(.10,.42,.62),v.rgb*.75+.25,on);if(uAll>0.&&v.a>uAll)c=mix(c,vec3(1.,.93,.78),smoothstep(0.,60.,uAll*1300.-length(q.xz)));gl_FragColor=vec4(c*k*n,1.);}',{add:1}));
+ for(const m of[slab,line])Object.assign(m.material.uniforms,{uIn:{value:1},uAll:{value:0}});
+ S.luz=scene(900,[table(900,1,1),slab,line],{y:0,d:[1440,1440],el:[60,64],az:[-6,4]})}
 
 const v3=new T.Vector3(),box=canvas.parentNode;let q=1,slow=0;
 const size=()=>{const w=Math.min(1920,box.clientWidth*Math.min(2,devicePixelRatio||1))*q;cam.aspect=box.clientWidth/box.clientHeight;R.setSize(w,w/cam.aspect,false);shared.uPx.value=R.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));glow.width=320;glow.height=Math.round(320/cam.aspect)};size();addEventListener('resize',size);
 const mix=(a,b,k)=>a+(b-a)*k;
 return{
  /* name of the scene, seconds, up = how much of it is built (0 to 1), k = how far the camera has moved (0 to 1), boom = fireworks clock,
-    at = where its middle goes on the sheet, u = screen pixels per sheet pixel, sheet = the sheet's size, far = distance, tilt = degrees added to the camera's height */
- draw(name,t,{up=1,k=0,boom=-1,at=[960,540],u=1,sheet=[1920,1080],px=0,py=0,far=1,tilt=0}={}){const c=S[name],s=c.shot;shared.uT.value=t;
-  c.items.forEach(m=>{if(!m)return;const u=m.material.uniforms;u.uUp.value=m.geometry.attributes.aP?boom:up;u.uR.value=c.rad});
+    at = where its middle goes on the sheet, u = screen pixels per sheet pixel, sheet = the sheet's size, far = distance, tilt = degrees added to the camera's height,
+    all = seconds since the whole of Luzon was lit, on = the point the camera looks at (metres, north is minus), who = clock of the crowds */
+ draw(name,t,{up=1,k=0,boom=-1,at=[960,540],u=1,sheet=[1920,1080],px=0,py=0,far=1,tilt=0,all=0,on=[0,0],who=-1}={}){const c=S[name],s=c.shot;shared.uT.value=t;
+  c.items.forEach(m=>{if(!m)return;const u=m.material.uniforms;u.uUp.value=m.geometry.attributes.aP?boom:up;u.uR.value=c.rad;if(u.uWho)u.uWho.value=who;if(u.uIn){u.uIn.value=up;u.uAll.value=all}});
   const e=(mix(...s.el,k)+tilt+py*5)*Math.PI/180,a=(mix(...s.az,k)+px*9)*Math.PI/180,d=mix(...s.d,k)*far*box.clientHeight/(1080*u);
-  cam.position.set(Math.sin(a)*Math.cos(e)*d,s.y+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);cam.lookAt(0,s.y,0);cam.setViewOffset(box.clientWidth,box.clientHeight,-(at[0]-sheet[0]/2)*u,-(at[1]-sheet[1]/2)*u,box.clientWidth,box.clientHeight);cam.updateMatrixWorld();
+  cam.position.set(on[0]+Math.sin(a)*Math.cos(e)*d,s.y+Math.sin(e)*d,on[1]+Math.cos(a)*Math.cos(e)*d);cam.lookAt(on[0],s.y,on[1]);cam.setViewOffset(box.clientWidth,box.clientHeight,-(at[0]-sheet[0]/2)*u,-(at[1]-sheet[1]/2)*u,box.clientWidth,box.clientHeight);cam.updateMatrixWorld();
   shared.uAs.value=cam.aspect;v3.set(cam.position.x-Math.sin(a)*1e6,cam.position.y,cam.position.z-Math.cos(a)*1e6).project(cam);shared.uHz.value=v3.y;
-  let fl=0;if(boom>=0)for(const b of c.fl){const t=boom-b;if(t>0)fl+=Math.exp(-t*4.5)}shared.uFl.value=Math.min(1,fl*.55);
+  let fl=0;if(boom>=0&&c.fl)for(const b of c.fl){const t=boom-b;if(t>0)fl+=Math.exp(-t*4.5)}shared.uFl.value=Math.min(1,fl*.55);
   R.render(c.s,cam);gc.drawImage(canvas,0,0,glow.width,glow.height)},
+ /* where a place is on the city map, for draw's on */
+ place(i){const[x,y]=DATA.all.p[i];return[x,-y]},
  /* where a place on the city map is on the screen, in % */
  spot(i){const[x,y]=DATA.all.p[i];v3.set(x,0,-y).project(cam);return[(v3.x+1)*50,(1-v3.y)*50]},
  /* the same for a longitude and latitude on the Luzon map */
- geo(lon,lat){const[x,y]=geo(lon,lat);v3.set(x,0,-y).project(cam);return[(v3.x+1)*50,(1-v3.y)*50]},
+ geo(lon,lat){const[x,y]=geo(lon,lat);v3.set(x,cam.position.length()*.0155,-y).project(cam);return[(v3.x+1)*50,(1-v3.y)*50]},
  /* a slow computer gets a smaller picture, not a slower show */
  pace(ms){slow=ms>45?slow+1:Math.max(0,slow-1);if(slow>25&&q>.5){q-=.25;slow=0;size()}},
  stop(){R.dispose();R.forceContextLoss()}}}

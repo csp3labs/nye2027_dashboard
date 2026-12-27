@@ -1,11 +1,11 @@
 # NYE 2027 dashboard
 
-Three web pages for the New Year 2027 countdown event support. They are made for a big screen (16:9) and are ready to host as they are.
+Three web pages for the New Year 2027 countdown event support. They are made for a big screen (16:9), have their own layout for phones held upright, and are ready to host as they are.
 
 | Page | What it is |
 | --- | --- |
 | `launch.html` | Kickoff page: a guest presses the button, then loading, countdown and title page, and it opens onto the dashboard |
-| `index.html` | The dashboard (version 59) |
+| `index.html` | The dashboard (version 60) |
 | `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time |
 
 **Keep the three files in the same folder with these names.** They open each other by name.
@@ -28,6 +28,10 @@ The dashboard reads the field test results and the live chat from two Google She
 
 Everyone who can open the page can also find these addresses. Never put a password or private key in them.
 
+## Phone layout
+
+`PHONE_VIEW` turns the layout for upright phones and tablets on or off. It is in `source/dashboard/mkmobile.py`, `source/launch/launch.src.html` and `source/midnight/show.src.html`. Held sideways, a phone shows the big screen layout.
+
 ## Changing the pages
 
 Edit the files in `source/`, not the finished pages, then rebuild. This needs Python 3, Node.js and Bash (Git Bash or WSL on Windows).
@@ -36,7 +40,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 60
+bash build.sh 61
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.
@@ -48,12 +52,11 @@ The number is the dashboard's new version number. The new pages go to `source/ou
 | `source/midnight` | `show.src.html` (words, wishes and times are in SETTINGS) |
 | `source/shared` | Partner logos and the font |
 
-`ov.py`, `prep.py`, `prepw.py`, `city.mjs`, `flat.mjs`, `holo.py`, `luzon.py` and `t.js` made the map pictures and shapes. They are kept for reference, are not part of `build.sh`, and need extra tools and downloaded map data.
+`ov.py`, `prep.py`, `prepw.py`, `city.mjs`, `flat.mjs`, `holo.py`, `terr.py`, `ovd.py`, `ovp.py`, `ovw.py` and `t.js` made the map pictures and shapes. They are kept for reference, are not part of `build.sh`, and need extra tools and downloaded map data.
 
 ## Credits
 
 - Maps: Overture Maps Foundation and OpenStreetMap contributors. Keep the credit line on the map.
-- Luzon outline: Natural Earth, public domain.
 - Goat in the midnight celebration: adapted from Skoll, [game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Keep the credit shown on the screen.
 - Code: GridStack, three.js and a QR code generator.
 - Fonts: Red Hat Display, Sofia Sans, Noto Emoji, Noto Serif TC.

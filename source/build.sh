@@ -14,8 +14,8 @@ cd "$work/dashboard"                       # each step reads the page the step b
 python3 mkfinal.py; python3 build_panel.py; python3 build_layout.py
 for step in side mapfinal ticker cycle fly qr chat phone brand live load flip fresh bar; do python3 mk$step.py; done
 python3 mkmenu.py "$version"
-for step in logo lp last sheet chatsheet filter; do python3 mk$step.py; done
-cp filt.html "$out/index.html"
+for step in logo lp last sheet chatsheet filter ping mobile; do python3 mk$step.py; done
+cp mobile.html "$out/index.html"
 
 cp "$work/shared/font.woff2" "$work/launch/"
 cd "$work/launch"; python3 mklaunch.py ../shared "$out/launch.html"

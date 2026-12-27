@@ -21,6 +21,6 @@ r("for(const b of c.fl){const t=boom-b;","for(const b of c.fl){const t=c===S.cit
 # the three places: twice as many bursts, over seven seconds
 r("i<17;i++","i<34;i++",3);r(".45+i*.17",".3+i*.2");r(".4+i*.17",".3+i*.2",2)
 # the second layer
-r("far=1,tilt=0}={}","far=1,tilt=0,over}={}")
+r("who=-1}={}","who=-1,over}={}")
 r("R.render(c.s,cam);gc.drawImage(canvas,0,0,glow.width,glow.height)}","R.autoClear=true;R.render(c.s,cam);over&&over(R);gc.drawImage(canvas,0,0,glow.width,glow.height)},\n /* only the second layer, without a city */\n only(over){R.autoClear=true;R.clear();over(R);gc.drawImage(canvas,0,0,glow.width,glow.height)},\n high(){return R.domElement.height}")
 open(sys.argv[2],'w').write(s)
