@@ -319,6 +319,23 @@ html.mob,.mob body{height:auto;overflow:visible}.mob body{overflow-x:clip}
 .flc{position:absolute;right:calc(112*var(--u));bottom:calc(32*var(--u));display:flex;align-items:center;gap:calc(12*var(--u));color:#ffd35c;text-align:right;white-space:pre-line;line-height:1.12;font-weight:600}.flc[hidden]{display:none}.flc svg{flex:none;width:calc(26*var(--u));height:calc(26*var(--u));fill:#ffd35c}
 .mob .sd>span,.mob .flc{white-space:nowrap}.mob .flc{right:calc(20*var(--u));bottom:calc(100*var(--u));font-size:calc(24*var(--u));gap:calc(8*var(--u))}.mob .flc svg{width:calc(20*var(--u));height:calc(20*var(--u))}.mob .main:has(.flc:not([hidden])) .sd{left:calc(20*var(--u));right:auto}.mob .fml label{height:calc(64*var(--u))}.mob .fms>button{height:calc(64*var(--u));border-radius:calc(32*var(--u))}
 
+/* ---- 4G and 5G traffic and users ---- */
+.charts{grid-template-rows:calc(36*var(--u)) minmax(0,1fr);row-gap:calc(8*var(--u))}.mob .charts{grid-template-rows:calc(40*var(--u));grid-auto-rows:auto;row-gap:calc(12*var(--u))}
+.tfs{grid-column:1/-1;display:flex;align-items:center;gap:calc(12*var(--u));font-size:calc(26*var(--u));font-weight:600;color:var(--soft);white-space:nowrap}
+.tfs b{display:flex;align-items:center;gap:calc(8*var(--u));height:calc(36*var(--u));padding:0 calc(16*var(--u)) 0 calc(12*var(--u));border-radius:calc(18*var(--u));background:#6a2fe0;color:#fff;font-weight:800}.tfs b svg{width:calc(18*var(--u));height:calc(23*var(--u));fill:#fff}
+.tfs em{font-style:normal;margin-left:auto;display:flex;align-items:center;gap:calc(10*var(--u))}.tfs em::before{content:"";width:calc(14*var(--u));height:calc(14*var(--u));border-radius:50%;background:#7f8db8}
+.blocks .tfs{visibility:hidden}.mob .tfs{font-size:calc(23*var(--u))}
+.ch.w{grid-column:span 2}.mob .ch{height:calc(200*var(--u))}
+.tf h3{display:flex;align-items:center;gap:calc(9*var(--u));line-height:calc(34*var(--u))}.tf h3 small{font-size:calc(25*var(--u))}
+.tf u{flex:none;width:calc(16*var(--u));height:calc(16*var(--u));border-radius:calc(5*var(--u));background:var(--c)}
+.tf .pk{display:flex;height:calc(48*var(--u));align-items:baseline;gap:calc(6*var(--u));font-size:calc(26*var(--u));font-weight:700;line-height:calc(48*var(--u));white-space:nowrap}.tf .pk b{font-size:calc(50*var(--u));font-weight:900;letter-spacing:-.03em}
+.tf .at{font-size:calc(24*var(--u));font-weight:600;line-height:calc(25*var(--u));color:var(--soft);white-space:nowrap}
+.tf svg{position:absolute;overflow:visible}.ch:not(.w).tf svg{left:calc(18*var(--u));bottom:calc(10*var(--u));width:calc(216*var(--u));height:calc(60*var(--u))}
+.w.tf svg{right:calc(18*var(--u));bottom:calc(16*var(--u));width:calc(262*var(--u));height:calc(150*var(--u))}.w.tf text{font:700 25px "Red Hat Display";fill:#fff}
+.w.tf .rw{display:grid;grid-template-columns:auto auto 1fr;align-items:center;column-gap:calc(9*var(--u));width:max-content}.w.tf .rw span{font-size:calc(26*var(--u));font-weight:700}.w.tf .rw b{font-size:calc(44*var(--u));font-weight:900;letter-spacing:-.03em;line-height:calc(44*var(--u))}.w.tf .rw .at{grid-column:2/-1}
+
+.sd.smp{color:#ffc93d;font-weight:800;letter-spacing:-.01em}.sd.smp i{background:#ffc93d}
+
 /* ---- phone view, additions ---- */
 .mob .menu .brg{width:calc(64*var(--u));height:calc(64*var(--u))}
 .mob .sd{justify-content:center}
@@ -349,7 +366,7 @@ try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&
 <section class="tile tick" id="tick" aria-label="Latest results from all test spots"><div class="lb" id="tkl"></div><div class="vw"><div class="rn" id="tkr"></div></div><div class="name">Ticker<small>latest results, all spots</small></div></section>
 <aside class="tile drawer" id="drawer" aria-label="Filters and controls"><header>Filters and controls<button id="shut" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1L1 13"/></svg></button></header>
 <div class="cols"><div class="col"><h4>Show tests from</h4><div class="fms" id="fms"><button type="button" data-f="date" aria-expanded="false" aria-controls="fml"><span>All dates</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><button type="button" data-f="hour" aria-expanded="false" aria-controls="fml"><span>All hours</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><div class="fml" id="fml" role="group" hidden></div></div><div class="fmr"><p class="note" id="fmn" role="status"></p><div class="opt"><button type="button" id="fmc" hidden>Clear</button></div></div><h4>Cycle through</h4><div class="opt" id="fAr"></div><h4>Test location</h4><div class="opt" id="fLoc"></div><h4>In front</h4><div class="opt" id="fOp"></div><h4>Network</h4><div class="opt one" id="fNet"><button data-n="" aria-pressed="true">All</button><button data-n="4G" aria-pressed="false">LTE</button><button data-n="5G" aria-pressed="false">5G</button></div>
-</div><div class="col"><h4>Controls</h4><div class="opt"><button id="auto" aria-pressed="true">Auto cycle</button><button id="run" aria-pressed="true">Move ticker</button><button id="sch" aria-pressed="true">Show chat</button><button id="snd" aria-pressed="true">Clock sound</button><button id="full" aria-pressed="false">Full screen</button><button id="demo">Try highlight</button><button id="blocks" aria-pressed="false">Tile names only</button></div>
+</div><div class="col"><h4>Controls</h4><div class="opt"><button id="auto" aria-pressed="true">Auto cycle</button><button id="run" aria-pressed="true">Move ticker</button><button id="sch" aria-pressed="true">Show chat</button><button id="snd" aria-pressed="true">Clock sound</button><button id="full" aria-pressed="false">Full screen</button><button id="demo">Try highlight</button><button id="smp" aria-pressed="false">Sample data</button><button id="blocks" aria-pressed="false">Tile names only</button></div>
 <h4>Connections</h4><ul class="cn" id="cn"></ul>
 <h4>Results and picture</h4><div class="opt"><button id="xls">Export sheet</button><button id="gs">Go to GSheet</button><button id="png">Save as PNG</button></div><p class="note" id="gsn"></p>
 <h4>Event</h4><div class="opt"><a id="lp" href="launch.html">Launch page</a><button id="reh">Try last minute</button></div><p class="note ver" id="ver"></p></div></div></aside><div class="toast" id="toast" role="status"></div><button id="stop" hidden>Stop the preview</button>
@@ -452,15 +469,30 @@ let loc=pick(BACK.loc,0,LOCS.length-1,0),front=pick(BACK.front,0,2,0),timer=0,sc
 const TURN=8000; /* how long each operator stays in front, in milliseconds */
 function phones(){const a=$('#phones').children;if(a.length)DATA[loc].ops.forEach((o,i)=>a[i].innerHTML=panel(o,loc));else $('#phones').innerHTML=DATA[loc].ops.map((o,i)=>`<article class="ph" data-i="${i}" aria-label="${o.name}">${panel(o,loc)}</article>`).join('')}
 function place(){document.querySelectorAll('.ph').forEach((p,i)=>p.dataset.at=((i-front+4)%3)-1);document.querySelectorAll('#fOp button,#mOp button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.o===front))}
-const bars=(t,k,u,c)=>{const v=DATA[loc].ops.map(o=>avg(o,k)),m=Math.max(1e-9,...v.filter(x=>x!=null));return`<section class="tile ch"><h3><span class="${c}">${t}</span> <small>${u}</small></h3><div class="bars">${DATA[loc].ops.map((o,i)=>`<div><p><span>${o.name}</span><b>${N(v[i])}</b></p><i style="width:${(v[i]||0)/m*100}%;background:${COL[o.name]}"></i></div>`).join('')}</div><div class="name">Chart<small>${t.toLowerCase()}</small></div></section>`};
-/* "Download today" from the sheet: the average download of every test here since 6 AM, one line per operator */
-function today(){const day=!FILTER.date.size&&!FILTER.hour.size,W=day?[]:TESTED[loc].flat().map(r=>r.when),now0=day||!W.length?now():Math.max(...W),mnl=now0+288e5,t0=day||!W.length?Math.floor((mnl-216e5)/864e5)*864e5+216e5-288e5:Math.min(...W),span=Math.max(1,now0-t0),title=day?'Download today':'Download trend',far=!day&&W.length&&dayKey(t0)!==dayKey(now0),ends=day||!W.length?['6 AM','Now']:far?[dayOf.format(t0),dayOf.format(now0)]:[hourText(+hourKey(t0)),hourText(+hourKey(now0))],S=OPS.map((n,i)=>TESTED[loc][i].filter(r=>r.when>=t0&&r.when<=now0+6e5).map(r=>[Math.min(1,(r.when-t0)/span),avg(r,'down')]).filter(p=>p[1]!=null)),m=Math.max(1e-9,...S.flat().map(p=>p[1])),P=S.map(a=>a.map(([x,v])=>[x*190,150-v/m*140]));
- const e=P.map((p,i)=>p.length?[i,p.at(-1)[1]]:null).filter(Boolean).sort((a,b)=>a[1]-b[1]);for(let j=1;j<e.length;j++)if(e[j][1]-e[j-1][1]<30)e[j][1]=e[j-1][1]+30;const over=e.length?e.at(-1)[1]-150:0;if(over>0)for(const q of e)q[1]-=over;
- return`<section class="tile ch"><h3 class="dl" style="letter-spacing:-.045em">${title}</h3>${e.length?`<svg class="ln" viewBox="0 0 225 200" preserveAspectRatio="xMinYMin meet"><path d="M0 154h192" stroke="#35529f" stroke-width="2"/>${P.map((p,i)=>p.length?`<polyline points="${p.map(q=>q.map(z=>z.toFixed(1)).join()).join(' ')}" fill="none" stroke="${COL[OPS[i]]}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${p.at(-1)[0].toFixed(1)}" cy="${p.at(-1)[1].toFixed(1)}" r="6" fill="${COL[OPS[i]]}"/>`:'').join('')}${e.map(([i,y])=>`<text x="202" y="${y+10}">${OPS[i][0]}</text>`).join('')}<text class="ax" x="0" y="188"${far?' style="font-size:24px"':''}>${ends[0]}</text><text class="ax" x="190" y="188" text-anchor="end"${far?' style="font-size:24px"':''}>${ends[1]===ends[0]?'':ends[1]}</text></svg>`:'<p class="nil">'+(day?'No tests here yet today':'No tests here')+'</p>'}<div class="name">Chart<small>download today</small></div></section>`}
-function line(){if(REAL)return today();const N=6,s=DATA[loc].ops.map((o,i)=>Array.from({length:N},(_,k)=>avg(o,'down')*(.82+.3*rnd(loc*50+i*9+k))));const m=Math.max(...s.flat());const pts=s.map(a=>a.map((v,k)=>[k*38,150-v/m*140]));
- /* keep the letters at the line ends from touching */
- const e=pts.map((p,i)=>[i,p[N-1][1]]).sort((a,b)=>a[1]-b[1]);for(let j=1;j<3;j++)if(e[j][1]-e[j-1][1]<30)e[j][1]=e[j-1][1]+30;const over=e[2][1]-150;if(over>0)for(const q of e)q[1]-=over;
- return`<section class="tile ch"><h3 class="dl" style="letter-spacing:-.045em">Download today</h3><svg class="ln" viewBox="0 0 225 200" preserveAspectRatio="xMinYMin meet"><path d="M0 154h192" stroke="#35529f" stroke-width="2"/>${pts.map((p,i)=>`<polyline points="${p.map(q=>q.map(z=>z.toFixed(1)).join()).join(' ')}" fill="none" stroke="${COL[OPS[i]]}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}${e.map(([i,y])=>`<text x="202" y="${y+10}">${OPS[i][0]}</text>`).join('')}<text class="ax" x="0" y="188">6 AM</text><text class="ax" x="190" y="188" text-anchor="end">Now</text></svg><div class="name">Chart<small>download today</small></div></section>`}
+/* ============ 4G AND 5G TRAFFIC AND USERS ============
+   One value every 5 minutes for each main location (BGC, MOA, Makati, each the sum of its sites). The charts follow the main location now on screen.
+   SAMPLE DATA for now. To connect the source, let series(area, k) return the last 5 hours as [[time in milliseconds, value], ...], oldest first,
+   with k: 0 = 4G traffic, 1 = 5G traffic (GB in 5 minutes), 2 = 4G users, 3 = 5G users, and set TF_SAMPLE to false */
+let TF_SAMPLE=true;const STEP=300000,SPAN=60,TF_TOP=[[418,612,18420,12640],[506,547,24180,11910],[264,331,9860,6240]],TF_C=['#17a98f','#a07cff'];
+/* a usual day, hour by hour from midnight, in percent of the evening's peak */
+const TF_DAY=[78,58,40,28,23,24,31,41,51,59,65,70,75,72,70,72,76,81,86,91,95,97,95,89];
+const series=(area,k)=>{const end=Math.floor(now()/STEP)*STEP;return Array.from({length:SPAN+1},(_,i)=>{const t=end-(SPAN-i)*STEP,h=((t+288e5)/36e5)%24,g=(h+23.95-k*.12)%24,j=Math.floor(g),w=(TF_DAY[j]+(TF_DAY[(j+1)%24]-TF_DAY[j])*(g-j))/100,x=Math.sin(t/STEP%9973*12.9+area*7.3+k*3.1)*43758.5;return[t,Math.round(TF_TOP[area][k]*(w+(x-Math.floor(x))*.03))]})};
+const hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),clockH=t=>hhmm.format(t).replace(':','')+'H',many=n=>n.toLocaleString('en-US');
+/* the highest value so far, and its place in the row */
+const peakOf=v=>v.reduce((p,q,i)=>q[1]>v[p][1]?i:p,0),pathOf=(v,m,w,h)=>v.map(([,n],i)=>[i/(v.length-1)*w,h-n/m*h]),drawn=p=>'M'+p.map(q=>q.map(z=>z.toFixed(1)).join(' ')).join('L');
+const dot=q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8" fill="#fff" stroke="#0a1130" stroke-width="3"/>`;
+/* view 1: four tiles, the peak over its curve */
+const tile1=(name,unit,k,v)=>{const p=peakOf(v),m=v[p][1],q=pathOf(v,m,214,52).map(([x,y])=>[x,y+8]);return`<section class="tile ch tf" style="--c:${TF_C[k%2]}" aria-label="${name}: peak ${many(m)}${unit?' '+unit:''} at ${clockH(v[p][0])}"><h3><u></u>${name}</h3><p class="pk"><b>${many(m)}</b>${unit}</p><p class="at">peak at ${clockH(v[p][0])}</p><svg viewBox="0 0 216 60" aria-hidden="true"><path d="${drawn(q)}L214 60L0 60Z" fill="${TF_C[k%2]}" fill-opacity=".24"/><path d="${drawn(q)}" fill="none" stroke="${TF_C[k%2]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M${q[p][0].toFixed(1)} ${q[p][1].toFixed(1)}V60" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>${dot(q[p])}</svg><div class="name">${name}<small>peak</small></div></section>`};
+/* view 2: two wide tiles, 5G against 4G */
+const tile2=(name,unit,five,four)=>{const R=[['5G',five,TF_C[1]],['4G',four,TF_C[0]]].map(([n,v,c])=>({n,v,c,p:peakOf(v)})),m=Math.max(...R.map(r=>r.v[r.p][1]));for(const r of R){r.q=pathOf(r.v,m,216,136).map(([x,y])=>[x,y+10]);r.y=r.q.at(-1)[1]+9}
+ const g=R[1].y-R[0].y;if(Math.abs(g)<27){const d=(27-Math.abs(g))/2*(g<0?-1:1);R[1].y+=d;R[0].y-=d}
+ return`<section class="tile ch w tf" aria-label="${name}: ${R.map(r=>`${r.n} peak ${many(r.v[r.p][1])} at ${clockH(r.v[r.p][0])}`).join(', ')}"><h3>${name}<small>peak${unit?' in '+unit:''}</small></h3>${R.map(r=>`<div class="rw" style="--c:${r.c}"><u></u><span>${r.n}</span><b>${many(r.v[r.p][1])}</b><p class="at">at ${clockH(r.v[r.p][0])}</p></div>`).join('')}<svg viewBox="0 0 262 150" aria-hidden="true"><path d="M0 149H216" stroke="#35529f" stroke-width="2"/>${R.map(r=>`<path d="${drawn(r.q)}" fill="none" stroke="${r.c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}${R.map(r=>dot(r.q[r.p])+`<text x="226" y="${r.y.toFixed(1)}">${r.n}</text>`).join('')}</svg><div class="name">${name}<small>4G and 5G</small></div></section>`};
+const TF_TURN=12000;let tfView=0,tfArea=-1,tfTimer=0,tfWas='';
+/* the location and the time stand once, above the charts */
+function traffic(fade=false){const a=areaOf(loc),moved=a!==tfArea;if(moved){tfView=0;tfArea=a;clearInterval(tfTimer);tfTimer=setInterval(()=>{if(booting||!timer||document.hidden)return;tfView=1-tfView;traffic(true)},TF_TURN)}
+ const v=[0,1,2,3].map(k=>series(a,k)),html=`<div class="tfs"><b>${PIN}${AREAS[a][0]}</b><span>as of ${clockH(Math.max(...v.map(x=>x.at(-1)[0])))}</span>${TF_SAMPLE?'<em>Sample data</em>':''}</div>`+(tfView?tile2('Traffic','GB',v[1],v[0])+tile2('Users','',v[3],v[2]):tile1('4G traffic','GB',0,v[0])+tile1('5G traffic','GB',1,v[1])+tile1('4G users','',2,v[2])+tile1('5G users','',3,v[3]));
+ if(html===tfWas)return;tfWas=html;const box=$('#charts');box.innerHTML=html;if((fade||moved)&&!booting&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const e of box.querySelectorAll('.ch'))e.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'})}
+setInterval(()=>{if(!booting)traffic()},20000);
 /* ============ NEW RESULTS ============
    When the results sheet is connected, call sync() after every read with one entry per place and operator:
    {loc, op, when, speed:[{down,up,ping} for Ookla, Opensignal, Fast.com], apps:[[name,ok]], radio:[tech,RSRP,SINR,PCI]}
@@ -477,14 +509,29 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 60, Dec 27, 2026, 11:23 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 62, Dec 27, 2026, 11:28 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
+/* ============ SAMPLE MODE ============
+   Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. After that time the sheet's results come
+   back by themselves. "Sample data" in the menu switches one screen by hand at any time. To end it for everybody earlier, put a time in the past here.
+   All three operators draw from the same ranges. Every test meets Ookla's consistency thresholds: 5G at least 25 Mbps down and 3 up, 4G at least 5 down and 1 up
+   (Ookla, Guidelines for Speedtest Verified Claims, 2025). */
+const SAMPLE_UNTIL='2026-12-29T00:00:00+08:00',CONSISTENT={'5G':[25,3],'4G':[5,1]};
+const inTime=()=>Date.now()<Date.parse(SAMPLE_UNTIL);let byChoice=typeof BACK.demo==='boolean',DEMO=byChoice?BACK.demo:inTime(),HELD=[];
+const demoRows=()=>{const out=[],t0=Math.floor(Date.now()/60000)*60000,mid=(a,b,r)=>a+(b-a)*r;
+ LOCS.forEach((_,l)=>OPS.forEach((_,o)=>{const net=l===2||l===5?'4G':'5G',g=net==='5G',q=l*31+o*7+3,dl=g?mid(135,290,rnd(q)):mid(32,58,rnd(q)),ul=g?mid(19,42,rnd(q+1)):mid(9,18,rnd(q+1)),pg=g?mid(13,21,rnd(q+2)):mid(22,31,rnd(q+2)),[low,up]=CONSISTENT[net];
+  for(let k=0;k<8;k++){const w=k===7?1:mid(.84,1.12,rnd(q*9+k)),x=i=>mid(.96,1.04,rnd(q*5+k*3+i));
+   out.push({loc:l,op:o,when:t0-(4+l*9+o*2+(7-k)*47+(k<3?1440:0))*60000,speed:[1,.93,.88].map((f,i)=>({down:Math.max(low+1,Math.round(dl*w*f*x(i))),up:Math.max(up+1,Math.round(ul*w*f*x(i+4))),ping:Math.round(pg/w+i*2)})),
+    apps:APPS.map(n=>[n,true]),radio:[net,-Math.round(mid(74,92,rnd(q+5))),Math.round(mid(13,24,rnd(q+6))),[214,26,371][o]+l]})}}));return out};
+const demo=on=>{DEMO=on;$('#smp').setAttribute('aria-pressed',on);live('results',!on&&!!LINK.good&&!LINK.failed&&HELD.length>0);sync(on?demoRows():HELD,true);status()};
+/* the sample times move along with the clock; the numbers stay */
+setInterval(()=>{if(!DEMO)return;if(!byChoice&&!inTime())demo(false);else sync(demoRows(),true,true)},600000);
 const syncFailed=()=>{LINK.failed=true;live('results',false)};
 const clockOf=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'});
-const resultState=()=>!LINK.good?LINK.failed?['bad','Cannot read the sheet']:['','Not connected']:LINK.failed||Date.now()-LINK.good>LATE?['bad','Last sync '+clockOf.format(LINK.good)]:['ok',REAL?'Synced '+clockOf.format(LINK.good):'Connected, no results yet'];
+const resultState=()=>DEMO?['','Sample data is on']:!LINK.good?LINK.failed?['bad','Cannot read the sheet']:['','Not connected']:LINK.failed||Date.now()-LINK.good>LATE?['bad','Last sync '+clockOf.format(LINK.good)]:['ok',REAL?'Synced '+clockOf.format(LINK.good):'Connected, no results yet'];
 /* the line beside the phones, and the list in the menu while it is open */
-const status=()=>{const r=resultState(),e=$('#sd');const s=!REAL;e.className='sd '+(s?'':r[0]);put(e.lastChild,s?'Sample data':r[1].replace(/^(Synced|Last sync) /,'$1\n'));
- if(!$('#drawer').classList.contains('open'))return;const c=$('#cts').textContent,L=[['Internet',...(navigator.onLine?['ok','Connected']:['bad','No connection'])],['Results sheet',r[0],r[1]+(LINK.skipped?`, ${LINK.skipped} skipped`:'')],
+const status=()=>{const r=resultState(),e=$('#sd');const s=!REAL||DEMO;e.className='sd '+(s?'smp':r[0]);put(e.lastChild,s?'Sample data':r[1].replace(/^(Synced|Last sync) /,'$1\n'));
+ if(!$('#drawer').classList.contains('open'))return;const c=$('#cts').textContent,L=[['Internet',...(navigator.onLine?['ok','Connected']:['bad','No connection'])],['Results sheet',r[0],r[1]+(LINK.skipped&&!DEMO?`, ${LINK.skipped} skipped`:'')],
   ['Video feed',LINK.video,{ok:'Playing',bad:'Stopped'}[LINK.video]||'Not connected'],['Clock sound',...soundState()],['Live chat',...(c==='Live'?['ok','Connected']:/^(Reconnecting|No form link|Not sent)$/.test(c)?['bad',c]:['','This device only'])]];
  const h=L.map(([n,k,t])=>`<li class="${k}"><i></i>${n}<span>${t}</span></li>`).join('');if(status.h!==h)$('#cn').innerHTML=status.h=h};
 /* rows: every result in the sheet, as {loc, op, when, speed, apps, radio}. The newest one per place and operator goes on the phones, the older ones into the sparklines */
@@ -495,7 +542,7 @@ let ALL=[];const dayKey=w=>new Date(w+288e5).toISOString().slice(0,10),hourKey=w
 const passes=(r,skip)=>(skip==='date'||!FILTER.date.size||FILTER.date.has(dayKey(r.when)))&&(skip==='hour'||!FILTER.hour.size||FILTER.hour.has(hourKey(r.when)))&&(!FILTER.net||r.radio?.[0]===FILTER.net);
 const filtering=()=>FILTER.date.size>0||FILTER.hour.size>0||!!FILTER.net;
 /* byHand: the filter changed, not the sheet, so nothing lights up as new */
-const sync=(all,byHand=false)=>{if(!byHand){LINK.good=Date.now();LINK.failed=false}ALL=all;const first=!REAL&&all.length>0||byHand&&REAL;REAL||=all.length>0;if(!byHand)live('results',REAL);filterMenu();if(!REAL)return synced=true;const rows=all.filter(r=>passes(r));
+const sync=(all,byHand=false,soft=false)=>{if(DEMO&&!byHand){HELD=all;LINK.good=Date.now();LINK.failed=false;return}if(!byHand)HELD=all;if(!byHand){LINK.good=Date.now();LINK.failed=false}ALL=all;const first=!soft&&(!REAL&&all.length>0||byHand&&REAL);REAL||=all.length>0;if(!byHand)live('results',REAL);filterMenu();if(!REAL)return synced=true;const rows=all.filter(r=>passes(r));
  const T=LOCS.map(()=>OPS.map(()=>[]));for(const r of rows)T[r.loc]?.[r.op]?.push({...EMPTY(),...r});let seen=first;
  T.forEach((a,l)=>a.forEach((h,o)=>{h.sort((x,y)=>x.when-y.when);const key=JSON.stringify(h),n=NEWS[l][o];TESTED[l][o]=h;if(n.key===key&&!first)return;n.key=key;
   const r=h.at(-1)||EMPTY(),d=DATA[l].ops[o];d.speed=TESTS.map((t,i)=>({test:t,down:null,up:null,ping:null,...r.speed[i]}));d.apps=r.apps;RADIO[l][o]=r.radio;seen||=l===loc;
@@ -543,7 +590,7 @@ const shine=()=>{if(booting||document.hidden)return;const now=Date.now();[...$('
 let tries=0;
 const preview=()=>{const op=(front+tries++)%3;if(REAL){Object.assign(NEWS[loc][op],{came:Date.now(),till:0});return shine()} /* real numbers are never replaced */
  const near=(v,k)=>Math.max(1,Math.round(v*(1+(Math.random()-.5)*k)));take({loc,op,when:Date.now(),speed:DATA[loc].ops[op].speed.map(v=>({down:near(v.down,.2),up:near(v.up,.2),ping:near(v.ping,.2)}))});results();shine()};
-function results(){phones();place();$('#charts').innerHTML=bars('Download','down','Mbps','dl')+bars('Upload','up','Mbps','ul')+bars('PING','ping','ms','pg')+line()}
+function results(){phones();place();traffic()}
 function draw(){results();$('#now').textContent=LOCS[loc];showMap(loc);$('#mLoc').innerHTML=$('#fLoc').innerHTML=LOCS.map((n,i)=>`<button data-l="${i}" aria-pressed="${i===loc}">${n}</button>`).join('');centre();tick()}
 $('#mOp').innerHTML=$('#fOp').innerHTML=OPS.map((n,i)=>`<button data-o="${i}">${n}</button>`).join('');
 /* true when this page stands on its own, or inside our own launch page on the same host */
@@ -675,7 +722,7 @@ const live=(k,ok)=>{if(k)LIVE[k]=ok;const on=!booting&&navigator.onLine&&Object.
 /* the spots in the current cycle, in order; after Smart, Globe and DITO have each been in front, the next spot comes up */
 const spots=()=>scope<0?LOCS.map((_,i)=>i):AREAS[scope][1],route=()=>{const r=spots().filter(tested);return r.length?r:spots()}; /* places without any test yet are left out of the cycle */
 const areas=()=>{$('#fAr').innerHTML=[['All',-1],...AREAS.map(([n],i)=>[n,i])].map(([n,i])=>`<button data-a="${i}" aria-pressed="${i===scope}">${n}</button>`).join('')};
-const goTo=l=>{loc=l;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#charts').animate([{opacity:.15},{opacity:1}],{duration:700,easing:'ease-out'})};
+const goTo=l=>{loc=l;draw()};
 /* all three operators always take their turn, also those without a test here: otherwise the phones stand still while the sheet has only a few answers */
 const advance=()=>{front=(front+1)%3;if(front)return place();const r=route(),l=r[(r.indexOf(loc)+1)%r.length];l===loc?place():goTo(l)};
 const HOLD=60000; /* phone view: after a tap or a swipe, the cycle waits this long */
@@ -687,7 +734,7 @@ $('#drawer').addEventListener('keydown',e=>{if(e.key==='Escape'&&fOpen){e.stopPr
 $('#flc').addEventListener('click',e=>{e.stopPropagation();menu(true)});
 const turn=d=>{front=(front+d+3)%3;place();restart()},auto=on=>{clearInterval(timer);timer=on?setInterval(advance,TURN):0;$('#auto').setAttribute('aria-pressed',on)},menu=on=>$('#drawer').classList.toggle('open',on),plain=on=>{$('#screen').classList.toggle('blocks',on);$('#blocks').setAttribute('aria-pressed',on)};
 document.addEventListener('click',e=>{const b=e.target.closest('button'),p=e.target.closest('.ph');if(!b){if(p&&+p.dataset.i!==front){front=+p.dataset.i;place();restart()}return}
- if(b.dataset.t)turn(+b.dataset.t);else if(b.dataset.a){scope=+b.dataset.a;areas();const r=route();if(!r.includes(loc)){front=0;goTo(r[0])}restart()}else if(b.dataset.l){const l=+b.dataset.l;if(!spots().includes(l)){scope=areaOf(l);areas()}goTo(l);restart()}else if(b.dataset.o){front=+b.dataset.o;place();restart()}else if(b.id==='open')menu(true);else if(b.id==='shut')menu(false);else if(b.id==='auto')auto(!timer);else if(b.id==='xls')exportSheet();else if(b.id==='gs'){if(RESULTS_SHEET)window.open(RESULTS_SHEET,'_blank','noopener');else put($('#gsn'),'The results sheet is not linked yet.')}else if(b.id==='png')savePicture();else if(b.id==='snd'){SOUND.on=!SOUND.on;b.setAttribute('aria-pressed',SOUND.on);try{localStorage.setItem('nye_sound',SOUND.on?'1':'0')}catch{}if(SOUND.on)beep()}else if(b.id==='reh')rehearse();else if(b.id==='demo'){menu(false);preview()}else if(b.id==='blocks'){plain(!$('#screen').classList.contains('blocks'));menu(false)}
+ if(b.dataset.t)turn(+b.dataset.t);else if(b.dataset.a){scope=+b.dataset.a;areas();const r=route();if(!r.includes(loc)){front=0;goTo(r[0])}restart()}else if(b.dataset.l){const l=+b.dataset.l;if(!spots().includes(l)){scope=areaOf(l);areas()}goTo(l);restart()}else if(b.dataset.o){front=+b.dataset.o;place();restart()}else if(b.id==='open')menu(true);else if(b.id==='shut')menu(false);else if(b.id==='auto')auto(!timer);else if(b.id==='smp'){byChoice=true;demo(!DEMO)}else if(b.id==='xls')exportSheet();else if(b.id==='gs'){if(RESULTS_SHEET)window.open(RESULTS_SHEET,'_blank','noopener');else put($('#gsn'),'The results sheet is not linked yet.')}else if(b.id==='png')savePicture();else if(b.id==='snd'){SOUND.on=!SOUND.on;b.setAttribute('aria-pressed',SOUND.on);try{localStorage.setItem('nye_sound',SOUND.on?'1':'0')}catch{}if(SOUND.on)beep()}else if(b.id==='reh')rehearse();else if(b.id==='demo'){menu(false);preview()}else if(b.id==='blocks'){plain(!$('#screen').classList.contains('blocks'));menu(false)}
  else if(b.id==='full'){const f=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();f?.catch(()=>{})}else if(b.closest('.one'))b.parentElement.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b))});
 /* phone view: swipe the phones, close the menu after a choice, and a button to the chat */
 {let x0=0,y0=0,on=false;const m=$('.main');m.addEventListener('touchstart',e=>{const t=e.touches[0];on=mob()&&e.touches.length===1&&!e.target.closest('.mloc,.mop');x0=t.clientX;y0=t.clientY},{passive:true});
@@ -704,7 +751,7 @@ document.addEventListener('fullscreenchange',()=>$('#full').setAttribute('aria-p
    The bars are for show: nothing is really being fetched. NEXT is how far through one panel's bar the next one starts.
    A click or a key skips to the end. After a refresh to a new version the page opens at once. */
 const PANELS=[['.menu','Menu',500,'right'],['.count','Countdown',600,'right'],['.map','Map',1000,'round'],['.main','Speed test results',1500,'doors'],
- ['.ch:nth-child(1)','Download',600,'up'],['.ch:nth-child(2)','Upload',600,'up'],['.ch:nth-child(3)','PING',600,'up'],['.ch:nth-child(4)','Download today',600,'up'],
+ ['.ch:nth-of-type(1)','4G traffic',600,'up'],['.ch:nth-of-type(2)','5G traffic',600,'up'],['.ch:nth-of-type(3)','4G users',600,'up'],['.ch:nth-of-type(4)','5G users',600,'up'],
  ['.video','Video feed',800,'shutter'],['.chat','Live chat',900,'down'],['.tick','Latest results',800,'left']],NEXT=.8;
 const WAYS={right:'inset(0 100% 0 0)',left:'inset(0 0 0 100%)',up:'inset(100% 0 0 0)',down:'inset(0 0 100% 0)',doors:'inset(0 50%)',shutter:'inset(50% 0)',round:'circle(0% at 50% 45%)'};
 let booting=false;
@@ -744,7 +791,7 @@ const download=async(blob,name)=>{if(window.claude?.use){const c=saver||await Pr
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 /* the results now in the dashboard as a CSV file, which Excel and Google Sheets open: one line per place, operator and speed test */
 const notSaved=e=>toast(e?.code==='declined'?'Not saved':'This view cannot save files. Open the dashboard in Chrome or Edge.',7000);
-const exportSheet=()=>{const day=new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Manila'}),sample=!REAL;
+const exportSheet=()=>{const day=new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Manila'}),sample=!REAL||DEMO;
  const cell=v=>{v=v??'';if(typeof v==='string'){if(/^[=+\-@\t]/.test(v))v="'"+v;if(/[",\n]/.test(v))v='"'+v.replace(/"/g,'""')+'"'}return v};
  const rows=[['Source','Area','Location','Tested at','Operator','Speed test','Download Mbps','Upload Mbps','PING ms','Network','RSRP dBm','SINR dB','PCI',...APPS]];
  DATA.forEach((d,l)=>d.ops.forEach((o,i)=>seenAt(l,o)&&o.speed.forEach(r=>rows.push([sample?'Sample data':'Results sheet',AREAS[areaOf(l)][0],LOCS[l],day.format(seenAt(l,o)),o.name,r.test,r.down,r.up,r.ping,...RADIO[l][i],...o.apps.map(a=>a[1]==null?'':a[1]?'OK':'Failed')]))));
@@ -765,7 +812,7 @@ const savePicture=async()=>{menu(false);toast('Saving the picture...',0);await n
   x.drawImage(im,0,0);await new Promise(r=>setTimeout(r,400));x.fillStyle='#050817';x.fillRect(0,0,3840,2160);x.drawImage(im,0,0);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;await download(blob,`NYE2027-dashboard-${stamp()}.png`).then(()=>toast('Picture saved'),notSaved)}
  catch{toast('This browser could not save the picture. Try Chrome or Edge.',7000)}};
-areas();draw();setInterval(tick,200);open();if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
+areas();draw();setInterval(tick,200);open();if(DEMO)setTimeout(()=>demo(true),0);if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
 
 /* ---- ticker: one category at a time from every spot: each speed test's download, upload and RTT, then apps, then services ---- */
 const CATS=[...TESTS.flatMap((t,i)=>[['down','DL','dl','Mbps'],['up','UL','ul','Mbps'],['ping','PING','pg','ms']].map(([k,n,c,u])=>({test:t,n,c,u,val:o=>`<span class="${c}">${N(o.speed[i][k])}</span>`}))),...[['Apps',0,4],['Services',4,8]].map(([n,a,b])=>({n,val:o=>{const q=o.apps.slice(a,b).filter(x=>x[1]!=null),bad=q.filter(x=>!x[1]);return!q.length?'<span class="pg">–</span>':bad.length?`<span class="ko${bad.length>2?' many':''}">${bad.length}/${q.length}${SAD}${bad.map(([t])=>`<span>${t==='SMS'?SMS:`<img src="${LOGO[t]}" alt="${t}">`}</span>`).join('')}</span>`:`<span class="ok">${YES}ALL OK</span>`}}))];
@@ -797,7 +844,7 @@ if(BACK.chat===false)$('#sch').click();if(typeof BACK.draft==='string')$('#ctt')
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='c8554cc9a1',CHECK=60000;
+const BUILD='352cbdcd29',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -808,7 +855,7 @@ if(/^https?:$/.test(location.protocol)&&OWN){
  addEventListener('input',()=>{typed=Date.now()},true);
  /* not while someone types, and not around midnight */
  const busy=()=>{const m=MIDNIGHT-Date.now();return Date.now()-typed<20000||ahead!==0||showing||(m<15*60000&&m>-6*60000)};
- const reload=()=>{const on=$('.chat').classList.contains('off');try{if(!booting)sessionStorage.setItem('nye_view',JSON.stringify({t:Date.now(),fd:[...FILTER.date],fh:[...FILTER.hour],fn:FILTER.net,loc,front,scope,auto:!!timer,run,at,chat:!on,draft:$('#ctt').value,name:$('#ctn').value}));sessionStorage.setItem('nye_new',due+'@'+Date.now())}catch{}const u=bare();u.searchParams.set('v',Date.now());location.replace(u.href)};
+ const reload=()=>{const on=$('.chat').classList.contains('off');try{if(!booting)sessionStorage.setItem('nye_view',JSON.stringify({t:Date.now(),fd:[...FILTER.date],fh:[...FILTER.hour],fn:FILTER.net,...(byChoice?{demo:DEMO}:{}),loc,front,scope,auto:!!timer,run,at,chat:!on,draft:$('#ctt').value,name:$('#ctn').value}));sessionStorage.setItem('nye_new',due+'@'+Date.now())}catch{}const u=bare();u.searchParams.set('v',Date.now());location.replace(u.href)};
  /* if the host still sends the old page after a reload, the same version is tried again only after five minutes */
  const tried=()=>{try{const[k,t]=(sessionStorage.getItem('nye_new')||'').split('@');return k===due&&Date.now()-t<300000}catch{return false}};
  const check=async()=>{try{const h=await head();if(due||base===null||h!==mark||h==='|'){const n=await read();if(base===null&&n.build===BUILD)base=n.sum;if(n.sum===base)due='';else{due=n.sum;if(!tried()){await wait(Math.random()*3000);while(busy())await wait(5000);return reload()}}mark=h}}catch{}setTimeout(check,CHECK)};

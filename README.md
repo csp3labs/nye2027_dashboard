@@ -5,7 +5,7 @@ Three web pages for the New Year 2027 countdown event support. They are made for
 | Page | What it is |
 | --- | --- |
 | `launch.html` | Kickoff page: a guest presses the button, then loading, countdown and title page, and it opens onto the dashboard |
-| `index.html` | The dashboard (version 60) |
+| `index.html` | The dashboard (version 62) |
 | `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time |
 
 **Keep the three files in the same folder with these names.** They open each other by name.
@@ -17,13 +17,14 @@ Open dashboard screens check their own address once a minute and reload when a n
 
 ## Results and settings
 
-The dashboard reads the field test results and the live chat from two Google Sheets, each shared as "Anyone with the link: Viewer". It shows sample numbers until the first result arrives. `PAGE_URL` is still empty:
+The dashboard reads the field test results and the live chat from two Google Sheets, each shared as "Anyone with the link: Viewer". The 4G and 5G traffic and user charts show sample numbers until their data source is connected (`series` and `TF_SAMPLE` in `source/dashboard/mktraffic.py`). `PAGE_URL` is still empty:
 
 | Setting | File | For |
 | --- | --- | --- |
 | `SHEET` | `source/dashboard/mksheet.py` | The field test results sheet |
 | `CHAT_SHEET` | `source/dashboard/mkchatsheet.py` | The sheet behind the shared live chat |
 | `CHAT_FROM` | `source/dashboard/mkchatsheet.py` | Chat messages before this day are left out |
+| `SAMPLE_UNTIL` | `source/dashboard/mkdemo.py` | Sample mode for demonstrations: until this time every screen shows made-up test results marked "Sample data". After it, the results sheet is shown. "Sample data" in the menu switches one screen |
 | `PAGE_URL` | `source/dashboard/mkqr.py` | Address in the QR code. Empty means the address the page is hosted at |
 
 Everyone who can open the page can also find these addresses. Never put a password or private key in them.
@@ -40,7 +41,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 61
+bash build.sh 63
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.
