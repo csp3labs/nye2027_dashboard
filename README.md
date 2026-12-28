@@ -5,8 +5,8 @@ Three web pages for the New Year 2027 countdown event support. They are made for
 | Page | What it is |
 | --- | --- |
 | `launch.html` | Kickoff page: a guest presses the button, then loading, countdown and title page, and it opens onto the dashboard |
-| `index.html` | The dashboard (version 64) |
-| `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time |
+| `index.html` | The dashboard (version 65) |
+| `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time. Its music starts a minute before midnight, at 11:59 PM. "Try last minute" in the dashboard's menu plays it all, and the Sound button there silences it |
 
 **Keep the three files in the same folder with these names.** They open each other by name.
 
@@ -41,7 +41,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 65
+bash build.sh 66
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.
@@ -50,7 +50,7 @@ The number is the dashboard's new version number. The new pages go to `source/ou
 | --- | --- |
 | `source/dashboard` | `lay.html` is the base; `build.sh` shows the order in which the `mk*.py` steps add to it |
 | `source/launch` | `launch.src.html` (words and times are in SETTINGS), the Opti film, the photos, and the music and sound effects in `sound` (original, made by `music.py`; loudness is MUSIC in SETTINGS) |
-| `source/midnight` | `show.src.html` (words, wishes and times are in SETTINGS) |
+| `source/midnight` | `show.src.html` (words, wishes and times are in SETTINGS), and the music and sound effects in `sound` (made by `music.py`, original except for the traditional Auld Lang Syne; loudness is MUSIC in SETTINGS) |
 | `source/shared` | Partner logos and the font |
 
 `ov.py`, `prep.py`, `prepw.py`, `city.mjs`, `flat.mjs`, `holo.py`, `terr.py`, `ovd.py`, `ovp.py`, `ovw.py` and `t.js` made the map pictures and shapes. They are kept for reference, are not part of `build.sh`, and need extra tools and downloaded map data.

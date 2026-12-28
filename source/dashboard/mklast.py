@@ -32,8 +32,9 @@ s=s[:i]+"""/* ============ LAST 10 MINUTES ============
    December 31: a beep and three color pulses of the clock panel at 11:50 PM and every minute to 11:59, then every 10 seconds
    (11:59:10 to 11:59:50). At 11:59:50 the celebration, SHOW in the same folder, takes over with the last 10 seconds.
    It is loaded LOAD seconds before midnight and shown only once it reports ready; without it this clock goes on to 2027.
+   It also holds the music, which starts at 11:59 PM, still behind this page, and steps back for each beep. The sound button silences both.
    Browsers allow sound only after a click or key press on the page, so the last 20 minutes ask for one while the sound is blocked. */
-const SHOW='celebrate.html',LOAD=150,LATE_JOIN=20;
+const SHOW='celebrate.html',LOAD=280,LATE_JOIN=20;
 let ahead=0; /* the preview moves the clock ahead by this much */
 const now=()=>Date.now()+ahead,isMark=x=>x>=60&&x<=600&&x%60===0||x>=10&&x<60&&x%10===0;
 const SOUND={on:true,ctx:null};try{SOUND.on=localStorage.getItem('nye_sound')!=='0'}catch{}$('#snd').setAttribute('aria-pressed',SOUND.on);
@@ -53,9 +54,11 @@ const lastMinutes=x=>{const was=left;left=x;if(booting)return;
  const gone=(now()-MIDNIGHT)/1000;
  if(showing&&gone>400)return endShow(); /* never stuck on the show */
  if(!frame&&gone>-LOAD&&gone<LATE_JOIN&&!lastMinutes.done)loadShow();
+ if(ready&&frame)tellSound(SOUND.on);
  if(ready&&!showing&&gone>=-10&&gone<LATE_JOIN+10){showing=true;menu(false);toast('',0);frame.contentWindow.postMessage({nye:'celebrate',at:gone,zero:MIDNIGHT-ahead},'*');frame.classList.add('on');setTimeout(()=>showing&&document.body.classList.add('covered'),700)}};
+const tellSound=on=>{const zero=MIDNIGHT-ahead,k=on+' '+zero;if(frame.told===k)return;frame.told=k;frame.contentWindow.postMessage({nye:'sound',on,zero},'*')};
 const loadShow=()=>{frame=document.createElement('iframe');frame.id='show';frame.name='nye-celebrate';frame.title='New Year celebration';frame.allow='autoplay; fullscreen';frame.tabIndex=-1;frame.src=SHOW;document.body.append(frame)};
-const endShow=()=>{const f=frame;lastMinutes.done=!ahead;frame=null;ready=showing=false;ahead=0;left=null;$('#stop').hidden=true;$('#fx').getAnimations().forEach(a=>a.cancel());document.body.classList.remove('covered');if(f){f.classList.remove('on');setTimeout(()=>f.remove(),700)}};
+const endShow=()=>{const f=frame;if(f&&ready)tellSound(false);lastMinutes.done=!ahead;frame=null;ready=showing=false;ahead=0;left=null;$('#stop').hidden=true;$('#fx').getAnimations().forEach(a=>a.cancel());document.body.classList.remove('covered');if(f){f.classList.remove('on');setTimeout(()=>f.remove(),700)}};
 addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow)return;if(e.data==='nye:show-ready')ready=true;else if(e.data?.nye==='celebrated')endShow()});
 /* the preview starts at 11:58:50 PM: the 11:59 beep, the 10-second ones, then the celebration */
 const rehearse=()=>{const m=MIDNIGHT-Date.now();if(m<13*60000&&m>-6*60000)return toast('No preview now: the real countdown is running.',5000);menu(false);endShow();ahead=MIDNIGHT-70000-Date.now();$('#stop').hidden=false;loadShow();

@@ -66,6 +66,9 @@ body.pick #bar{opacity:1;pointer-events:auto}.pick #seek,.pick #start{display:no
 {
 /* ============ SETTINGS ============ times are seconds after midnight */
 const END=150,LEAD=10,SPARKS=46000;
+/* MUSIC is the loudness of the music and sound effects, 0 to 1; 0 leaves them out. One recording, made by music.py, which has the same times as this page: change both together.
+   It begins at MUSIC_FROM, the last minute of the year, while the dashboard is still on the screen */
+const MUSIC=.65,MUSIC_FROM=-60;
 /* true: an upright phone gets its own arrangement, on a sheet of 1080 x 1920. false: it shows the big screen's picture, shrunk */
 const PHONE_VIEW=true;
 /* the goat of the zodiac scene, A to F, see goats.js. CHOICES=true makes the page that shows them one by one */
@@ -154,29 +157,46 @@ const draw=t=>{
  let fl=0;for(const[x,v]of[[0,.95],[P.places,.55],[P.places+SITE,.5],[P.places+SITE*2,.5],[P.finale,.6]]){const q=t-x;if(q>-.12)fl=Math.max(fl,v*(q<0?1+q/.12:Math.exp(-q*3.2)))}
  $('flash').style.opacity=calm?0:fl;$('shade').style.opacity=span(t,P.places,P.wheel-1,.6);const map=t>=P.places&&t<P.wheel-1,own='CD'.includes(GOAT)&&!CHOICES&&t>P.head+2&&t<P.duo-.6,cr=$('credit'),w=own?'Goat adapted from Skoll, game-icons.net, CC BY 3.0':'© OpenStreetMap, Overture Maps';if(cr.textContent!==w)cr.textContent=w;cr.style.visibility=map||own?'visible':'hidden'};
 
+/* ============ SOUND ============
+   one recording for the whole show. sync() looks four times a second at where the show is, and starts, moves or stops the recording to match, so it follows a late start, a pause and a jump.
+   Browsers allow sound only after a click or key press on the page; sync() keeps asking, and joins in at the right place */
+let ac=null,clip=null,src=null,vol=null,began=0,soundOn=true,zero=null; /* zero: midnight on Date.now()'s clock, when the dashboard wants the music before the show itself */
+const where=()=>play?live===null?t+(last?Math.min(performance.now()-last,500)/1000:0):(Date.now()-live)/1000:zero===null?null:(Date.now()-zero)/1000;
+const wakeSound=()=>{if(!MUSIC||!soundOn)return;try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){console.warn('No sound:',e.message)}};
+const quiet=()=>{if(!src)return;const g=vol.gain,s=src,n=ac.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(MUSIC,n);g.linearRampToValueAtTime(0,n+.2);s.stop(n+.25);src=null};
+const sync=()=>{const x=where();if(!clip||!soundOn||x===null||x<MUSIC_FROM||x>=END)return quiet();
+ wakeSound();if(ac?.state!=='running'||src&&Math.abs(ac.currentTime-began-x)<.15)return;
+ quiet();const n=ac.currentTime;src=ac.createBufferSource();vol=ac.createGain();src.buffer=clip;src.connect(vol).connect(ac.destination);vol.gain.setValueAtTime(0,n);vol.gain.linearRampToValueAtTime(MUSIC,n+.03);src.start(n,x-MUSIC_FROM);began=n-x};
+if(MUSIC){setInterval(sync,250);
+ /* the recording comes last in the file, so that the pictures do not wait for it */
+ addEventListener('DOMContentLoaded',()=>{const e=$('sounddata');new OfflineAudioContext(2,1,44100).decodeAudioData(Uint8Array.from(atob(e.textContent),c=>c.charCodeAt(0)).buffer).then(b=>{clip=b;sync()},e=>console.warn('No sound:',e));e.remove()})}
+
 /* ============ PLAYING ============ */
 let t=-LEAD,play=false,last=0,live=null,idle=0,ended=false;const embed=location.hash==='#auto'||parent!==self&&window.name==='nye-celebrate',root=document.body;
 const chips=$('chips'),seek=$('seek');seek.min=-LEAD;seek.max=END;seek.value=-LEAD;
 const pause=document.createElement('button');chips.append(pause);
 for(const[n,x]of SCENES){const b=document.createElement('button');b.textContent=n;b.dataset.t=x;b.onclick=()=>{b.blur();run(x)};chips.append(b)}
 {const f=document.createElement('button');f.textContent='Full screen';f.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>f.hidden=true);f.hidden=!document.fullscreenEnabled;chips.append(f)}
+if(MUSIC){const b=document.createElement('button'),say=()=>b.textContent=soundOn?'Sound off':'Sound on';b.onclick=()=>{b.blur();soundOn=!soundOn;say();sync()};say();chips.append(b)}
 const label=()=>{pause.textContent=play?'Pause':'Play'};
 const wake=()=>{root.classList.remove('hide');idle=performance.now()};
-const run=(x,zero)=>{if(!S)return;live=zero??null;if(x!=null)t=x;ended=false;play=true;$('start').hidden=true;last=0;label();wake()};
-const hold=()=>{play=false;live=null;label();wake()};
+const run=(x,mid)=>{if(!S)return;live=mid??null;zero=null;if(x!=null)t=x;ended=false;play=true;$('start').hidden=true;last=0;label();wake();wakeSound();sync()};
+const hold=()=>{play=false;live=zero=null;label();wake();sync()};
 pause.onclick=()=>play?hold():run(ended?-LEAD:null);$('go').onclick=()=>run(-LEAD);
-seek.oninput=()=>{t=+seek.value;live=null;ended=false;$('start').hidden=true;draw(t);wake()};
+seek.oninput=()=>{t=+seek.value;live=zero=null;ended=false;$('start').hidden=true;draw(t);wake()};
 for(const e of['pointermove','pointerdown','focusin'])addEventListener(e,()=>{if($('start').hidden)wake()});
 addEventListener('keydown',e=>{if(e.target.matches?.('button,input')&&e.key!=='Escape')return;if(e.key===' '||e.key==='Enter'){e.preventDefault();play?hold():run(ended?-LEAD:null)}});
 /* the dashboard loads this page ahead of time in a frame named nye-celebrate, and is told 'nye:show-ready' once the 3D graphics work.
    It then sends {nye:'celebrate',at,zero}. at: seconds from midnight (-10 at 11:59:50 PM, more than 0 if it is late). zero: midnight on Date.now()'s clock; worked out from at if left out. From then on the show
-   follows the real clock, so a slow computer skips pictures but never runs behind. {nye:'celebrated'} is sent back when it is over */
+   follows the real clock, so a slow computer skips pictures but never runs behind. {nye:'celebrated'} is sent back when it is over.
+   For the music of the last minute it sends {nye:'sound',on,zero} before that, while this page is still hidden; on:false keeps the music and the show silent, at any time */
 const tell=m=>parent!==self&&parent.postMessage(m,'*');let asked=null;
-addEventListener('message',e=>{if(e.data?.nye!=='celebrate')return;const x=Number.isFinite(e.data.at)?e.data.at:-LEAD,z=Number.isFinite(e.data.zero)?e.data.zero:Date.now()-x*1000;if(window.NYE)run((Date.now()-z)/1000,z);else asked=z});
+addEventListener('message',e=>{if(e.data?.nye==='sound'){soundOn=e.data.on!==false;if(!play&&!ended&&Number.isFinite(e.data.zero))zero=e.data.zero;return sync()}if(e.data?.nye!=='celebrate')return;const x=Number.isFinite(e.data.at)?e.data.at:-LEAD,z=Number.isFinite(e.data.zero)?e.data.zero:Date.now()-x*1000;if(window.NYE)run((Date.now()-z)/1000,z);else asked=z});
 const tick=now=>{requestAnimationFrame(tick);const dt=last?now-last:0;last=now;if(!play){if(!embed&&!$('start').hidden)draw(-60+now/1000%40);return}
  if(CHOICES&&t>P.duo-1.4){t=P.head-.6}t=live===null?t+Math.min(dt,500)/1000:(Date.now()-live)/1000;if(dt)H.pace(dt);if(t>=END){t=END;play=false;ended=true;label();wake();tell({nye:'celebrated'})}
  draw(t);if(!root.classList.contains('hide')){seek.value=t;let c=null;for(const b of chips.querySelectorAll('[data-t]')){b.removeAttribute('aria-current');if(+b.dataset.t<=t)c=b}c?.setAttribute('aria-current','true');if(play&&now-idle>3000)root.classList.add('hide')}};
 Promise.all([['900 20px "Red Hat Display"','2'],['700 20px Animals','🐐'],['900 20px Chars','羊']].map(([f,c])=>document.fonts.load(f,c))).then(()=>{H=makeHolo($('gl'),$('glow'),MAPDATA);build();label();if(embed)root.classList.add('embed');
- $('go').textContent='Play the show';$('go').disabled=false;/* every kind of scene is drawn once now, so that none of them stutters the first time */for(const x of CHOICES?[60]:[1,18,25,32,48,60,86,95,135,-LEAD])draw(x);window.NYE={draw,run,L,now:()=>t};addEventListener('resize',()=>{if(turned()){for(const c of caps)c.e.place();build()}else look();draw(t)});if(location.hash==='#test'){$('start').hidden=true;return}if(CHOICES){chips.replaceChildren(...Object.keys(GOATS).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=k+'. '+GOATS[k][0];b.onclick=()=>{b.blur();pick(k)};return b}));requestAnimationFrame(tick);pick('B');return}requestAnimationFrame(tick);tell('nye:show-ready');if(asked!==null)run((Date.now()-asked)/1000,asked);else if(location.hash==='#auto')run(-LEAD)}).catch(e=>{console.error(e);$('note').textContent='This browser could not start the 3D graphics. Open the page in Chrome or Edge on a computer with graphics turned on.';$('go').hidden=true});
+ $('go').textContent='Play the show';$('go').disabled=false;/* every kind of scene is drawn once now, so that none of them stutters the first time */for(const x of CHOICES?[60]:[1,18,25,32,48,60,86,95,135,-LEAD])draw(x);window.NYE={draw,run,L,now:()=>t,sound:()=>({at:src?ac.currentTime-began:null,show:where(),state:ac?.state,loaded:!!clip})};addEventListener('resize',()=>{if(turned()){for(const c of caps)c.e.place();build()}else look();draw(t)});if(location.hash==='#test'){$('start').hidden=true;return}if(CHOICES){chips.replaceChildren(...Object.keys(GOATS).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=k+'. '+GOATS[k][0];b.onclick=()=>{b.blur();pick(k)};return b}));requestAnimationFrame(tick);pick('B');return}requestAnimationFrame(tick);tell('nye:show-ready');if(asked!==null)run((Date.now()-asked)/1000,asked);else if(location.hash==='#auto')run(-LEAD)}).catch(e=>{console.error(e);$('note').textContent='This browser could not start the 3D graphics. Open the page in Chrome or Edge on a computer with graphics turned on.';$('go').hidden=true});
 }
-</script></body></html>
+</script>
+<script type="text/plain" id="sounddata">@SOUND@</script></body></html>
