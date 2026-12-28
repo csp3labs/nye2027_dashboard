@@ -49,7 +49,7 @@ The number is the dashboard's new version number. The new pages go to `source/ou
 | Folder | Contents |
 | --- | --- |
 | `source/dashboard` | `lay.html` is the base; `build.sh` shows the order in which the `mk*.py` steps add to it |
-| `source/launch` | `launch.src.html` (words and times are in SETTINGS), the Opti film and the photos |
+| `source/launch` | `launch.src.html` (words and times are in SETTINGS), the Opti film, the photos, and the music and sound effects in `sound` (original, made by `music.py`; loudness is MUSIC in SETTINGS) |
 | `source/midnight` | `show.src.html` (words, wishes and times are in SETTINGS) |
 | `source/shared` | Partner logos and the font |
 

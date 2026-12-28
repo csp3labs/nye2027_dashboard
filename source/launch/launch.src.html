@@ -242,6 +242,7 @@ h2{top:calc(560*var(--u))}.yr{font-size:calc(80*var(--u))}.es{font-size:calc(138
 <script>/* three.js 0.170.0, MIT licence, https://threejs.org */
 @THREE@</script>
 <script type="text/plain" id="filmdata">@FILM@</script>
+<script type="text/plain" id="sounddata">@SOUNDS@</script>
 <script>const MAPDATA=@DATA@;</script>
 <script>@HOLO@</script>
 <script>
@@ -255,7 +256,8 @@ const PHONE_VIEW=true;
 /* the Opti film plays during the power-up: it starts START seconds after the press, its finished logo goes into the reactor at LAND, and the power-up then lasts FILMBOOT in all.
    SOUND=false plays it without its sound.
    FILM=false leaves it out. A device that can't play it, or is set to show less motion, gets the short power-up of BOOT seconds */
-const FILM=true,SOUND=true,START=1,LAND=15.6,FILMBOOT=19.8;
+/* MUSIC is the loudness of the music and sound effects, 0 to 1; 0 leaves them out. SOUND=false silences everything. They are made by music.py, which has the same step times as this page: change both together */
+const MUSIC=.65,FILM=true,SOUND=true,START=1,LAND=15.6,FILMBOOT=19.8;
 /* the words during the power-up after the button is pressed, one after another. With the film the last two come after the logo is in the reactor */
 const POWER=['Powering up','Scanning the city','Get ready for the countdown'];
 /* the three places come first. The map flies to each and stays EACH seconds, while a light for every 100 people expected gathers there; then all three stand together for SUM seconds */
@@ -299,6 +301,15 @@ if(FILM&&!calm)try{film.src=URL.createObjectURL(new Blob([Uint8Array.from(atob($
 $('filmdata').remove();
 /* the picture fills the screen, except on an upright one, where it keeps the big screen's 16:9 shape */
 const frameFit=()=>{const up=innerWidth<innerHeight*1.2,t=PHONE_VIEW&&innerWidth<innerHeight,h=up&&!t?innerWidth*9/16:innerHeight;document.documentElement.classList.toggle('tall',t);show.style.inset=`${(innerHeight-h)/2}px 0`};frameFit();addEventListener('resize',frameFit);
+
+/* the music and sound effects: four recordings, unpacked now and each started with its step, so that sound and picture stay together. cue(name, seconds already gone) */
+const clips={},playing={};let ac=null;
+if(SOUND&&MUSIC)try{const D=JSON.parse($('sounddata').textContent),dc=new OfflineAudioContext(2,1,44100);for(const k in D)dc.decodeAudioData(Uint8Array.from(atob(D[k]),c=>c.charCodeAt(0)).buffer).then(b=>clips[k]=b,e=>console.warn('No sound:',k,e))}catch(e){console.warn('No sound:',e.message)}
+$('sounddata').remove();
+const cue=(k,late=0)=>{if(!ac||!clips[k]||playing[k])return;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=MUSIC;s.buffer=clips[k];s.connect(g).connect(ac.destination);s.start(0,Math.max(0,late));playing[k]=g;if(k==='count')s.onended=()=>ac.close()};
+const hush=k=>{const g=playing[k]?.gain;if(g){g.setValueAtTime(MUSIC,ac.currentTime);g.linearRampToValueAtTime(0,ac.currentTime+.3)}};
+/* the lead-in ends where the loading begins */
+const RISE=4.6;
 
 /* the rings of the reactor. One coil for each second of the countdown */
 const arc=(r,a,b)=>{const p=d=>{const q=(d-90)*Math.PI/180;return(500+r*Math.cos(q)).toFixed(1)+' '+(500+r*Math.sin(q)).toFixed(1)};return`M${p(a)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${p(b)}`},st=360/COUNT;
@@ -355,7 +366,8 @@ const frame=now=>{
   if(w!==word){word=w;say(POWER[w]||'')}
   /* nothing to draw while the film covers the city */
   if(!filming||t<START+.4||z>1.2)holo?.draw('city',s,{k:k0+t/boot*.9,up:calm?1:t<1.1?1-ease(t/1.1):.02+.98*ease((z-1.3)/(len-2.6)),far:P.near-.1*c,tilt:26*c,at:go(P.idle,P.mid,c),...lean});
-  if(t>=boot){enter('load',now);film.pause();URL.revokeObjectURL(film.src);film.remove()}
+  if(t>=boot-RISE)cue('rise',t-boot+RISE);
+  if(t>=boot){enter('load',now);cue('load');film.pause();URL.revokeObjectURL(film.src);film.remove()}
  }else if(step==='load'){
   /* the ring waits just short of full if the dashboard is still loading, for 10 seconds at most */
   let k=Math.min(1,t/LOAD);if(!loaded&&t<LOAD+10)k=Math.min(k,.99);
@@ -378,7 +390,7 @@ const frame=now=>{
   show.classList.toggle('far',t>WIDE-.55&&TERR.length>0);
   if(holo&&!wide)pins.forEach((p,i)=>{const[x,y]=holo.spot(i);p.style.left=x+'%';p.style.top=y+'%'});
   while(done<n){const i=done++;if(i===PLACES.length+TERR.length+1)say('Event Support','Active',true);else say('Activating '+(PLACES[i]?.short||(TERR[i-PLACES.length]?'Territory '+TERR[i-PLACES.length].no:'all of Luzon')),'Event Support',true)}
-  if(k>=1)enter('count',now);
+  if(k>=1){enter('count',now);hush('load');cue('count')}
  }else if(step==='count'){
   const i=Math.floor(t),n=COUNT-i,part=(COUNT-1)/3,at=Math.min(3,Math.floor(t/part));
   if(n<=0){enter('doors',t0+COUNT*1000);setTimeout(()=>body.classList.add('ready'),1500);requestAnimationFrame(frame);return}
@@ -399,6 +411,7 @@ requestAnimationFrame(frame);
 const press=()=>{if(step!=='idle')return;$('go').disabled=true;useFilm(film.readyState>2);$('core').innerHTML=filming?'':TRI;
  /* some browsers only allow sound that is asked for at the press itself */
  if(filming){film.muted=!SOUND;film.play().catch(()=>{});film.pause()}
+ if(SOUND&&MUSIC)try{ac=new AudioContext();ac.resume().catch(()=>{});cue('press')}catch(e){ac=null}
  enter('boot',performance.now())};
 const TRI='<svg class="tri" viewBox="0 0 200 180"><path pathLength="1" d="M14 14H186L100 164Z"/><path pathLength="1" d="M52 36H148L100 120Z" stroke-width="5"/></svg>';
 $('go').addEventListener('click',press);
