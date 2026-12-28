@@ -140,20 +140,20 @@ h1{margin-top:calc(16*var(--u));font-size:calc(88*var(--u));line-height:1.2;lett
 .count .pin{opacity:0;transition:opacity .2s}.count .who,.far .who{opacity:0}
 .credit{right:calc(26*var(--u));bottom:calc(18*var(--u));font-size:calc(20*var(--u));font-weight:500;color:#8fb9cf}
 
-/* ---- glass panes with photos of past celebrations. They fly in one after the other over the hologram ---- */
+/* ---- glass panes with posters of this year's celebrations. They fly in one after the other over the hologram ---- */
 .shots{left:0;top:0;width:0;height:0;visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
 .count .shots.in{visibility:visible;opacity:1;transition:none}
 .pane{position:absolute;padding:calc(8*var(--u));border:calc(2*var(--u)) solid rgba(150,236,255,.9);border-radius:calc(16*var(--u));background:rgba(9,42,70,.6);box-shadow:0 0 calc(38*var(--u)) rgba(80,210,255,.55);text-align:left;font-size:calc(20*var(--u));font-weight:500;line-height:1.2;transform:var(--lean)}
 .pane img{display:block;width:100%;border-radius:calc(9*var(--u))}.pane figcaption{padding:calc(6*var(--u)) calc(4*var(--u)) 0}
 /* where each photo stands on the sheet: left, top, width. Change these when a photo is swapped for one of another shape */
-.bgc .pane:nth-child(1){left:calc(1010*var(--u));top:calc(46*var(--u));width:calc(640*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(7deg)}
-.bgc .pane:nth-child(2){left:calc(950*var(--u));top:calc(560*var(--u));width:calc(620*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(5deg)}
-.bgc .pane:nth-child(3){left:calc(1530*var(--u));top:calc(330*var(--u));width:calc(350*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(-9deg)}
-.moa .pane:nth-child(1){left:calc(1200*var(--u));top:calc(40*var(--u));width:calc(660*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(-6deg)}
-.moa .pane:nth-child(2){left:calc(930*var(--u));top:calc(440*var(--u));width:calc(560*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(7deg)}
-.moa .pane:nth-child(3){left:calc(1400*var(--u));top:calc(650*var(--u));width:calc(480*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(-7deg)}
-.mkt .pane:nth-child(1){left:calc(1440*var(--u));top:calc(90*var(--u));width:calc(430*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(-8deg)}
-.mkt .pane:nth-child(2){left:calc(985*var(--u));top:calc(600*var(--u));width:calc(430*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(7deg)}
+.bgc .pane:nth-child(1){left:calc(935*var(--u));top:calc(28*var(--u));width:calc(478*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(3deg)}
+.bgc .pane:nth-child(2){left:calc(1432*var(--u));top:calc(28*var(--u));width:calc(436*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(-5deg)}
+.bgc .pane:nth-child(3){left:calc(935*var(--u));top:calc(532*var(--u));width:calc(945*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(0deg)}
+.moa .pane:nth-child(1){left:calc(950*var(--u));top:calc(20*var(--u));width:calc(690*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(6deg)}
+.moa .pane:nth-child(2){left:calc(935*var(--u));top:calc(322*var(--u));width:calc(945*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(0deg)}
+.moa .pane:nth-child(3){left:calc(1190*var(--u));top:calc(846*var(--u));width:calc(690*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(-6deg)}
+.mkt .pane:nth-child(1){left:calc(940*var(--u));top:calc(30*var(--u));width:calc(575*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(7deg)}
+.mkt .pane:nth-child(2){left:calc(1165*var(--u));top:calc(454*var(--u));width:calc(705*var(--u));--lean:perspective(calc(1600*var(--u))) rotateY(-6deg)}
 .count .shots.in .pane{animation:swipe .55s cubic-bezier(.2,.8,.2,1) both}.shots .pane:nth-child(1){animation-delay:.1s!important}.shots .pane:nth-child(2){animation-delay:.4s!important}.shots .pane:nth-child(3){animation-delay:.7s!important}
 @keyframes swipe{from{opacity:0;transform:perspective(calc(1600*var(--u))) translateX(calc(900*var(--u))) rotateY(-70deg)}to{opacity:1;transform:var(--lean)}}
 
@@ -215,7 +215,7 @@ body.part iframe{animation:come var(--open) cubic-bezier(.3,0,.2,1) both}
 .gyro{scale:.98}.sweep{top:calc(50% - 50vh)}.filmbox{width:124%;height:auto;aspect-ratio:16/9;mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 .who{left:calc(540*var(--u));top:calc(1585*var(--u))}.who b{font-size:calc(156*var(--u))}.who small{font-size:calc(38*var(--u))}
 /* the photos below the words of the countdown */
-.shots{scale:.84;translate:calc(-640*var(--u)) calc(1085*var(--u))}
+.shots{scale:.76;translate:calc(-529*var(--u)) calc(1098*var(--u))}
 h2{top:calc(560*var(--u))}.yr{font-size:calc(80*var(--u))}.es{font-size:calc(138*var(--u))}.by{top:calc(850*var(--u));font-size:calc(48*var(--u))}.leaf .sheet>.brand{top:calc(380*var(--u))}.leaf .veil{background:radial-gradient(100% 34% at 50% 48%,rgba(3,9,26,.86),rgba(3,9,26,.6) 60%,transparent)}}
 /* a computer set to show less motion gets fades in place of the split, the turning rings and the fireworks */
 @media(prefers-reduced-motion:reduce){.dial .spin,.idle .coil,.idle .dial::before,.idle .dial::after,.core .hit,.boot .tri path,.boot .helm *,.boot:not(.load) .dial,.doors .veil,.doors .leaf .brand,.doors h2 b,.doors .by,.say .in,.count .shots.in .pane,.pin.on,body.part iframe{animation:none}.gyro,.wave,.sweep{display:none}.part .seam{display:none}.doors .gate{animation:rise 1s 1.5s both}.part .leaf.l,.part .leaf.r{animation-name:fade}@keyframes fade{to{opacity:0}}}
@@ -278,11 +278,11 @@ const ZONES=[
 /* people: attendees expected, from last year. All three are the Metro Manila police's estimates for the night of 31 December 2025, printed in The Philippine Star on 2 January 2026
    (the organisers' own figures are higher: Mall of Asia 250,000, Ayala Avenue 64,000). SOURCE is the line under the number */
 const SOURCE="Based on estimates for New Year's Eve 2025";
-/* key: which hologram. name and note: shown during the countdown. photos: pictures of past celebrations, up to three, each with an optional credit */
+/* key: which hologram. name and note: shown during the countdown. photos: pictures of the celebrations, up to three, each with an optional credit */
 const PLACES=[
- {key:'bgc',short:'BGC',people:82000,name:'Bonifacio Global City',note:'Welcoming 2026: fireworks from two zones',photos:@PH_BGC@},
- {key:'moa',short:'Mall of Asia',people:105000,name:'Mall of Asia seaside',note:'Welcoming 2026: fireworks by the bay',photos:@PH_MOA@},
- {key:'mkt',short:'Makati',people:32000,name:'Ayala Triangle, Makati',note:'Welcoming 2026: 15 minutes of fireworks',photos:@PH_MKT@}];
+ {key:'bgc',short:'BGC',people:82000,name:'Bonifacio Global City',note:'Countdown to 2027 on 5th Avenue',photos:@PH_BGC@},
+ {key:'moa',short:'Mall of Asia',people:105000,name:'Mall of Asia seaside',note:'Countdown to 2027 on Seaside Boulevard',photos:@PH_MOA@},
+ {key:'mkt',short:'Makati',people:32000,name:'Ayala Triangle, Makati',note:'Countdown to 2027 on Ayala Avenue',photos:@PH_MKT@}];
 
 const $=i=>document.getElementById(i),show=$('show'),body=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('pins').innerHTML=PLACES.map(p=>`<div class="pin"><b>${p.short}</b><small>Active</small></div>`).join('');const pins=[...$('pins').children];
@@ -291,7 +291,7 @@ const areas=[...$('pins').querySelectorAll('.area')];let close=true;const LABELS
 const placeLabels=()=>areas.forEach((e,i)=>{const L=LABELS[i],up=PHONE_VIEW&&innerWidth<innerHeight,[x,y]=close&&(up&&L.upnear||L.near)||up&&L.up||L.to,l=Math.hypot(x,y),[ln,p]=e.children;e.classList.toggle('left',x<0);e.classList.toggle('near',close);ln.style.cssText=`width:calc(${l}*var(--u));transform:rotate(${Math.atan2(y,x)}rad)`;p.style.cssText=`left:calc(${x+(x<0?-14:14)}*var(--u));top:calc(${y}*var(--u))`});placeLabels();addEventListener('resize',placeLabels);
 /* when each territory begins and each of its places lights up, in seconds of the loading */
 const FIRST=.7,CITY=FIRST+PLACES.length*EACH,WIDE=CITY+SUM,LIT={};let LOAD=WIDE+.9;TERR.forEach((a,i)=>{if(i&&a.view!==TERR[i-1].view)LOAD+=PAN;a.from=LOAD;const n=parseInt(a.color.slice(1),16),col=[n>>16,n>>8&255,n&255].map(v=>(v/255)**1.8);a.parts.forEach(p=>LIT[p]={at:a.from,col,no:a.no});LOAD+=REST});const FULL=LOAD;const PHIL=FULL+LUZON;LIT['+']={at:PHIL+.5,col:[.15,.52,.78],no:9};LOAD+=TERR.length?LUZON+PAN+COUNTRY:0;
-const shots=PLACES.map(p=>{const d=document.createElement('div');d.className='shots '+p.key;for(const q of p.photos){const f=document.createElement('figure'),i=new Image();f.className='pane';i.alt='New Year celebration, '+p.name;i.src=q.src;f.append(i);if(q.credit){const c=document.createElement('figcaption');c.textContent=q.credit;f.append(c)}d.append(f)}$('credit').before(d);return d});
+const shots=PLACES.map(p=>{const d=document.createElement('div');d.className='shots '+p.key;for(const q of p.photos){const f=document.createElement('figure'),i=new Image();f.className='pane';i.alt='New Year countdown to 2027, '+p.name;i.src=q.src;f.append(i);if(q.credit){const c=document.createElement('figcaption');c.textContent=q.credit;f.append(c)}d.append(f)}$('credit').before(d);return d});
 const twin=$('gate').firstElementChild.cloneNode(true);twin.className='leaf r';twin.setAttribute('aria-hidden','true');twin.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));$('gate').append(twin);
 body.style.setProperty('--open',OPEN+'s');body.style.setProperty('--land',LAND+'s');
 let filming=false,boot=BOOT;const film=$('film'),useFilm=on=>{filming=on;boot=on?FILMBOOT:BOOT;show.classList.toggle('film',on);body.style.setProperty('--boot',boot+'s')};
