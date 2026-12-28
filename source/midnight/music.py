@@ -1,10 +1,11 @@
-# the sound of the midnight show: a crowd that shouts the last ten numbers, then heroic film-style music from midnight on. Free to use anywhere:
+# the sound of the midnight show: a crowd that shouts the last ten numbers, then heroic film-style music from midnight on, which turns into epic rock after the zodiac. Free to use anywhere:
 # the melodies are our own, except Auld Lang Syne (traditional, in the public domain) under the well wishes; the orchestra is MuseScore_General (MIT licence); the crowd is made by crowd.py
 # python3 music.py <folder>  -> show.mp3: 162 seconds, from 12 seconds before midnight to 2:30 after it.
 # needs: numpy, scipy, soundfile, mido, ffmpeg, fluidsynth and the sound font (Ubuntu: apt install fluidsynth musescore-general-soundfont)
 # 120 beats a minute, a bar is 2 seconds. T below is seconds after midnight, as in SETTINGS in show.src.html: change the times here when they change there.
 import sys,subprocess,functools,tempfile,os
 import soundfile,mido
+from scipy.signal import resample_poly
 # the drums, bells, whooshes and fireworks are those of the launch page: everything in its music.py above the first recording
 src=open('../launch/music.py').read();MARK='# ---- 0. press';assert src.count(MARK)==1;exec(src[:src.index(MARK)])
 PRE,END=12,150;out=sys.argv[1];FONT='/usr/share/sounds/sf3/MuseScore_General.sf3'
@@ -45,25 +46,56 @@ def gong(d=5,f=92):
 def cymbal(d=.4):t=tt(d);y=filt(noise(d),3500,'high')*.6+sum(np.sign(np.sin(2*np.pi*f*t)) for f in(3170,4210,5330,6890))*.12;return filt(y,3000,'high')*np.exp(-t*(9 if d>.3 else 30))*np.clip((d-t)/.03,0,1)
 # ---- the orchestra. Every section is played by fluidsynth into its own recording and then set to its own loudness
 VIOLINS,CELLO,BASS,TREMOLO,PIZZ,HARP,TIMPANI,STRINGS,CHOIR,TRUMPET,TROMBONE,TUBA,HORN,BRASS,FLUTE,BELLS,TUBULAR,ZITHER,TAIKO,KIT=40,42,43,44,45,46,47,48,52,56,57,58,60,61,73,9,14,107,116,-48
-LOUD=dict(high=.080,low=.078,horn=.120,trumpet=.092,trombone=.080,choir=.054,solo=.085,perc=.105);score={k:[] for k in LOUD}
+GAIN=dict(high=1.64,low=2.79,horn=2.50,trumpet=2.39,trombone=.88,choir=1.79,solo=2.47,perc=2.75)
+ELECTRIC,MUTED,PICKBASS,ROCKKIT=27,28,34,-16;ROCK=dict(left=.082,right=.082,lead=.105,twin=.070,clean=.060,bassgtr=.070,kit=.120)      # the rock band: loudness of each
+score={k:[] for k in(*GAIN,*ROCK)}
+# an amplifier makes soft and loud alike, so the rock band's loudness over time is set here: seconds, share
+GROW=dict(lead=((92,99,100.5,107,109,115,117,123,124.2),(.50,.52,.62,.65,.82,.85,.95,.95,1.1)),band=((76,82,82.5,92,99.5,107,108.5,115,116.5,123,124.2),(.30,.75,.95,.95,.38,.55,.80,.85,1,1,1.15)))
 def play(sec,T,prog,nn,d,v):score[sec].append((T,prog,nn,d,max(1,min(127,int(v)))))
+def played(ev):
+    """fluidsynth plays these notes"""
+    mid=mido.MidiFile(ticks_per_beat=480);tr=mido.MidiTrack();mid.tracks.append(tr);ch={};L=[]
+    for T,prog,nn,d,v in ev:
+        if prog not in ch:
+            c=9 if prog<0 else [x for x in range(16) if x!=9][len([p for p in ch if p>=0])];ch[prog]=c;L.append((0,0,mido.Message('program_change',channel=c,program=abs(prog))));L.append((0,1,mido.Message('control_change',channel=c,control=10,value={VIOLINS:40,CELLO:84,BASS:90,HORN:44,TRUMPET:78,TROMBONE:88,TUBA:80,TREMOLO:52,HARP:34,FLUTE:58}.get(prog,64))))
+        a=round((T+PRE)*960);L.append((a,3,mido.Message('note_on',channel=ch[prog],note=nn,velocity=v)));L.append((a+max(30,round(d*960)),2,mido.Message('note_off',channel=ch[prog],note=nn)))
+    L.sort(key=lambda e:e[:2]);last=0
+    for a,_,msg in L:tr.append(msg.copy(time=a-last));last=a
+    with tempfile.TemporaryDirectory() as tmp:
+        mid.save(tmp+'/a.mid');subprocess.run(['fluidsynth','-ni','-q','-R','0','-C','0','-g','.35','-r',str(SR),'-F',tmp+'/a.wav',FONT,tmp+'/a.mid'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);x=soundfile.read(tmp+'/a.wav')[0].T
+    return np.pad(x,((0,0),(0,max(0,n_(PRE+END)-x.shape[1]))))[:,:n_(PRE+END)]
+def amp(x,drive,bright=4600):
+    """a guitar amplifier: pushed hard into two valve stages, then through the box of its loudspeaker"""
+    x=filt(x,110,'high');x=x/np.percentile(abs(x[abs(x)>abs(x).max()*.02]),90);x=x+.8*filt(x,[700,2200],'band',1);x=resample_poly(x,4,1)
+    x=np.tanh(drive*x+.18)-np.tanh(.18);x=np.tanh(2.2*x);x=resample_poly(x,1,4)
+    return filt(filt(x,bright,o=4),85,'high')+.45*filt(x,[1800,3300],'band',1)-.30*filt(x,[330,560],'band',1)
+def sway(x,ev):
+    """the finger that rocks on the string of a long note"""
+    t=np.arange(len(x))/SR;k=np.zeros(len(x))
+    for T,_,_,d,_ in ev:
+        if d>.4:a,b=n_(T+PRE+.18),n_(T+PRE+d);k[a:b]=np.clip(np.arange(b-a)/SR/.3,0,1)
+    return np.interp(t-.00042*k*np.sin(2*np.pi*5.6*t),t,x)
 def perform():
+    t=np.arange(n_(PRE+END))/SR-PRE;back=1-.30*np.clip((t-LOGOS)/3,0,1)*(1-np.clip((t-WISHES+.5),0,1))-.32*np.clip((t-WISHES-15)/2,0,1)      # the orchestra makes room when the rock band plays out
     for sec,ev in score.items():
-        if not ev:continue
-        mid=mido.MidiFile(ticks_per_beat=480);tr=mido.MidiTrack();mid.tracks.append(tr);ch={};L=[]
-        for T,prog,nn,d,v in ev:
-            if prog not in ch:
-                c=9 if prog<0 else [x for x in range(16) if x!=9][len([p for p in ch if p>=0])];ch[prog]=c;L.append((0,0,mido.Message('program_change',channel=c,program=abs(prog))));L.append((0,1,mido.Message('control_change',channel=c,control=10,value={VIOLINS:40,CELLO:84,BASS:90,HORN:44,TRUMPET:78,TROMBONE:88,TUBA:80,TREMOLO:52,HARP:34,FLUTE:58}.get(prog,64))))
-            a=round((T+PRE)*960);L.append((a,3,mido.Message('note_on',channel=ch[prog],note=nn,velocity=v)));L.append((a+max(30,round(d*960)),2,mido.Message('note_off',channel=ch[prog],note=nn)))
-        L.sort(key=lambda e:e[:2]);last=0
-        for a,_,msg in L:tr.append(msg.copy(time=a-last));last=a
-        with tempfile.TemporaryDirectory() as tmp:
-            mid.save(tmp+'/a.mid');subprocess.run(['fluidsynth','-ni','-q','-R','0','-C','0','-g','.35','-r',str(SR),'-F',tmp+'/a.wav',FONT,tmp+'/a.mid'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);x=soundfile.read(tmp+'/a.wav')[0].T
-        w=SR//2;e=np.sqrt((x[:,:x.shape[1]//w*w].reshape(2,-1,w)**2).mean((0,2)));x=x*LOUD[sec]/np.percentile(e[e>e.max()*.05],80)
-        if sec in('low','trombone'):x=x+.5*filt(x,[900,3000],'band')                     # more bite
-        x=x[:,:n_(PRE+END)]+.6*filt(x[:,:n_(PRE+END)],5000,'high');t=np.arange(x.shape[1])/SR-PRE
-        x*=1-.6*np.clip((t-.02)/.08,0,1)*np.clip((1.45-t)/.25,0,1)                      # room for the crowd's Happy New Year
-        m.add('fx',0,x,1,0,.42)
+        x=played(ev)
+        if sec in GAIN:
+            x=x*GAIN[sec]
+            if sec in('low','trombone'):x=x+.5*filt(x,[900,3000],'band')                     # more bite
+            x=x+.6*filt(x,5000,'high');x*=1-.6*np.clip((t-.02)/.08,0,1)*np.clip((1.45-t)/.25,0,1)                      # room for the crowd's Happy New Year
+            if sec!='horn':x*=back
+            m.add('fx',0,x,1,0,.42);continue
+        y=x.mean(0)
+        if sec in('left','right'):y=amp(y,9)
+        elif sec in('lead','twin'):y=amp(sway(y,ev),14,5200)
+        elif sec=='clean':y=amp(y,.9,6500)
+        elif sec=='bassgtr':y=filt(y,2600)+.35*amp(y,5,2400)
+        x=x if sec=='kit' else pan(y,dict(left=-.8,right=.8,lead=.08,twin=-.3,clean=-.25).get(sec,0))
+        e=np.sqrt((x[:,:x.shape[1]//22050*22050].reshape(2,-1,22050)**2).mean((0,2)));x=x*ROCK[sec]/np.percentile(e[e>e.max()*.15],80)
+        x=x*np.interp(t,*GROW['lead' if sec in('lead','twin','clean') else 'band'])
+        if sec in('lead','twin'):                                                            # echo
+            for q in(1,2):o=n_(.375*q);x[:,o:]+=.24**q*x[::-1,:-o]
+        m.add('fx',0,x,1,0,dict(kit=.30,lead=.45,twin=.45,clean=.6).get(sec,.12))
 # chords: bass note, then the close notes above it
 D_,Dm,Bb,C_,F_,G_,Gm,BM,A_,EM,Eb=(38,(62,66,69)),(38,(62,65,69)),(34,(62,65,70)),(36,(64,67,72)),(41,(60,65,69)),(43,(62,67,71)),(43,(62,67,70)),(35,(62,66,71)),(33,(61,64,69)),(40,(64,67,71)),(39,(63,67,70))
 def strike(T,v=110):
@@ -118,6 +150,55 @@ def sing(T0,notes,v=100,who='horn',oct=0):
             flute=(('solo',FLUTE,0,1),('solo',FLUTE,12,.6)),bells=(('solo',BELLS,12,.75),('solo',HARP,0,.9)),zither=(('solo',ZITHER,-12,1),('solo',ZITHER,0,.8)),choir=(('choir',CHOIR,0,1.1),))[who]:play(sec,T,p,nn+o,d,v*k)
 def upto(notes,b):return [x for x in notes if x[0]<b]
 def after(notes,a,b=99):return [(x[0]-a,)+x[1:] for x in notes if a<=x[0]<b]
+# ---- the rock band
+def guitars(T0,beats,ch,style,per=4,v=104):
+    """two rhythm guitars, left and right. mute: damped strings, ring: long chords, drive: chords with damped strings between, run: faster"""
+    for b in range(0,beats,per):
+        r0=ch[(b//per)%len(ch)][0];r_=r0 if r0>=38 else r0+12;n=min(per,beats-b);T=T0+b*B
+        for side,late in(('left',0),('right',.011)):                 # played twice, never quite the same
+            def chord_(q,l,notes=(0,7,12)):
+                for o in notes:play(side,T+q*B+late+rng.uniform(0,.007),ELECTRIC,r_+o,l*B*.97,v+rng.integers(-8,8))
+            def damp(q,k=1):play(side,T+q*B+late+rng.uniform(0,.005),MUTED,r_,.11,(v+6)*k)
+            if style=='mute':
+                for i in range(n*2):damp(i/2,1 if i%4==0 else .8)
+            elif style=='ring':chord_(0,n)
+            else:
+                for i in range(n*4):
+                    q=i/4;hits={0:1.4,1.5:.5,2:1,3:.5,3.5:.5} if per>2 else {0:1,1:.5}
+                    if q in hits:chord_(q,hits[q])
+                    elif not any(a<q<a+l for a,l in hits.items()) and (style=='run' or i%2==0):damp(q,.85)
+        for i in range(n*2):play('bassgtr',T+i*B/2,PICKBASS,r0 if r0>=33 else r0+12,B/2*.92,100 if i%2 else 112) if style!='ring' else None
+        if style=='ring':play('bassgtr',T,PICKBASS,r0,n*B*.95,108)
+def kit(T0,beats,style):
+    """rock drums. tick: only the hats, half: slow and wide, full: the big beat, double: with two bass drums"""
+    def bd(T,v=1):play('kit',T,ROCKKIT,36,.2,118*v);add('drum',T,kick(),.42*v)
+    def sd(T,v=1):play('kit',T,ROCKKIT,40,.2,122*v);play('kit',T,ROCKKIT,38,.2,110*v);add('drum',T,snare(),.34*v,0,.55);add('drum',T,clap(),.16*v,0,.4)
+    for b in range(beats):
+        T=T0+b*B;p=b%4
+        if style=='tick':
+            for q in(0,.5):play('kit',T+q*B,ROCKKIT,42,.1,(52+34*b/beats)*(1 if q==0 else .75))
+            continue
+        if style=='half':
+            if p==0:bd(T);bd(T+.75*B,.7) if b%8 else None
+            if p==1:bd(T+B/2,.75)
+            if p==2:sd(T)
+            play('kit',T,ROCKKIT,46 if b>=8 else 42,.3,84)
+        else:
+            for q in((0,.25,.5,.75) if style=='double' and p in(0,2) else (0,.5) if style=='double' else ((0,),(.5,),(0,.5),())[p]):bd(T+q*B,1 if q==0 else .72)
+            if p in(1,3):sd(T)
+            for q in(0,.5):play('kit',T+q*B,ROCKKIT,51 if style=='full' else 46,.3,92 if q==0 else 70)
+        if b%8==0:play('kit',T,ROCKKIT,49 if b%16==0 else 57,2.5,116)
+def fill(T,d=1):
+    """the drums tumble down into T"""
+    n=int(round(d*8))
+    for i in range(n):k=i/n;play('kit',T-d+i/8,ROCKKIT,(40,40,50,48,47,45,43,41)[int(k*8)],.2,92+30*k);add('drum',T-d+i/8,tom(150-85*k),.34+.2*k,.6-1.2*k,.25)
+def solo(T0,notes,v=108,oct=0,ch=None,per=4):
+    """the lead guitar; with the chords given, a second one plays along a third above"""
+    for b,nn,l in notes:
+        play('lead',T0+b*B,ELECTRIC,nn+oct,l*B*1.0,v)
+        if ch:
+            flat=ch[int(b//per)%len(ch)] in(Bb,C_);scale=(0,2,3,5,7,8,10) if flat else (0,2,4,5,7,9,11)
+            k=next(o for o in(3,4,5) if (nn+o-62)%12 in scale);play('twin',T0+b*B+.008,ELECTRIC,nn+oct+k,l*B,v-6)
 # our own theme, eight bars: it climbs in calls and answers, turns through B flat and C, and comes home higher the second time
 HERO=[(0,66,1.5),(1.5,69,.5),(2,74,2),(4,77,1.5),(5.5,74,.5),(6,70,1),(7,72,1),(8,76,1.5),(9.5,74,.5),(10,79,2),(12,78,1),(13,76,.5),(13.5,74,.5),(14,69,2),
  (16,71,1.5),(17.5,74,.5),(18,78,2),(20,79,1.5),(21.5,78,.5),(22,74,1),(23,71,1),(24,76,1.5),(25.5,78,.5),(26,79,1),(27,76,1),(28,74,4)]
@@ -173,30 +254,42 @@ LUCK_CH=[D_,BM,G_,EM,BM,G_,A_,D_];band(HEAD,16,LUCK_CH,3,4,0);band(HEAD+8,16,LUC
 sing(HEAD,LUCK,100,'flute');sing(HEAD,LUCK,92,'zither');sing(HEAD+8,after(LUCK,16),84,'violin',-12)
 sing(HEAD,[(4,71,4),(8,74,2),(10,71,2),(12,67,4),(16,71,2),(18,74,2),(20,74,2),(22,71,2),(24,69,2),(26,73,2),(28,74,4)],92)
 sing(HEAD+16,[(0,78,1.5),(1.5,76,.5),(2,74,2),(4,76,1),(5,78,1),(6,81,1)],110);swell(DUO-.5,1)
-# ======== Globe and Huawei: one call from each side, together at the logos
-hit(DUO,.8);add('fx',DUO+.2,whoosh(2.4),.35,-.6,.3);add('fx',DUO+.5,whoosh(2.4),.35,.6,.3);band(DUO,12,[Bb,C_,A_],3,4,2)
+# ======== Globe and Huawei: one call from each side, together at the logos. Damped guitars and a ticking hat creep in under the orchestra
+hit(DUO,.8);add('fx',DUO+.2,whoosh(2.4),.35,-.6,.3);add('fx',DUO+.5,whoosh(2.4),.35,.6,.3);DUO_CH=[Bb,C_,A_];band(DUO,12,DUO_CH,3,4,2)
+for i in range(3):guitars(DUO+2*i,4,DUO_CH[i:],'mute',4,(58,78,98)[i])
+kit(DUO+1,10,'tick')
 sing(DUO,[(0,65,1.5),(1.5,70,.5),(2,74,2),(4,67,1.5),(5.5,72,.5),(6,76,2),(8,69,1),(9,73,1),(10,76,1),(11,79,1)],106)
-sing(DUO,[(2,77,1),(3,74,1),(6,79,1),(7,76,1),(8,81,1),(9,79,1),(10,81,1),(11,85,1)],100,'trumpet');swell(LOGOS,2.5)
-hit(LOGOS,1.2);fall(LOGOS,.3);cheer(LOGOS,6,.36);sky(LOGOS+.4,WISHES-1,1.3,.18,.6);band(LOGOS,20,[D_,Bb,C_,D_,A_],5)
+sing(DUO,[(2,77,1),(3,74,1),(6,79,1),(7,76,1),(8,81,1),(9,79,1),(10,81,1),(11,85,1)],100,'trumpet');swell(LOGOS,2.5);fill(LOGOS)
+LOGO_CH=[D_,Bb,C_,D_,A_]
+hit(LOGOS,1.2);fall(LOGOS,.3);cheer(LOGOS,6,.36);sky(LOGOS+.4,WISHES-1,1.3,.18,.6);band(LOGOS,20,LOGO_CH,5,4,0);guitars(LOGOS,20,LOGO_CH,'ring');kit(LOGOS,20,'half')
 for who,v in(('horn',114),('trumpet',100),('violin',90)):sing(LOGOS,upto(HERO,14),v,who);sing(LOGOS+7,[(0,78,1),(1,79,1)],v,who);sing(LOGOS+8,[(0,81,1.9)],v,who)
-# ======== the well wishes: Auld Lang Syne, from one horn to the whole orchestra
+solo(LOGOS+8,[(0,81,1.5),(1.5,79,.5),(2,76,1),(3,73,1)],104)                       # the lead guitar answers for the first time
+# ======== the well wishes: Auld Lang Syne as a rock ballad, from one guitar to the whole band
 for i in range(4):
     T=WISHES+8*i;add('fx',T-.3,swirl(1.8),.09,0,.4)
     if i:swoosh(T-.8,.3);hit(T,.25+.15*i)
-band(WISHES,16,AULD_CH,1,4,0);band(WISHES+8,16,AULD_CH[4:],2,4,1);band(WISHES+16,16,AULD_CH,4,4,3);band(WISHES+24,16,[D_,A_,G_,A_],5)
+band(WISHES,16,AULD_CH,1,4,0);band(WISHES+8,16,AULD_CH[4:],2,4,0);band(WISHES+16,16,AULD_CH,4,4,0);LASTBARS=[D_,A_,G_,A_];band(WISHES+24,16,LASTBARS,5,4,0)
 v1,v2,c1,c2=[[x for x in AULD if a<=x[0]<b] for a,b in((-1,15),(15,31),(31,47),(47,60))];c2+=[(60,76,1),(61,79,1),(62,81,1),(63,85,1)]      # the last bar runs up into the finale
-sing(WISHES,v1,92,'softhorn');sing(WISHES,v1,78,'bells');sing(WISHES,v2,96,'violin',-12);sing(WISHES,v2,96,'softhorn');sing(WISHES,v2,70,'bells')
-sing(WISHES,c1,104,'violin');sing(WISHES,c1,104,'horn');sing(WISHES,c2,106,'violin');sing(WISHES,c2,110,'horn');sing(WISHES,c2,100,'trumpet')
-cheer(WISHES+16,4,.18);cheer(WISHES+24,4,.20);swell(FINALE,2,120)
-# ======== finale: the theme once more, as large as it gets
+for b in range(32):                                          # the clean guitar picks the chords
+    r0,ns=AULD_CH[b//4]
+    for q in(0,1):play('clean',WISHES+(b+q/2)*B,ELECTRIC,((r0 if r0>=38 else r0+12),ns[0]-12 if ns[0]-12>r0 else ns[0],ns[1],ns[2],ns[0]+12,ns[2],ns[1],ns[0])[(b*2+q)%8],1.1,92)
+solo(WISHES,v1,86);sing(WISHES,v1,80,'softhorn');solo(WISHES,v2,98);sing(WISHES,v2,88,'violin',-12);sing(WISHES,v2,92,'softhorn')
+kit(WISHES+8,14,'tick');guitars(WISHES+8,16,AULD_CH[4:],'mute',4,80);fill(WISHES+16)
+guitars(WISHES+16,16,AULD_CH,'ring');kit(WISHES+16,16,'half');solo(WISHES,c1,108);sing(WISHES,c1,98,'violin');sing(WISHES,c1,100,'horn');fill(WISHES+24)
+guitars(WISHES+24,16,LASTBARS,'drive');kit(WISHES+24,14,'full');solo(WISHES,c2,114);sing(WISHES,c2,100,'violin');sing(WISHES,c2,106,'horn')
+cheer(WISHES+16,4,.18);cheer(WISHES+24,4,.20);swell(FINALE,2,120);fill(FINALE)
+# ======== finale: the theme once more, rock band and orchestra together, as large as it gets
 hit(FINALE,1.3);add('fx',FINALE,boom(3.2,32),.45);fall(FINALE,.35);cheer(FINALE,9,.45);add('fx',FINALE+.3,crackers(6),.13,-.3,.25);sky(FINALE+.5,LAST,.7,.21);sky(LAST+.3,END-1.8,.8,.20)
-band(FINALE,40,HERO_CH+[Bb,C_],5)
-for who,v in(('horn',118),('trumpet',106),('violin',96),('choir',100)):sing(FINALE,HERO2,v,who);sing(FINALE+16,[(0,82,2),(2,77,1),(3,82,1),(4,84,2),(6,79,1),(7,84,1)],v,who,-12 if who in('horn','choir') else 0)
+FIN_CH=HERO_CH+[Bb,C_];band(FINALE,40,FIN_CH,5,4,0);guitars(FINALE,16,FIN_CH,'drive');guitars(FINALE+8,24,FIN_CH[4:],'run',4,110);kit(FINALE,14,'full');fill(FINALE+8);kit(FINALE+8,14,'double');fill(FINALE+16);kit(FINALE+16,6,'double');fill(LAST)
+CLOSE=[(0,82,2),(2,77,1),(3,82,1),(4,84,2),(6,79,1),(7,84,1)]
+for who,v in(('horn',118),('trumpet',98),('violin',92),('choir',100)):sing(FINALE,HERO2,v,who);sing(FINALE+16,CLOSE,v,who,-12 if who in('horn','choir') else 0)
+solo(FINALE,HERO2,116,0,FIN_CH);solo(FINALE+16,CLOSE,118,0,FIN_CH[8:])
 for T in(FINALE+8,FINALE+16):hit(T,.7);cheer(T,4.5,.22)
 swell(LAST,2,120);hit(LAST,1.3);fall(LAST,.35);add('fx',LAST,gong(5.5,73),.25,0,.3);cheer(LAST,6,.42);add('fx',LAST+.3,crackers(3),.10,.4,.25)
 for i in range(3):                                            # three last blows, then the long chord
     T=LAST+(0,.75,1)[i];l=(.6,.2,4)[i]
     if i:strike(T,118);play('perc',T,KIT,49,2.5,110)
+    play('kit',T,ROCKKIT,(49,57,49)[i],3,122);play('kit',T,ROCKKIT,36,.3,122);play('kit',T,ROCKKIT,40,.3,118);guitars(T,1 if i<2 else 8,[D_],'ring',1 if i<2 else 8,116);play('lead',T,ELECTRIC,86 if i>1 else 81,l,116);play('twin',T,ELECTRIC,78 if i>1 else 74,l,110)
     for nn in(50,57,62,66,69,74):play('horn',T,HORN if nn<70 else BRASS,nn,l,116);play('choir',T,CHOIR,nn+(12 if nn<60 else 0),l,112);play('high',T,TREMOLO,nn+12,l,104)
     for nn in(26,38,45):play('trombone',T,TUBA if nn<40 else TROMBONE,nn,l,118);play('low',T,BASS,max(28,nn),l,112)
     for nn in(74,78,81,86):play('trumpet',T,TRUMPET,nn,l,110)
@@ -206,7 +299,7 @@ for j,nn in enumerate((74,78,81,86,90,93)):add('fx',LAST+1.8+j*.13,bell(nn,2.6),
 perform()
 if os.environ.get('SCORE'):raise SystemExit
 write=subprocess.run;subprocess.run=lambda *a,**k:0             # finish() only mixes here
-t=np.arange(m.b['fx'].shape[1])/SR-PRE;m.b['fx']*=1+.75*np.clip((t-WISHES-.6)/1.5,0,1)*np.clip((WISHES+15.6-t)/2,0,1)          # the quiet verse, a little closer
+t=np.arange(m.b['fx'].shape[1])/SR-PRE;m.b['fx']*=1+.20*np.clip((t-WISHES-.6)/1.5,0,1)*np.clip((WISHES+15.6-t)/2,0,1)          # the quiet verse, a little closer
 y=finish(m,[],'show',2.5)
 write(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','128k',f'{out}/show.mp3'],input=y.T.astype('<f4').tobytes(),check=True)
 print('show.mp3',y.shape[1]/SR,'s')
