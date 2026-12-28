@@ -67,8 +67,8 @@ body.pick #bar{opacity:1;pointer-events:auto}.pick #seek,.pick #start{display:no
 /* ============ SETTINGS ============ times are seconds after midnight */
 const END=150,LEAD=10,SPARKS=46000;
 /* MUSIC is the loudness of the music and sound effects, 0 to 1; 0 leaves them out. One recording, made by music.py, which has the same times as this page: change both together.
-   It begins at MUSIC_FROM, the last minute of the year, while the dashboard is still on the screen */
-const MUSIC=.65,MUSIC_FROM=-60;
+   It begins at MUSIC_FROM with a crowd that gathers, while the dashboard is still on the screen; the crowd shouts the ten numbers and the music starts at midnight */
+const MUSIC=.65,MUSIC_FROM=-12;
 /* true: an upright phone gets its own arrangement, on a sheet of 1080 x 1920. false: it shows the big screen's picture, shrunk */
 const PHONE_VIEW=true;
 /* the goat of the zodiac scene, A to F, see goats.js. CHOICES=true makes the page that shows them one by one */
@@ -160,7 +160,7 @@ const draw=t=>{
 /* ============ SOUND ============
    one recording for the whole show. sync() looks four times a second at where the show is, and starts, moves or stops the recording to match, so it follows a late start, a pause and a jump.
    Browsers allow sound only after a click or key press on the page; sync() keeps asking, and joins in at the right place */
-let ac=null,clip=null,src=null,vol=null,began=0,soundOn=true,zero=null; /* zero: midnight on Date.now()'s clock, when the dashboard wants the music before the show itself */
+let ac=null,clip=null,src=null,vol=null,began=0,soundOn=true,zero=null; /* zero: midnight on Date.now()'s clock, when the dashboard wants the sound before the show itself */
 const where=()=>play?live===null?t+(last?Math.min(performance.now()-last,500)/1000:0):(Date.now()-live)/1000:zero===null?null:(Date.now()-zero)/1000;
 const wakeSound=()=>{if(!MUSIC||!soundOn)return;try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){console.warn('No sound:',e.message)}};
 const quiet=()=>{if(!src)return;const g=vol.gain,s=src,n=ac.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(MUSIC,n);g.linearRampToValueAtTime(0,n+.2);s.stop(n+.25);src=null};
@@ -189,7 +189,7 @@ addEventListener('keydown',e=>{if(e.target.matches?.('button,input')&&e.key!=='E
 /* the dashboard loads this page ahead of time in a frame named nye-celebrate, and is told 'nye:show-ready' once the 3D graphics work.
    It then sends {nye:'celebrate',at,zero}. at: seconds from midnight (-10 at 11:59:50 PM, more than 0 if it is late). zero: midnight on Date.now()'s clock; worked out from at if left out. From then on the show
    follows the real clock, so a slow computer skips pictures but never runs behind. {nye:'celebrated'} is sent back when it is over.
-   For the music of the last minute it sends {nye:'sound',on,zero} before that, while this page is still hidden; on:false keeps the music and the show silent, at any time */
+   For the crowd that gathers before the numbers it sends {nye:'sound',on,zero} before that, while this page is still hidden; on:false keeps the show silent, at any time */
 const tell=m=>parent!==self&&parent.postMessage(m,'*');let asked=null;
 addEventListener('message',e=>{if(e.data?.nye==='sound'){soundOn=e.data.on!==false;if(!play&&!ended&&Number.isFinite(e.data.zero))zero=e.data.zero;return sync()}if(e.data?.nye!=='celebrate')return;const x=Number.isFinite(e.data.at)?e.data.at:-LEAD,z=Number.isFinite(e.data.zero)?e.data.zero:Date.now()-x*1000;if(window.NYE)run((Date.now()-z)/1000,z);else asked=z});
 const tick=now=>{requestAnimationFrame(tick);const dt=last?now-last:0;last=now;if(!play){if(!embed&&!$('start').hidden)draw(-60+now/1000%40);return}

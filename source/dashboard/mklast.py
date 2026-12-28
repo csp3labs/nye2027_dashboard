@@ -32,7 +32,7 @@ s=s[:i]+"""/* ============ LAST 10 MINUTES ============
    December 31: a beep and three color pulses of the clock panel at 11:50 PM and every minute to 11:59, then every 10 seconds
    (11:59:10 to 11:59:50). At 11:59:50 the celebration, SHOW in the same folder, takes over with the last 10 seconds.
    It is loaded LOAD seconds before midnight and shown only once it reports ready; without it this clock goes on to 2027.
-   It also holds the music, which starts at 11:59 PM, still behind this page, and steps back for each beep. The sound button silences both.
+   It also holds the crowd that shouts the last ten numbers and the music from midnight on. The crowd is heard gathering two seconds before the show, still behind this page. The sound button silences it too.
    Browsers allow sound only after a click or key press on the page, so the last 20 minutes ask for one while the sound is blocked. */
 const SHOW='celebrate.html',LOAD=280,LATE_JOIN=20;
 let ahead=0; /* the preview moves the clock ahead by this much */

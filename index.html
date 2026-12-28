@@ -518,7 +518,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 65, Dec 28, 2026, 4:45 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 66, Dec 28, 2026, 6:59 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -699,7 +699,7 @@ const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
    December 31: a beep and three color pulses of the clock panel at 11:50 PM and every minute to 11:59, then every 10 seconds
    (11:59:10 to 11:59:50). At 11:59:50 the celebration, SHOW in the same folder, takes over with the last 10 seconds.
    It is loaded LOAD seconds before midnight and shown only once it reports ready; without it this clock goes on to 2027.
-   It also holds the music, which starts at 11:59 PM, still behind this page, and steps back for each beep. The sound button silences both.
+   It also holds the crowd that shouts the last ten numbers and the music from midnight on. The crowd is heard gathering two seconds before the show, still behind this page. The sound button silences it too.
    Browsers allow sound only after a click or key press on the page, so the last 20 minutes ask for one while the sound is blocked. */
 const SHOW='celebrate.html',LOAD=280,LATE_JOIN=20;
 let ahead=0; /* the preview moves the clock ahead by this much */
@@ -866,7 +866,7 @@ if(BACK.chat===false)$('#sch').click();if(typeof BACK.draft==='string')$('#ctt')
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='db7f4651e2',CHECK=60000;
+const BUILD='3a13cf1bb8',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
