@@ -1,6 +1,6 @@
-# avg.html -> mobile.html: turns the phone view on and brings it up to date with the parts added after it. Runs last, after mkavg.py
+# chime.html -> mobile.html: turns the phone view on and brings it up to date with the parts added after it. Runs last, after mkchime.py
 import re,hashlib
-s=open('avg.html').read()
+s=open('chime.html').read()
 def sub(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:90]);s=s.replace(a,b)

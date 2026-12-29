@@ -519,7 +519,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 67, Dec 29, 2026, 9:09 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 68, Dec 29, 2026, 9:20 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -729,6 +729,19 @@ const wakeSound=()=>{try{if(!SOUND.ctx){SOUND.ctx=new AudioContext();SOUND.ctx.o
 ['pointerdown','pointerup','keydown'].forEach(k=>addEventListener(k,wakeSound,true));
 const soundState=()=>!SOUND.on?['','Off']:SOUND.ctx?.state==='running'?['ok','Ready']:['bad','Click the page once'];
 /* one clear tone; higher in the last minute */
+/* ============ LAST MINUTE CHIMES ============
+   11:59:00 PM: a rising run that opens the last minute. Then the number of strikes counts the tens of seconds left: five at 11:59:10, four at :20,
+   three at :30, two at :40, each group higher and louder than the one before. At 11:59:50 one deep strike, under the crowd that takes over.
+   One note: [seconds after the mark, pitch in Hz, loudness, seconds it rings]. CHIME: 'bells' or 'tones' (electronic) */
+const CHIME='bells',CALLS={60:[523.25,587.33,659.26,783.99,880,1046.5].map((f,i)=>[i*.17,f,i<5?.5:.8,i<5?.9:2.6]),
+ 50:[523.25,784,5,.6],40:[587.33,880,4,.68],30:[659.26,987.77,3,.78],20:[783.99,1174.66,2,.9],10:[[0,130.81,1,2.4],[0,261.63,.45,2]]};
+const strikes=left=>{const c=CALLS[left];if(!c)return[];if(Array.isArray(c[0]))return c;const[f,top,n,v]=c;return Array.from({length:n},(_,i)=>i<n-1?[i*.3,f,v*.8,.8]:[i*.3,top,v,2.8])};
+const chime=(c,out,t0,left)=>{const bus=c.createDynamicsCompressor();bus.threshold.value=-10;bus.ratio.value=6;bus.attack.value=.002;bus.connect(out);
+ /* a bell: its overtones are not whole multiples, and the higher they are the sooner they fade */
+ const P=CHIME==='bells'?[[1,1,1],[2,.55,.7],[2.76,.32,.42],[4.07,.2,.26],[5.4,.13,.16],[.5,.22,1]]:[[1,1,1],[2,.35,1],[3,.18,1]];
+ for(const[at,f,v,ring]of strikes(left))for(const[k,a,d]of P){const o=c.createOscillator(),g=c.createGain(),t=t0+at,l=Math.max(.08,CHIME==='bells'?ring*d:Math.min(ring*.3,.7));o.frequency.value=f*k;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a*.4,t+.005);if(CHIME!=='bells')g.gain.setValueAtTime(v*a*.4,t+Math.min(.14,l*.6));g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(bus);o.start(t);o.stop(t+l+.05)}};
+const strike=left=>{if(!SOUND.on)return;wakeSound();const c=SOUND.ctx;if(c?.state!=='running')return;chime(c,c.destination,c.currentTime+.02,left);SOUND.last=now()};
 const beep=high=>{if(!SOUND.on)return;wakeSound();const c=SOUND.ctx;if(!c||c.state!=='running')return;const t=c.currentTime+.02,g=c.createGain();g.connect(c.destination);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.012);g.gain.setValueAtTime(.5,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+.6);
  [[1,.8],[2,.2]].forEach(([k,v])=>{const o=c.createOscillator(),q=c.createGain();o.frequency.value=(high?1320:880)*k;q.gain.value=v;o.connect(q).connect(g);o.start(t);o.stop(t+.65)});SOUND.last=now()};
@@ -736,7 +749,7 @@ const flash=high=>{const e=$('#fx');e.classList.toggle('last',!!high);e.getAnima
  e.animate(noFlip?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}]:[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.4},{opacity:.15}],{duration:noFlip?3000:1000,iterations:noFlip?1:3,easing:'ease-out'})};
 let left=null,frame=null,ready=false,showing=false,asked=0;
 const lastMinutes=x=>{const was=left;left=x;if(booting)return;
- if(was!==null&&was>x&&was-x<4)for(let m=was-1;m>=x;m--)if(isMark(m)){beep(m<60);flash(m<60);break}
+ if(was!==null&&was>x&&was-x<4)for(let m=was-1;m>=x;m--)if(isMark(m)){m<=60?strike(m):beep();flash(m<60);break}
  if(!ahead&&SOUND.on&&x>10&&x<=1200&&SOUND.ctx?.state!=='running'){if(Date.now()-asked>15000){asked=Date.now();wakeSound();setTimeout(()=>{if(SOUND.ctx?.state!=='running')toast('Click anywhere to turn on the sound',14000)},300)}}
  const gone=(now()-MIDNIGHT)/1000;
  if(showing&&gone>400)return endShow(); /* never stuck on the show */
@@ -888,7 +901,7 @@ if(BACK.chat===false)$('#sch').click();if(typeof BACK.draft==='string')$('#ctt')
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='bdc6eb3292',CHECK=60000;
+const BUILD='fecbdb3d49',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
