@@ -24,6 +24,7 @@ css='''
 .mp .cl .pt:is([data-l="1"],[data-l="2"]) span,.mp .cl .pt:is([data-l="1"],[data-l="2"])[aria-pressed=true] span{bottom:auto;top:calc(30*var(--u))}.mp .cl .pt[data-l="2"] span,.mp .cl .pt[data-l="2"][aria-pressed=true] span{top:calc(45*var(--u))}
 /* MOA South has its name under the pin and Terrapark on the left of it, clear of the spots beside them */
 .mp .cl .pt[data-l="4"] span,.mp .cl .pt[data-l="4"][aria-pressed=true] span{bottom:auto;top:calc(30*var(--u))}
+.mp .cl .pt[data-l="8"] span,.mp .cl .pt[data-l="8"][aria-pressed=true] span{bottom:auto;top:calc(-26*var(--u));translate:calc(-50% - 118*var(--u)) 0}
 .mp .cl .pt[data-l="7"] span,.mp .cl .pt[data-l="7"][aria-pressed=true] span{bottom:auto;top:calc(-12*var(--u));translate:calc(-100% - 32*var(--u)) 0}
 /* landmarks: a name and a small diamond on the building, quieter than the test spots and not clickable */
 .mp .cl .lm{position:absolute;width:0;height:0;pointer-events:none;z-index:1}

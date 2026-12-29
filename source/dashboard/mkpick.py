@@ -39,6 +39,8 @@ sub("averages=()=>AREAS.map(([,ls],a)=>{let R=","averages=()=>AREAS.map(([,every
 sub('"All (average)" under Test location shows, per operator, the average of every test of the area\'s locations on one day: the newest day with a test in that\n   area,','Two or more test points chosen in the menu: per area and operator, the average of every test at its chosen points on one day: the newest day with a test\n   there,')
 sub("isAvg(loc)?[l,LOCS.length+areaOf(l)]:[l]","isAvg(loc)&&PICK.has(l)?[l,LOCS.length+areaOf(l)]:[l]")
 # ---- map ----
+# MOA stands a little to the right, so that the name on the left of MOA Stage fits
+sub("return{k,x:clamp(-P[i][0]*k,-138-lo[0]*k,138-hi[0]*k)","return{k,x:clamp(-P[i][0]*k,-138-lo[0]*k,138-hi[0]*k)+(a===1?28:0)");sub("return{k,x:-(lo[0]+hi[0])/2*k,","return{k,x:a===1?28-P[2][0]*k:-(lo[0]+hi[0])/2*k,")
 sub("""if(from===l)return;shown=l;flight.forEach(f=>f.cancel());flight=[];
  mapEl""","""if(from===l)return isAvg(l)&&mapWords(l);shown=l;flight.forEach(f=>f.cancel());flight=[];
  mapWords(l);still(l);names(l);
