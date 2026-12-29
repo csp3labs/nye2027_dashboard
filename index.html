@@ -378,12 +378,12 @@ try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&
 </div><div class="col"><h4>Controls</h4><div class="opt"><button id="auto" aria-pressed="true">Auto cycle</button><button id="run" aria-pressed="true">Move ticker</button><button id="sch" aria-pressed="true">Show chat</button><button id="snd" aria-pressed="true">Sound</button><button id="full" aria-pressed="false">Full screen</button><button id="demo">Try highlight</button><button id="smp" aria-pressed="false">Sample data</button><button id="blocks" aria-pressed="false">Tile names only</button></div>
 <h4>Connections</h4><ul class="cn" id="cn"></ul>
 <h4>Results and picture</h4><div class="opt"><button id="xls">Export sheet</button><button id="gs">Go to GSheet</button><button id="png">Save as PNG</button></div><p class="note" id="gsn"></p>
-<h4>Event</h4><div class="opt"><a id="lp" href="launch.html">Launch page</a><button id="reh">Try last minute</button></div><p class="note ver" id="ver"></p></div></div></aside><div class="toast" id="toast" role="status"></div><button id="stop" hidden>Stop the preview</button>
+<h4>Event</h4><div class="opt"><a id="lp" href="launch.html">Launch page</a></div><p class="note ver" id="ver"></p></div></div></aside><div class="toast" id="toast" role="status"></div><button id="stop" hidden>Stop the preview</button>
 </div><script>
 {
 /* ============ SAMPLE DATA: replace with the live sheet ============ */
 const MIDNIGHT=Date.parse('2027-01-01T00:00:00+08:00');
-const AREAS=[['BGC',[0,1,2]],['MOA',[3,4]],['Makati',[5,6]]],LOCS=['Main Stage','Amphitheater','Abensons','MOA North','MOA South','Makati Ave','Paseo de Roxas'],areaOf=l=>AREAS.findIndex(a=>a[1].includes(l)),OPS=['Smart','Globe','DITO'];
+const AREAS=[['BGC',[0,1,2]],['MOA',[3,4]],['Makati',[5,6]]],LOCS=['Main Stage','Amphitheater','Abensons','MOA North','MOA South','Makati Ave','Paseo de Roxas'],isAvg=l=>l>=LOCS.length,areaOf=l=>isAvg(l)?l-LOCS.length:AREAS.findIndex(a=>a[1].includes(l)),nameOf=l=>isAvg(l)?AREAS[areaOf(l)][0]:LOCS[l],OPS=['Smart','Globe','DITO'];
 const rnd=s=>{const x=Math.sin(s*127.1+11.7)*43758.5453;return x-Math.floor(x)};
 const APPS=['Facebook','TikTok','YouTube','GCash','VoLTE','SMS','WhatsApp','Viber'];
 const TESTS=['Ookla','Opensignal','Fast.com'];
@@ -409,11 +409,11 @@ const PIN='<svg viewBox="0 0 24 28" aria-hidden="true"><path fill-rule="evenodd"
 const dayOf=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',month:'short',day:'numeric'}),timeOf=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'});
 const logo=t=>`<span class="tl${t==='Ookla'?' full':''}"><img src="${LOGO[t]}" alt="${t}"></span>`;
 /* last 8 download results per test; the newest is the number on the panel */
-const HIST=8,past=(o,i,loc,m="down")=>REAL?TESTED[loc][OPS.indexOf(o.name)].map(r=>r.speed[i][m]).filter(v=>v!=null).slice(-HIST):Array.from({length:HIST},(_,k)=>k===HIST-1?o.speed[i][m]:Math.round(o.speed[i][m]*(.78+.36*rnd(OPS.indexOf(o.name)*40+loc*7+i*11+(m==="up"?500:0)+k+3))));
+const HIST=8,past=(o,i,loc,m="down")=>isAvg(loc)?TREND[areaOf(loc)][OPS.indexOf(o.name)].map(r=>r.speed[i][m]).filter(v=>v!=null):REAL?TESTED[loc][OPS.indexOf(o.name)].map(r=>r.speed[i][m]).filter(v=>v!=null).slice(-HIST):Array.from({length:HIST},(_,k)=>k===HIST-1?o.speed[i][m]:Math.round(o.speed[i][m]*(.78+.36*rnd(OPS.indexOf(o.name)*40+loc*7+i*11+(m==="up"?500:0)+k+3))));
 const spark=(v,t,m="down")=>{if(!v.length)return`<div class="sp${m==="up"?" u":""}"></div>`;if(v.length===1)v=[v[0],v[0]];const lo=Math.min(...v),hi=Math.max(...v),y=n=>92-(n-lo)/(hi-lo||1)*84,p=v.map((n,k)=>`${(k/(v.length-1)*100).toFixed(1)},${y(n).toFixed(1)}`).join(' ');return`<div class="sp${m==="up"?" u":""}" role="img" aria-label="${t} ${m==="up"?"upload":"download"}, last ${v.length} tests: ${v.join(', ')} Mbps"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,100 ${p} 100,100" fill="var(--${m==="up"?"ul":"dl"})" opacity=".16"/><polyline points="${p}" fill="none" stroke="var(--${m==="up"?"ul":"dl"})" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" style="stroke-width:1.1cqw"/></svg><i style="top:${y(v[v.length-1]).toFixed(1)}%"></i></div>`};
 /* DL, UL and RTT tags beside their numbers; the key has the units only */
 /* REAL: false while the numbers are samples, true from the first result in the sheet. TESTED: every result per place and operator, oldest first */
-let REAL=false;const TESTED=LOCS.map(()=>OPS.map(()=>[])),lastOf=(l,o)=>TESTED[l][o].at(-1),tested=l=>!REAL||TESTED[l].some(a=>a.length);
+let REAL=false;const TESTED=LOCS.map(()=>OPS.map(()=>[])),lastOf=(l,o)=>TESTED[l][o].at(-1),TREND=AREAS.map(()=>OPS.map(()=>[])),tested=l=>!REAL||TESTED[l].some(a=>a.length);
 const N=v=>v==null?'–':v<9.95?Math.round(v*10)/10:Math.round(v); /* small numbers keep one decimal */
 const VT=t=>`<b class="vt">${t}</b>`;
 const KEY=`<div class="key"><b aria-hidden="true">DL</b>Mbps<span class="pg">ms</span></div>`;
@@ -421,8 +421,8 @@ const KEY=`<div class="key"><b aria-hidden="true">DL</b>Mbps<span class="pg">ms<
 const SAD='<svg class="fc" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M17 18v2M31 18v2M15.500 34c2-4 5-6 8.500-6s6.500 2 8.500 6"/></svg>';
 const state=(n,a)=>{const bad=a.filter(x=>x[1]===false),q=a.filter(x=>x[1]!=null).length,k=bad.length;return`<div class="st${k?' bad':q?'':' none'}" role="group" aria-label="${n}: ${k?`${k} of ${q} failed, ${bad.map(x=>x[0]).join(', ')}`:q?'all OK':'not tested yet'}"><p>${k?k+'/'+q+SAD:q?YES+'ALL OK':'–'}</p><ul>${a.map(([t,y])=>`<li class="${y===false?'no':y==null?'na':''}${/TikTok|YouTube|VoLTE/.test(t)?' pad':/Facebook|Viber/.test(t)?' trim':''}"><span>${t==='SMS'?SMS:`<img src="${LOGO[t]}" alt="${t}">`}</span></li>`).join('')}</ul></div>`};
 /* same limits as the ASEAN dashboard: 4 bars from -90, 3 from -100, 2 from -110, 1 from -120 dBm */
-const sigBars=(v,t)=>{const n=parseFloat(v),L=isNaN(n)?0:n>=-90?4:n>=-100?3:n>=-110?2:n>=-120?1:0,c=n>=-100?'#2fdc8b':n>=-110?'#ff9d3c':'#ff4a5e';return`<svg viewBox="0 0 21.6 19.8" role="img" aria-label="${t}, signal ${L} of 4 bars"><text x="7.6" y="7" text-anchor="middle">${t}</text>${[4.4,8,11.6,16.4].map((h,i)=>`<rect x="${i*6.05}" y="${19.8-h}" width="3.5" height="${h}" rx="1.75" fill="${i<L?c:'rgba(255,255,255,.34)'}"/>`).join('')}</svg>`},has=v=>v===''||v==null?'–':v;
-const RAD=(o,loc)=>RADIO[loc][OPS.indexOf(o.name)],tech=t=>/NR|5G/i.test(t)?'5G':/LTE|4G/i.test(t)?'4G':has(t);
+const sigBars=(v,t)=>{const n=parseFloat(v),L=isNaN(n)?0:n>=-90?4:n>=-100?3:n>=-110?2:n>=-120?1:0,c=n>=-100?'#2fdc8b':n>=-110?'#ff9d3c':'#ff4a5e';return`<svg viewBox="0 0 21.6 19.8" role="img" aria-label="${t}, signal ${L} of 4 bars"><text x="7.6" y="7" text-anchor="middle"${t==='4/5G'?' style="font-size:7.4px;letter-spacing:-.3px"':''}>${t}</text>${[4.4,8,11.6,16.4].map((h,i)=>`<rect x="${i*6.05}" y="${19.8-h}" width="3.5" height="${h}" rx="1.75" fill="${i<L?c:'rgba(255,255,255,.34)'}"/>`).join('')}</svg>`},has=v=>v===''||v==null?'–':v;
+const RAD=(o,loc)=>RADIO[loc][OPS.indexOf(o.name)],tech=t=>t==='4/5G'?t:/NR|5G/i.test(t)?'5G':/LTE|4G/i.test(t)?'4G':has(t);
 const signal=([t,r,s])=>`<div class="sig"><dl><dt>RSRP</dt><dd>${has(r)}</dd><dt>SINR</dt><dd>${has(s)}</dd></dl>${sigBars(r,tech(t))}</div>`;
 /* phone at the side: all speeds per test, then apps and services apart. A tile counts what failed: 1/4, a sad face and the failed logos */
 const TICK='<svg class="fc" viewBox="0 0 48 48" aria-hidden="true"><path style="stroke-width:7.500" d="M8 26l11 11L40 12"/></svg>';
@@ -440,6 +440,7 @@ close.forEach((c,a)=>{c.insertAdjacentHTML('beforeend',AREAS[a][1].map((l,i)=>sp
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-(2-2*t)**3/2},soft=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 /* the resting view of a spot: as close as keeps every pin of the area in sight, with the current one as near the middle as that allows */
 const rest=l=>{const a=areaOf(l),P=[...SPOTS[a],...MARKS[a].map(m=>[m[1],m[2]+24])],i=AREAS[a][1].indexOf(l),c=q=>P.map(p=>p[q]),lo=[Math.min(...c(0)),Math.min(...c(1))],hi=[Math.max(...c(0)),Math.max(...c(1))],k=Math.min(1.35,280/(hi[0]-lo[0]||1),270/(hi[1]-lo[1]||1));
+ if(i<0)return{k,x:-(lo[0]+hi[0])/2*k,y:clamp(-(lo[1]+hi[1])/2*k-34,-150-lo[1]*k,112-hi[1]*k)};
  return{k,x:clamp(-P[i][0]*k,-138-lo[0]*k,138-hi[0]*k),y:clamp(-P[i][1]*k,-125-lo[1]*k,145-hi[1]*k)}};
 const U=n=>`calc(${n.toFixed(2)}*var(--u))`,near=v=>`translate(${U(v.x)},${U(v.y)}) scale(${v.k.toFixed(4)})`;
 const ground=(v,c)=>`translate(${U(v.x)},${U(v.y)}) perspective(${U(FOCAL*v.k)}) rotateX(${(90-c.t).toFixed(2)}deg) rotateZ(${(-c.h).toFixed(2)}deg) scale(${(FOCAL*v.k/c.d*4).toFixed(4)}) translate(${U(-c.x/4)},${U(c.y/4)})`;
@@ -448,8 +449,8 @@ const still=l=>{const a=areaOf(l),v=rest(l);plane.style.transform=ground(v,CAM[a
 /* keep every name inside the panel */
 const names=l=>{const a=areaOf(l),v=rest(l),u=mapEl.clientWidth/356;const P=[...SPOTS[a],...MARKS[a].map(m=>[m[1],m[2]])];close[a].querySelectorAll('.pt,.lm').forEach((p,i)=>{const w=p.querySelector('span').offsetWidth/u/2+8,x=178+P[i][0]*v.k+v.x;p.style.setProperty('--dx',U(clamp(x,w,356-w)-x))})};
 function showMap(l){const from=shown,a=areaOf(l),v=rest(l);if(from===l)return;shown=l;flight.forEach(f=>f.cancel());flight=[];
- mapEl.querySelector('.ft').innerHTML=`<span class="ar">${AREAS[a][0]}</span><b class="sp1">${LOCS[l]}</b>${overview(a)}<div class="cr" style="position:static;margin-top:.5em">${CREDIT}</div>`;
- mapEl.querySelectorAll('.cl .pt').forEach(p=>p.setAttribute('aria-pressed',+p.dataset.l===l));still(l);names(l);
+ mapEl.querySelector('.ft').innerHTML=`<span class="ar">${AREAS[a][0]}</span><b class="sp1">${isAvg(l)?AREAS[a][1].length>2?`All ${AREAS[a][1].length} locations`:"Both locations":LOCS[l]}</b>${overview(a)}<div class="cr" style="position:static;margin-top:.5em">${CREDIT}</div>`;
+ mapEl.querySelectorAll('.cl .pt').forEach(p=>p.setAttribute('aria-pressed',isAvg(l)?areaOf(+p.dataset.l)===a:+p.dataset.l===l));still(l);names(l);
  if(from<0||matchMedia('(prefers-reduced-motion:reduce)').matches){mapEl.classList.add('land');return}
  mapEl.classList.remove('land');
  const b=areaOf(from),v0=rest(from),far=a!==b,N=far?60:30,time=far?FLY:PAN,A=CAM[b],B=CAM[a],steps=Array.from({length:N+1},(_,i)=>i/N),hop=Math.hypot(B.x-A.x,B.y-A.y),turnBy=((B.h-A.h+540)%360)-180,top=Math.log(Math.max(hop*.8,1.7*Math.max(A.d,B.d))/Math.sqrt(A.d*B.d));
@@ -464,17 +465,17 @@ function showMap(l){const from=shown,a=areaOf(l),v=rest(l);if(from===l)return;sh
  flight[0].onfinish=()=>mapEl.classList.add('land')}
 addEventListener('resize',()=>setTimeout(()=>names(shown),300));document.fonts.ready.then(()=>{if(shown>=0)names(shown)});
 /* when the shown test was sent in; empty when that operator has no test here yet */
-const seenAt=(l,o)=>REAL?lastOf(l,OPS.indexOf(o.name))?.when:WHEN[l],stampOf=(f,l,o)=>{const w=seenAt(l,o);return w?f.format(w):''};
+const seenAt=(l,o)=>REAL||isAvg(l)?lastOf(l,OPS.indexOf(o.name))?.when:WHEN[l],stampOf=(f,l,o)=>{const w=seenAt(l,o);return w?f.format(w):''};
 /* one operator, one phone */
-const panel=(o,loc)=>`<div class="case t-${o.name.toLowerCase()}"><i class="btn vol"></i><i class="btn pow"></i><div class="scn"><i class="bk"></i>${isSample(loc,OPS.indexOf(o.name))?'<b class="stg">Sample</b>':''}<div class="bar"><time><span>${stampOf(dayOf,loc,o)}</span><span>${stampOf(timeOf,loc,o)}</span></time><i></i>${signal(RAD(o,loc))}</div><div class="hd"><h3 class="op"><img src="${LOGO[o.name]}" alt="${o.name}"></h3><div><span${LOCS[loc].length>12?' style="font-size:.86em"':''}>${PIN}${LOCS[loc]}</span><em>PCI</em> ${has(RAD(o,loc)[3])}</div></div>
+const panel=(o,loc)=>`<div class="case t-${o.name.toLowerCase()}"><i class="btn vol"></i><i class="btn pow"></i><div class="scn"><i class="bk"></i>${isSample(loc,OPS.indexOf(o.name))?'<b class="stg">Sample</b>':''}<div class="bar"><time>${isAvg(loc)?avgStamp(loc,o):`<span>${stampOf(dayOf,loc,o)}</span><span>${stampOf(timeOf,loc,o)}</span>`}</time><i></i>${signal(RAD(o,loc))}</div><div class="hd"><h3 class="op"><img src="${LOGO[o.name]}" alt="${o.name}"></h3><div><span${nameOf(loc).length>12?' style="font-size:.86em"':''}>${PIN}${nameOf(loc)}</span>${isAvg(loc)?'<em>Average</em>':`<em>PCI</em> ${has(RAD(o,loc)[3])}`}</div></div>
  <div class="a grow"><div class="k">${KEY}</div>${o.speed.map((r,i)=>`<div class="row">${logo(r.test)}<div class="v d dl">${VT('DL')}${N(r.down)}</div>${spark(past(o,i,loc),r.test)}<div class="e"><div class="v ul">${VT('UL')}${N(r.up)}</div>${spark(past(o,i,loc,"up"),r.test,"up")}<div class="v pg">${VT('PING')}${N(r.ping)}</div></div></div>`).join('')}</div><div class="two">${state('Apps',o.apps.slice(0,4))}${state('Services',o.apps.slice(4))}</div>${mini(o)}<i class="home"></i></div></div>`;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),COL={Smart:'var(--smart)',Globe:'var(--globe)',DITO:'var(--dito)'},avg=(o,k)=>{const v=o.speed.map(r=>r[k]).filter(x=>x!=null);return v.length?v.reduce((t,x)=>t+x,0)/v.length:null};
 const mob=()=>document.documentElement.classList.contains('mob');
 /* phone view: keep the current place in the middle of the row of places */
-const centre=()=>{const r=$('#mLoc'),b=r.children[loc];if(b&&mob())r.scrollLeft=b.offsetLeft-(r.clientWidth-b.offsetWidth)/2};
+const centre=()=>{const r=$('#mLoc'),b=r.querySelector('[aria-pressed=true]');if(b&&mob())r.scrollLeft=b.offsetLeft-(r.clientWidth-b.offsetWidth)/2};
 /* what was on screen before a refresh, so the new version carries on from there */
 const BACK=(()=>{try{const v=JSON.parse(sessionStorage.getItem('nye_view')||'null');sessionStorage.removeItem('nye_view');return v&&Date.now()-v.t<120000?v:{}}catch{return{}}})(),pick=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
-let loc=pick(BACK.loc,0,LOCS.length-1,0),front=pick(BACK.front,0,2,0),timer=0,scope=pick(BACK.scope,-1,AREAS.length-1,-1); /* scope: -1 cycles every main location, 0 to 2 stays within BGC, MOA or Makati */
+let loc=pick(BACK.loc,0,LOCS.length+AREAS.length-1,0),front=pick(BACK.front,0,2,0),timer=0,scope=pick(BACK.scope,-1,AREAS.length-1,-1); /* scope: -1 cycles every main location, 0 to 2 stays within BGC, MOA or Makati */
 const TURN=8000; /* how long each operator stays in front, in milliseconds */
 function phones(){const a=$('#phones').children;if(a.length)DATA[loc].ops.forEach((o,i)=>a[i].innerHTML=panel(o,loc));else $('#phones').innerHTML=DATA[loc].ops.map((o,i)=>`<article class="ph" data-i="${i}" aria-label="${o.name}">${panel(o,loc)}</article>`).join('')}
 function place(){document.querySelectorAll('.ph').forEach((p,i)=>p.dataset.at=((i-front+4)%3)-1);document.querySelectorAll('#fOp button,#mOp button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.o===front))}
@@ -518,7 +519,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 66, Dec 28, 2026, 6:59 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 67, Dec 29, 2026, 9:09 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -538,7 +539,7 @@ let SAMPLES=0,realKey=null,realLast={};const pair=r=>r.loc*OPS.length+r.op,isSam
 const mixed=()=>{const R=HELD.filter(r=>r.when>=Date.parse(REAL_FROM)),real=new Set(R.map(pair));SAMPLES=LOCS.length*OPS.length-real.size;$('#screen').classList.toggle('part',DEMO&&real.size>0&&SAMPLES>0);live('results',!SAMPLES&&!!LINK.good&&!LINK.failed);return[...demoRows().filter(r=>!real.has(pair(r))),...R]};
 /* after a read of the sheet: only a change in the real results redraws the page, and a new one lights up its phone */
 const blend=()=>{const R=HELD.filter(r=>r.when>=Date.parse(REAL_FROM)),key=JSON.stringify(R);if(key===realKey)return;const first=realKey===null,last={};realKey=key;for(const r of R)last[pair(r)]=Math.max(last[pair(r)]||0,r.when);sync(mixed(),true,true);
- if(!first)for(const k in last)if(last[k]>(realLast[k]||0)){const l=Math.floor(k/OPS.length),o=k%OPS.length;Object.assign(NEWS[l][o],{came:Date.now(),till:0});if(l===loc)$('#phones').children[o]?.classList.remove('fresh')}realLast=last;status()};
+ if(!first)for(const k in last)if(last[k]>(realLast[k]||0)){const l=Math.floor(k/OPS.length),o=k%OPS.length;light(l,o)}realLast=last;status()};
 const demo=on=>{DEMO=on;$('#smp').setAttribute('aria-pressed',on);if(on)sync(mixed(),true);else{SAMPLES=0;$('#screen').classList.remove('part');live('results',!!LINK.good&&!LINK.failed&&HELD.length>0);sync(HELD,true)}status()};
 /* the sample times move along with the clock; the numbers stay */
 setInterval(()=>{if(!DEMO)return;if(!byChoice&&!inTime())demo(false);else sync(mixed(),true,true)},600000);
@@ -552,6 +553,24 @@ const status=()=>{const r=resultState(),e=$('#sd');const s=!REAL||DEMO&&SAMPLES>
  const h=L.map(([n,k,t])=>`<li class="${k}"><i></i>${n}<span>${t}</span></li>`).join('');if(status.h!==h)$('#cn').innerHTML=status.h=h};
 /* rows: every result in the sheet, as {loc, op, when, speed, apps, radio}. The newest one per place and operator goes on the phones, the older ones into the sparklines */
 const EMPTY=()=>({speed:TESTS.map(()=>({down:null,up:null,ping:null})),apps:APPS.map(n=>[n,null]),radio:['','','','']});
+/* ============ AREA AVERAGES ============
+   "All (average)" under Test location shows, per operator, the average of every test of the area's locations on one day: the newest day with a test in that
+   area, or all the dates chosen in the filter. Each test counts once. An app or service is OK only when it was OK in every test. The small lines
+   show the day from its first to its last test, in up to 8 steps. */
+const mean=v=>{v=v.filter(x=>typeof x==='number'&&!isNaN(x));return v.length?v.reduce((t,x)=>t+x,0)/v.length:null},speeds=R=>TESTS.map((_,i)=>Object.fromEntries(['down','up','ping'].map(k=>[k,mean(R.map(r=>r.speed[i][k]))])));
+const averages=()=>AREAS.map(([,ls],a)=>{let R=REAL?ls.flatMap(l=>TESTED[l].flatMap((h,op)=>h.map(r=>({...r,op})))):ls.flatMap(l=>DATA[l].ops.map((o,op)=>({op,when:WHEN[l],speed:o.speed,apps:o.apps,radio:RADIO[l][op]})));
+ const last=Math.max(...R.map(r=>r.when));if(!FILTER.date.size)R=R.filter(r=>dayKey(r.when)===dayKey(last));
+ return OPS.map((_,op)=>{const q=R.filter(r=>r.op===op).sort((x,y)=>x.when-y.when),n=q.length;if(!n){TREND[a][op]=[];return null}
+  const steps=Math.min(HIST,n);TREND[a][op]=Array.from({length:steps},(_,i)=>({speed:speeds(q.slice(Math.floor(i*n/steps),Math.floor((i+1)*n/steps)))}));
+  const T=new Set(q.map(r=>r.radio[0]).filter(Boolean).map(t=>/5G|NR/i.test(t)?'5G':'4G')),round=v=>v==null?'':Math.round(v);
+  return{when:q.at(-1).when,n,days:new Set(q.map(r=>dayKey(r.when))).size,smp:q.some(r=>r.smp),speed:speeds(q),
+   tries:APPS.map((_,i)=>{const t=q.map(r=>r.apps[i][1]).filter(x=>x!=null);return[t.filter(Boolean).length,t.length]}),
+   apps:APPS.map((m,i)=>{const t=q.map(r=>r.apps[i][1]).filter(x=>x!=null);return[m,t.length?t.every(Boolean):null]}),
+   radio:[T.size>1?'4/5G':[...T][0]||'',round(mean(q.map(r=>r.radio[1]))),round(mean(q.map(r=>r.radio[2]))),'']}})});
+const avgStamp=(l,o)=>{const r=lastOf(l,OPS.indexOf(o.name));return r?`<span>${r.days>1?r.days+' dates':dayOf.format(r.when)}</span><span>${r.n} ${r.n===1?'test':'tests'}</span>`:'<span></span><span></span>'};
+AREAS.forEach((_,a)=>{const l=LOCS.length+a;TESTED[l]=OPS.map(()=>[]);DATA[l]={loc:AREAS[a][0],ops:OPS.map(name=>({name,apps:[],speed:[]}))};RADIO[l]=OPS.map(()=>[]);NEWS[l]=OPS.map(()=>({last:0,came:0,till:0}))});
+/* true when a number changed */
+const avgNow=()=>{let moved=false;averages().forEach((A,a)=>A.forEach((r,op)=>{const l=LOCS.length+a,d=DATA[l].ops[op],e=r||EMPTY(),key=JSON.stringify([r,TREND[a][op]]);if(d.key===key)return;d.key=key;moved=true;TESTED[l][op]=r?[r]:[];d.speed=TESTS.map((t,i)=>({test:t,...e.speed[i]}));d.apps=e.apps;RADIO[l][op]=e.radio}));return moved};
 /* FILTER: the chosen dates, hours (0 to 23, Manila time) and network; empty means all. The page shows the newest matching test per place and operator */
 const list=(v,ok)=>new Set(Array.isArray(v)?v.filter(ok):[]),FILTER={date:list(BACK.fd,x=>/^\d{4}-\d\d-\d\d$/.test(x)),hour:list(BACK.fh,x=>/^\d\d?$/.test(x)),net:/^[45]G$/.test(BACK.fn)?BACK.fn:''};
 let ALL=[];const dayKey=w=>new Date(w+288e5).toISOString().slice(0,10),hourKey=w=>String(new Date(w+288e5).getUTCHours());
@@ -562,8 +581,8 @@ const sync=(all,byHand=false,soft=false)=>{if(DEMO&&!byHand){HELD=all;LINK.good=
  const T=LOCS.map(()=>OPS.map(()=>[]));for(const r of rows)T[r.loc]?.[r.op]?.push({...EMPTY(),...r});let seen=first;
  T.forEach((a,l)=>a.forEach((h,o)=>{h.sort((x,y)=>x.when-y.when);const key=JSON.stringify(h),n=NEWS[l][o];TESTED[l][o]=h;if(n.key===key&&!first)return;n.key=key;
   const r=h.at(-1)||EMPTY(),d=DATA[l].ops[o];d.speed=TESTS.map((t,i)=>({test:t,down:null,up:null,ping:null,...r.speed[i]}));d.apps=r.apps;RADIO[l][o]=r.radio;seen||=l===loc;
-  if(synced&&!byHand&&r.when>n.last){n.came=Date.now();n.till=0;if(l===loc)$('#phones').children[o]?.classList.remove('fresh')}n.last=r.when||0}));
- synced=true;if(first){refeed();if(!TESTED[loc][front].length)front=Math.max(0,TESTED[loc].findIndex(a=>a.length));place();if(!route().includes(loc)){front=Math.max(0,TESTED[route()[0]].findIndex(a=>a.length));goTo(route()[0]);seen=false}}if(seen)results();shine()};
+  if(synced&&!byHand&&r.when>n.last){light(l,o)}n.last=r.when||0}));
+ if(avgNow()&&isAvg(loc))seen=true;synced=true;if(first){refeed();if(!TESTED[loc][front].length)front=Math.max(0,TESTED[loc].findIndex(a=>a.length));place();if(!route().includes(loc)){front=Math.max(0,TESTED[route()[0]].findIndex(a=>a.length));goTo(route()[0]);seen=false}}if(seen)results();shine()};
 const hourText=h=>`${h%12||12} ${h<12?'AM':'PM'}`,hourSpan=h=>`${h%12||12}:00–${h%12||12}:59 ${h<12?'AM':'PM'}`,dayText=k=>dayOf.format(Date.parse(k+'T12:00:00+08:00'));
 let fOpen='';
 function filterMenu(){const D=[...new Set(ALL.map(r=>dayKey(r.when)))].sort(),H=[...new Set(ALL.map(r=>hourKey(r.when)))].sort((a,b)=>a-b);
@@ -601,6 +620,7 @@ const viaGoogle=async()=>{const base=`https://docs.google.com/spreadsheets/d/${S
  return new Promise((ok,no)=>{const cb='rs'+Date.now(),el=document.createElement('script'),stop=(f,v)=>{clearTimeout(t);el.remove();window[cb]=()=>{};f(v)},t=setTimeout(()=>stop(no,new Error('timed out')),12000);window[cb]=d=>d?.status==='ok'?stop(ok,[d.table.cols.map(c=>c.label),...d.table.rows.map(r=>r.c.map(c=>c?String(c.f??c.v??''):''))]):stop(no,new Error('not shared'));el.onerror=()=>stop(no,new Error('blocked'));el.src=base+'gviz/tq?headers=1&tqx=out:json;responseHandler:'+cb+end;document.head.append(el)})};
 let misses=0;const readSheet=async()=>{try{sync(readRows(await(window.claude?.use?viaClaude():viaGoogle())));misses=0}catch(e){if(++misses>1||!LINK.good)syncFailed()}setTimeout(readSheet,(document.hidden?4:1)*(misses>2?2:1)*(window.claude?.use?2:1)*READ)};
 /* runs five times a second with the clock */
+const light=(l,o)=>{for(const k of isAvg(loc)?[l,LOCS.length+areaOf(l)]:[l]){Object.assign(NEWS[k][o],{came:Date.now(),till:0});if(k===loc)$('#phones').children[o]?.classList.remove('fresh')}};
 const ding=()=>{const d=(MIDNIGHT-now())/1000;if(!SOUND.on||showing||d<=60&&d>-400||Date.now()-(ding.at||0)<3000)return;ding.at=Date.now();wakeSound();const c=SOUND.ctx;
  if(c?.state!=='running'){if(!ding.told)setTimeout(()=>{if(SOUND.ctx?.state!=='running'){ding.told=true;toast('Click anywhere to turn on the sound',9000)}},300);return}
  const t=c.currentTime+.02;[[1174.7,.15,1.5],[2349.3,.04,.8],[3520,.015,.4]].forEach(([f,v,l])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(c.destination);o.start(t);o.stop(t+l+.05)});ding.n=(ding.n||0)+1};
@@ -610,7 +630,7 @@ let tries=0;
 const preview=()=>{const op=(front+tries++)%3;if(REAL){Object.assign(NEWS[loc][op],{came:Date.now(),till:0});return shine()} /* real numbers are never replaced */
  const near=(v,k)=>Math.max(1,Math.round(v*(1+(Math.random()-.5)*k)));take({loc,op,when:Date.now(),speed:DATA[loc].ops[op].speed.map(v=>({down:near(v.down,.2),up:near(v.up,.2),ping:near(v.ping,.2)}))});results();shine()};
 function results(){phones();place();traffic()}
-function draw(){results();$('#now').textContent=LOCS[loc];showMap(loc);$('#mLoc').innerHTML=$('#fLoc').innerHTML=LOCS.map((n,i)=>`<button data-l="${i}" aria-pressed="${i===loc}">${n}</button>`).join('');centre();tick()}
+function draw(){results();$('#now').textContent=nameOf(loc)+(isAvg(loc)?' average':'');showMap(loc);$('#mLoc').innerHTML=$('#fLoc').innerHTML=`<button data-l="${LOCS.length+areaOf(loc)}" aria-pressed="${isAvg(loc)}">All (average)</button>`+LOCS.map((n,i)=>`<button data-l="${i}" aria-pressed="${i===loc}">${n}</button>`).join('');centre();tick()}
 $('#mOp').innerHTML=$('#fOp').innerHTML=OPS.map((n,i)=>`<button data-o="${i}">${n}</button>`).join('');
 /* true when this page stands on its own, or inside our own launch page on the same host */
 const OWN=(()=>{if(self===top)return true;try{return parent===top&&parent.document.getElementById('dash')?.contentWindow===self}catch{return false}})();
@@ -742,7 +762,7 @@ const LIVE={results:false,video:true,chat:true};
 const live=(k,ok)=>{if(k)LIVE[k]=ok;const on=!booting&&navigator.onLine&&Object.values(LIVE).every(Boolean),e=$('#lv');if(on!==e.classList.contains('on')){e.classList.toggle('on',on);e.innerHTML='<i></i>Live'}};
 ['online','offline'].forEach(k=>addEventListener(k,()=>live()));
 /* the spots in the current cycle, in order; after Smart, Globe and DITO have each been in front, the next spot comes up */
-const spots=()=>scope<0?LOCS.map((_,i)=>i):AREAS[scope][1],route=()=>{const r=spots().filter(tested);return r.length?r:spots()}; /* places without any test yet are left out of the cycle */
+const spots=()=>scope<0?LOCS.map((_,i)=>i):AREAS[scope][1],route=()=>{if(isAvg(loc)){const v=scope<0?AREAS.map((_,i)=>LOCS.length+i):[LOCS.length+scope],r=v.filter(tested);return r.length?r:v}const r=spots().filter(tested);return r.length?r:spots()}; /* places without any test yet are left out of the cycle */
 const areas=()=>{$('#fAr').innerHTML=[['All',-1],...AREAS.map(([n],i)=>[n,i])].map(([n,i])=>`<button data-a="${i}" aria-pressed="${i===scope}">${n}</button>`).join('')};
 const goTo=l=>{loc=l;draw()};
 /* all three operators always take their turn, also those without a test here: otherwise the phones stand still while the sheet has only a few answers */
@@ -756,7 +776,7 @@ $('#drawer').addEventListener('keydown',e=>{if(e.key==='Escape'&&fOpen){e.stopPr
 $('#flc').addEventListener('click',e=>{e.stopPropagation();menu(true)});
 const turn=d=>{front=(front+d+3)%3;place();restart()},auto=on=>{clearInterval(timer);timer=on?setInterval(advance,TURN):0;$('#auto').setAttribute('aria-pressed',on)},menu=on=>$('#drawer').classList.toggle('open',on),plain=on=>{$('#screen').classList.toggle('blocks',on);$('#blocks').setAttribute('aria-pressed',on)};
 document.addEventListener('click',e=>{const b=e.target.closest('button'),p=e.target.closest('.ph');if(!b){if(p&&+p.dataset.i!==front){front=+p.dataset.i;place();restart()}return}
- if(b.dataset.t)turn(+b.dataset.t);else if(b.dataset.a){scope=+b.dataset.a;areas();const r=route();if(!r.includes(loc)){front=0;goTo(r[0])}restart()}else if(b.dataset.l){const l=+b.dataset.l;if(!spots().includes(l)){scope=areaOf(l);areas()}goTo(l);restart()}else if(b.dataset.o){front=+b.dataset.o;place();restart()}else if(b.id==='open')menu(true);else if(b.id==='shut')menu(false);else if(b.id==='auto')auto(!timer);else if(b.id==='smp'){byChoice=true;demo(!DEMO)}else if(b.id==='xls')exportSheet();else if(b.id==='gs'){if(RESULTS_SHEET)window.open(RESULTS_SHEET,'_blank','noopener');else put($('#gsn'),'The results sheet is not linked yet.')}else if(b.id==='png')savePicture();else if(b.id==='snd'){SOUND.on=!SOUND.on;b.setAttribute('aria-pressed',SOUND.on);try{localStorage.setItem('nye_sound',SOUND.on?'1':'0')}catch{}if(SOUND.on)beep()}else if(b.id==='reh')rehearse();else if(b.id==='demo'){menu(false);preview()}else if(b.id==='blocks'){plain(!$('#screen').classList.contains('blocks'));menu(false)}
+ if(b.dataset.t)turn(+b.dataset.t);else if(b.dataset.a){scope=+b.dataset.a;areas();const r=route();if(!r.includes(loc)){front=0;goTo(r[0])}restart()}else if(b.dataset.l){const l=+b.dataset.l;if(!isAvg(l)&&!spots().includes(l)){scope=areaOf(l);areas()}goTo(l);restart()}else if(b.dataset.o){front=+b.dataset.o;place();restart()}else if(b.id==='open')menu(true);else if(b.id==='shut')menu(false);else if(b.id==='auto')auto(!timer);else if(b.id==='smp'){byChoice=true;demo(!DEMO)}else if(b.id==='xls')exportSheet();else if(b.id==='gs'){if(RESULTS_SHEET)window.open(RESULTS_SHEET,'_blank','noopener');else put($('#gsn'),'The results sheet is not linked yet.')}else if(b.id==='png')savePicture();else if(b.id==='snd'){SOUND.on=!SOUND.on;b.setAttribute('aria-pressed',SOUND.on);try{localStorage.setItem('nye_sound',SOUND.on?'1':'0')}catch{}if(SOUND.on)beep()}else if(b.id==='reh')rehearse();else if(b.id==='demo'){menu(false);preview()}else if(b.id==='blocks'){plain(!$('#screen').classList.contains('blocks'));menu(false)}
  else if(b.id==='full'){const f=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();f?.catch(()=>{})}else if(b.closest('.one'))b.parentElement.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b))});
 /* phone view: swipe the phones, close the menu after a choice, and a button to the chat */
 {let x0=0,y0=0,on=false;const m=$('.main');m.addEventListener('touchstart',e=>{const t=e.touches[0];on=mob()&&e.touches.length===1&&!e.target.closest('.mloc,.mop');x0=t.clientX;y0=t.clientY},{passive:true});
@@ -816,8 +836,10 @@ const notSaved=e=>toast(e?.code==='declined'?'Not saved':'This view cannot save 
 const exportSheet=()=>{const day=new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Manila'}),sample=!REAL||DEMO&&SAMPLES>0;
  const cell=v=>{v=v??'';if(typeof v==='string'){if(/^[=+\-@\t]/.test(v))v="'"+v;if(/[",\n]/.test(v))v='"'+v.replace(/"/g,'""')+'"'}return v};
  const rows=[['Source','Area','Location','Tested at','Operator','Speed test','Download Mbps','Upload Mbps','PING ms','Network','RSRP dBm','SINR dB','PCI',...APPS]];
- DATA.forEach((d,l)=>d.ops.forEach((o,i)=>seenAt(l,o)&&o.speed.forEach(r=>rows.push([!REAL||isSample(l,i)?'Sample data':'Results sheet',AREAS[areaOf(l)][0],LOCS[l],day.format(seenAt(l,o)),o.name,r.test,r.down,r.up,r.ping,...RADIO[l][i],...o.apps.map(a=>a[1]==null?'':a[1]?'OK':'Failed')]))));
- download(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`NYE2027-results-${sample?'sample-':''}${stamp()}.csv`).then(()=>toast('Sheet exported'),notSaved)};
+ if(isAvg(loc)){rows[0]=['Source','Area','Result','Date','Tests','Operator','Speed test','Download Mbps','Upload Mbps','PING ms','Network','RSRP dBm','SINR dB',...APPS];const one=v=>v==null?'':Math.round(v*10)/10;
+  AREAS.forEach(([n],a)=>OPS.forEach((name,i)=>{const l=LOCS.length+a,r=TESTED[l][i][0];if(r)r.speed.forEach((v,k)=>rows.push([!REAL||r.smp?'Sample data':'Results sheet',n,'Average of all locations',r.days>1?r.days+' dates':dayKey(r.when),r.n,name,TESTS[k],one(v.down),one(v.up),one(v.ping),r.radio[0]==='4/5G'?'4G and 5G':r.radio[0],r.radio[1],r.radio[2],...r.tries.map(([y,t])=>t?`${y} of ${t} OK`:'')]))}))}
+ else DATA.slice(0,LOCS.length).forEach((d,l)=>d.ops.forEach((o,i)=>seenAt(l,o)&&o.speed.forEach(r=>rows.push([!REAL||isSample(l,i)?'Sample data':'Results sheet',AREAS[areaOf(l)][0],LOCS[l],day.format(seenAt(l,o)),o.name,r.test,r.down,r.up,r.ping,...RADIO[l][i],...o.apps.map(a=>a[1]==null?'':a[1]?'OK':'Failed')]))));
+ download(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`NYE2027-${isAvg(loc)?'area-averages':'results'}-${sample?'sample-':''}${stamp()}.csv`).then(()=>toast('Sheet exported'),notSaved)};
 /* the dashboard as it looks at this moment, without the menu, as a 3840 x 2160 picture. It is drawn from a copy of the page */
 const savePicture=async()=>{menu(false);toast('Saving the picture...',0);await new Promise(r=>setTimeout(r,60));
  try{const scr=$('#screen'),w=scr.offsetWidth,h=scr.offsetHeight,moving=new Map();
@@ -834,7 +856,7 @@ const savePicture=async()=>{menu(false);toast('Saving the picture...',0);await n
   x.drawImage(im,0,0);await new Promise(r=>setTimeout(r,400));x.fillStyle='#050817';x.fillRect(0,0,3840,2160);x.drawImage(im,0,0);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;await download(blob,`NYE2027-dashboard-${stamp()}.png`).then(()=>toast('Picture saved'),notSaved)}
  catch{toast('This browser could not save the picture. Try Chrome or Edge.',7000)}};
-areas();draw();setInterval(tick,200);open();if(DEMO)setTimeout(()=>demo(true),0);if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
+avgNow();areas();draw();setInterval(tick,200);open();if(DEMO)setTimeout(()=>demo(true),0);if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
 
 /* ---- ticker: one category at a time from every spot: each speed test's download, upload and RTT, then apps, then services ---- */
 const CATS=[...TESTS.flatMap((t,i)=>[['down','DL','dl','Mbps'],['up','UL','ul','Mbps'],['ping','PING','pg','ms']].map(([k,n,c,u])=>({test:t,n,c,u,val:o=>`<span class="${c}">${N(o.speed[i][k])}</span>`}))),...[['Apps',0,4],['Services',4,8]].map(([n,a,b])=>({n,val:o=>{const q=o.apps.slice(a,b).filter(x=>x[1]!=null),bad=q.filter(x=>!x[1]);return!q.length?'<span class="pg">–</span>':bad.length?`<span class="ko${bad.length>2?' many':''}">${bad.length}/${q.length}${SAD}${bad.map(([t])=>`<span>${t==='SMS'?SMS:`<img src="${LOGO[t]}" alt="${t}">`}</span>`).join('')}</span>`:`<span class="ok">${YES}ALL OK</span>`}}))];
@@ -866,7 +888,7 @@ if(BACK.chat===false)$('#sch').click();if(typeof BACK.draft==='string')$('#ctt')
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='3a13cf1bb8',CHECK=60000;
+const BUILD='bdc6eb3292',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));

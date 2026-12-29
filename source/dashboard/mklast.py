@@ -16,7 +16,8 @@ i=s.index('</style></head>');s=s[:i]+'''
 sub('<section class="tile count">','<section class="tile count"><i class="fx" id="fx"></i>')
 sub('<button id="sch" aria-pressed="true">Show chat</button>','<button id="sch" aria-pressed="true">Show chat</button><button id="snd" aria-pressed="true">Clock sound</button>')
 sub('<h4>Kickoff</h4>','<h4>Event</h4>')
-sub('Launch page</a></div>','Launch page</a><button id="reh">Try last minute</button></div>')
+TRY=False # True brings "Try last minute" back into the menu, which plays the last minute and the midnight show on that screen. The real one starts by itself either way
+sub('Launch page</a></div>','Launch page</a>'+('<button id="reh">Try last minute</button>' if TRY else '')+'</div>')
 sub('<div class="toast" id="toast" role="status"></div>','<div class="toast" id="toast" role="status"></div><button id="stop" hidden>Stop the preview</button>')
 sub("['Live chat',...(c==='Live'","['Clock sound',...soundState()],['Live chat',...(c==='Live'")
 sub("else if(b.id==='demo'){","else if(b.id==='snd'){SOUND.on=!SOUND.on;b.setAttribute('aria-pressed',SOUND.on);try{localStorage.setItem('nye_sound',SOUND.on?'1':'0')}catch{}if(SOUND.on)beep()}else if(b.id==='reh')rehearse();else if(b.id==='demo'){")
