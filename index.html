@@ -362,6 +362,8 @@ html:not(.mob) .charts.big{zoom:1.9;grid-template-columns:repeat(2,minmax(0,1fr)
 .drawer .col+.col{gap:calc(9*var(--u))}.drawer .col+.col :is(.opt) :is(button,a){height:calc(52*var(--u))}.drawer .col+.col h4{margin-top:calc(2*var(--u))}
 .mob .drawer .col+.col :is(.opt) :is(button,a){height:calc(58*var(--u))}
 
+.drawer h4 small{font-size:calc(25*var(--u));font-weight:600;color:#ffd35c;margin-left:calc(12*var(--u))}
+
 /* ---- phone view, additions ---- */
 .mob .menu .brg{width:calc(64*var(--u));height:calc(64*var(--u))}
 .mob .sd{justify-content:center}
@@ -391,7 +393,7 @@ try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&
 <section class="tile chat"><h3>Live chat<span class="cts" id="cts" role="status"></span></h3><div class="pinm" id="pinm"></div><ul class="msgs" id="msgs"></ul><div class="qrx" id="qrx" aria-label="Quick reactions"></div><div class="ctf" id="ctf"><input id="ctn" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="nickname"><input id="ctt" maxlength="300" placeholder="Type a message" aria-label="Type a message" autocomplete="off" enterkeyhint="send"><button type="button" id="ctg">Send</button></div><div class="name">Live chat</div></section>
 <section class="tile tick" id="tick" aria-label="Latest results from all test spots"><div class="lb" id="tkl"></div><div class="vw"><div class="rn" id="tkr"></div></div><div class="name">Ticker<small>latest results, all spots</small></div></section>
 <aside class="tile drawer" id="drawer" aria-label="Filters and controls"><header>Filters and controls<button id="shut" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1L1 13"/></svg></button></header>
-<div class="cols"><div class="col"><h4>Show tests from</h4><div class="fms" id="fms"><button type="button" data-f="date" aria-expanded="false" aria-controls="fml"><span>All dates</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><button type="button" data-f="hour" aria-expanded="false" aria-controls="fml"><span>All hours</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><div class="fml" id="fml" role="group" hidden></div></div><div class="fmr"><p class="note" id="fmn" role="status"></p><div class="opt"><button type="button" id="fmc" hidden>Clear</button></div></div><h4>Cycle through</h4><div class="opt" id="fAr"></div><h4>Test location</h4><div class="opt" id="fLoc"></div><h4>In front</h4><div class="opt" id="fOp"></div><h4>Network</h4><div class="opt one" id="fNet"><button data-n="" aria-pressed="true">All</button><button data-n="4G" aria-pressed="false">LTE</button><button data-n="5G" aria-pressed="false">5G</button></div>
+<div class="cols"><div class="col"><h4>Show tests from</h4><div class="fms" id="fms"><button type="button" data-f="date" aria-expanded="false" aria-controls="fml"><span>All dates</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><button type="button" data-f="hour" aria-expanded="false" aria-controls="fml"><span>All hours</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><div class="fml" id="fml" role="group" hidden></div></div><div class="fmr"><p class="note" id="fmn" role="status"></p><div class="opt"><button type="button" id="fmc" hidden>Clear</button></div></div><h4>Areas</h4><div class="opt" id="fAr"></div><h4>Test points<small id="how" role="status"></small></h4><div class="opt" id="fLoc"></div><h4>In front</h4><div class="opt" id="fOp"></div><h4>Network</h4><div class="opt one" id="fNet"><button data-n="" aria-pressed="true">All</button><button data-n="4G" aria-pressed="false">LTE</button><button data-n="5G" aria-pressed="false">5G</button></div>
 </div><div class="col"><h4>Controls</h4><div class="opt"><button id="auto" aria-pressed="true">Auto cycle</button><button id="run" aria-pressed="true">Move ticker</button><button id="snd" aria-pressed="true">Sound</button><button id="full" aria-pressed="false">Full screen</button><button id="demo">Try highlight</button><button id="smp" aria-pressed="false">Sample data</button><button id="blocks" aria-pressed="false">Tile names only</button></div>
 <h4>Show on screen</h4><div class="opt" id="shw"></div>
 <h4>Connections</h4><ul class="cn" id="cn"></ul>
@@ -466,9 +468,11 @@ let shown=-1,flight=[];
 const still=l=>{const a=areaOf(l),v=rest(l);plane.style.transform=ground(v,CAM[a]);close.forEach((c,i)=>{c.classList.toggle('off',i!==a);c.style.opacity='';if(i===a){c.style.transform=near(v);c.querySelectorAll('.pt,.lm').forEach(p=>p.style.transform=`scale(${1/v.k})`)}});needle.style.transform=`rotate(${NORTH[a]}deg)`};
 /* keep every name inside the panel */
 const names=l=>{const a=areaOf(l),v=rest(l),u=mapEl.clientWidth/356;const P=[...SPOTS[a],...MARKS[a].map(m=>[m[1],m[2]])];close[a].querySelectorAll('.pt,.lm').forEach((p,i)=>{const w=p.querySelector('span').offsetWidth/u/2+8,x=178+P[i][0]*v.k+v.x;p.style.setProperty('--dx',U(clamp(x,w,356-w)-x))})};
-function showMap(l){const from=shown,a=areaOf(l),v=rest(l);if(from===l)return;shown=l;flight.forEach(f=>f.cancel());flight=[];
- mapEl.querySelector('.ft').innerHTML=`<span class="ar">${AREAS[a][0]}</span><b class="sp1">${isAvg(l)?AREAS[a][1].length>2?`All ${AREAS[a][1].length} locations`:"Both locations":LOCS[l]}</b>${overview(a)}<div class="cr" style="position:static;margin-top:.5em">${CREDIT}</div>`;
- mapEl.querySelectorAll('.cl .pt').forEach(p=>p.setAttribute('aria-pressed',isAvg(l)?areaOf(+p.dataset.l)===a:+p.dataset.l===l));still(l);names(l);
+function mapWords(l){const a=areaOf(l);
+ mapEl.querySelector('.ft').innerHTML=`<span class="ar">${AREAS[a][0]}</span><b class="sp1">${isAvg(l)?partName(a):LOCS[l]}</b>${overview(a)}<div class="cr" style="position:static;margin-top:.5em">${CREDIT}</div>`;
+ mapEl.querySelectorAll('.cl .pt').forEach(p=>p.setAttribute('aria-pressed',isAvg(l)?PICK.has(+p.dataset.l):+p.dataset.l===l));}
+function showMap(l){const from=shown,a=areaOf(l),v=rest(l);if(from===l)return isAvg(l)&&mapWords(l);shown=l;flight.forEach(f=>f.cancel());flight=[];
+ mapWords(l);still(l);names(l);
  if(from<0||matchMedia('(prefers-reduced-motion:reduce)').matches){mapEl.classList.add('land');return}
  mapEl.classList.remove('land');
  const b=areaOf(from),v0=rest(from),far=a!==b,N=far?60:30,time=far?FLY:PAN,A=CAM[b],B=CAM[a],steps=Array.from({length:N+1},(_,i)=>i/N),hop=Math.hypot(B.x-A.x,B.y-A.y),turnBy=((B.h-A.h+540)%360)-180,top=Math.log(Math.max(hop*.8,1.7*Math.max(A.d,B.d))/Math.sqrt(A.d*B.d));
@@ -493,7 +497,14 @@ const mob=()=>document.documentElement.classList.contains('mob');
 const centre=()=>{const r=$('#mLoc'),b=r.querySelector('[aria-pressed=true]');if(b&&mob())r.scrollLeft=b.offsetLeft-(r.clientWidth-b.offsetWidth)/2};
 /* what was on screen before a refresh, so the new version carries on from there */
 const BACK=(()=>{try{const v=JSON.parse(sessionStorage.getItem('nye_view')||'null');sessionStorage.removeItem('nye_view');return v&&Date.now()-v.t<120000?v:{}}catch{return{}}})(),pick=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
-let loc=pick(BACK.loc,0,LOCS.length+AREAS.length-1,0),front=pick(BACK.front,0,2,0),timer=0,scope=pick(BACK.scope,-1,AREAS.length-1,-1); /* scope: -1 cycles every main location, 0 to 2 stays within BGC, MOA or Makati */
+let loc=pick(BACK.loc,0,LOCS.length+AREAS.length-1,0),front=pick(BACK.front,0,2,0),timer=0;
+/* ============ AREAS AND TEST POINTS ============
+   AR: the chosen areas, none means all. PICK: the chosen test points. No point chosen: every point of the chosen areas takes its turn, one by one.
+   One point: only that one. Two or more: one average per area, of its chosen points only; areas are never mixed. */
+const AR=new Set((Array.isArray(BACK.ar)?BACK.ar:BACK.scope>=0?[BACK.scope]:[]).filter(a=>AREAS[a])),spots=()=>ORDER.filter(l=>!AR.size||AR.has(areaOf(l)));
+const PICK=new Set((Array.isArray(BACK.pk)?BACK.pk:isAvg(loc)?spots():[]).filter(l=>spots().includes(l))),usedIn=a=>AREAS[a][1].filter(l=>PICK.has(l));
+const route=()=>{if(PICK.size===1)return[...PICK];const all=PICK.size?AREAS.map((_,a)=>LOCS.length+a).filter(l=>usedIn(areaOf(l)).length):spots(),r=all.filter(tested);return r.length?r:all}; /* places without any test yet are left out of the cycle */
+const partName=a=>{const u=usedIn(a),n=AREAS[a][1].length;return u.length===1?LOCS[u[0]]:u.length<n?`${u.length} of ${n} points`:n>2?`All ${n} points`:'Both points'};
 const TURN=8000; /* how long each operator stays in front, in milliseconds */
 function phones(){const a=$('#phones').children;if(a.length)DATA[loc].ops.forEach((o,i)=>a[i].innerHTML=panel(o,loc));else $('#phones').innerHTML=DATA[loc].ops.map((o,i)=>`<article class="ph" data-i="${i}" aria-label="${o.name}">${panel(o,loc)}</article>`).join('')}
 function place(){document.querySelectorAll('.ph').forEach((p,i)=>p.dataset.at=((i-front+4)%3)-1);document.querySelectorAll('#fOp button,#mOp button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.o===front))}
@@ -538,7 +549,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 70, Dec 29, 2026, 6:24 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 71, Dec 29, 2026, 10:18 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -573,11 +584,11 @@ const status=()=>{const r=resultState(),e=$('#sd');const s=!REAL||DEMO&&SAMPLES>
 /* rows: every result in the sheet, as {loc, op, when, speed, apps, radio}. The newest one per place and operator goes on the phones, the older ones into the sparklines */
 const EMPTY=()=>({speed:TESTS.map(()=>({down:null,up:null,ping:null})),apps:APPS.map(n=>[n,null]),radio:['','','','']});
 /* ============ AREA AVERAGES ============
-   "All (average)" under Test location shows, per operator, the average of every test of the area's locations on one day: the newest day with a test in that
-   area, or all the dates chosen in the filter. Each test counts once. An app or service is OK only when it was OK in every test. The small lines
+   Two or more test points chosen in the menu: per area and operator, the average of every test at its chosen points on one day: the newest day with a test
+   there, or all the dates chosen in the filter. Each test counts once. An app or service is OK only when it was OK in every test. The small lines
    show the day from its first to its last test, in up to 8 steps. */
 const mean=v=>{v=v.filter(x=>typeof x==='number'&&!isNaN(x));return v.length?v.reduce((t,x)=>t+x,0)/v.length:null},speeds=R=>TESTS.map((_,i)=>Object.fromEntries(['down','up','ping'].map(k=>[k,mean(R.map(r=>r.speed[i][k]))])));
-const averages=()=>AREAS.map(([,ls],a)=>{let R=REAL?ls.flatMap(l=>TESTED[l].flatMap((h,op)=>h.map(r=>({...r,op})))):ls.flatMap(l=>DATA[l].ops.map((o,op)=>({op,when:WHEN[l],speed:o.speed,apps:o.apps,radio:RADIO[l][op]})));
+const averages=()=>AREAS.map(([,every],a)=>{const ls=usedIn(a).length?usedIn(a):every;let R=REAL?ls.flatMap(l=>TESTED[l].flatMap((h,op)=>h.map(r=>({...r,op})))):ls.flatMap(l=>DATA[l].ops.map((o,op)=>({op,when:WHEN[l],speed:o.speed,apps:o.apps,radio:RADIO[l][op]})));
  const last=Math.max(...R.map(r=>r.when));if(!FILTER.date.size)R=R.filter(r=>dayKey(r.when)===dayKey(last));
  return OPS.map((_,op)=>{const q=R.filter(r=>r.op===op).sort((x,y)=>x.when-y.when),n=q.length;if(!n){TREND[a][op]=[];return null}
   const steps=Math.min(HIST,n);TREND[a][op]=Array.from({length:steps},(_,i)=>({speed:speeds(q.slice(Math.floor(i*n/steps),Math.floor((i+1)*n/steps)))}));
@@ -639,7 +650,7 @@ const viaGoogle=async()=>{const base=`https://docs.google.com/spreadsheets/d/${S
  return new Promise((ok,no)=>{const cb='rs'+Date.now(),el=document.createElement('script'),stop=(f,v)=>{clearTimeout(t);el.remove();window[cb]=()=>{};f(v)},t=setTimeout(()=>stop(no,new Error('timed out')),12000);window[cb]=d=>d?.status==='ok'?stop(ok,[d.table.cols.map(c=>c.label),...d.table.rows.map(r=>r.c.map(c=>c?String(c.f??c.v??''):''))]):stop(no,new Error('not shared'));el.onerror=()=>stop(no,new Error('blocked'));el.src=base+'gviz/tq?headers=1&tqx=out:json;responseHandler:'+cb+end;document.head.append(el)})};
 let misses=0;const readSheet=async()=>{try{sync(readRows(await(window.claude?.use?viaClaude():viaGoogle())));misses=0}catch(e){if(++misses>1||!LINK.good)syncFailed()}setTimeout(readSheet,(document.hidden?4:1)*(misses>2?2:1)*(window.claude?.use?2:1)*READ)};
 /* runs five times a second with the clock */
-const light=(l,o)=>{for(const k of isAvg(loc)?[l,LOCS.length+areaOf(l)]:[l]){Object.assign(NEWS[k][o],{came:Date.now(),till:0});if(k===loc)$('#phones').children[o]?.classList.remove('fresh')}};
+const light=(l,o)=>{for(const k of isAvg(loc)&&PICK.has(l)?[l,LOCS.length+areaOf(l)]:[l]){Object.assign(NEWS[k][o],{came:Date.now(),till:0});if(k===loc)$('#phones').children[o]?.classList.remove('fresh')}};
 const ding=()=>{if(HIDE.has('main'))return;const d=(MIDNIGHT-now())/1000;if(!SOUND.on||showing||d<=60&&d>-400||Date.now()-(ding.at||0)<3000)return;ding.at=Date.now();wakeSound();const c=SOUND.ctx;
  if(c?.state!=='running'){if(!ding.told)setTimeout(()=>{if(SOUND.ctx?.state!=='running'){ding.told=true;toast('Click anywhere to turn on the sound',9000)}},300);return}
  const t=c.currentTime+.02;[[1174.7,.15,1.5],[2349.3,.04,.8],[3520,.015,.4]].forEach(([f,v,l])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(c.destination);o.start(t);o.stop(t+l+.05)});ding.n=(ding.n||0)+1};
@@ -649,7 +660,7 @@ let tries=0;
 const preview=()=>{const op=(front+tries++)%3;if(REAL){Object.assign(NEWS[loc][op],{came:Date.now(),till:0});return shine()} /* real numbers are never replaced */
  const near=(v,k)=>Math.max(1,Math.round(v*(1+(Math.random()-.5)*k)));take({loc,op,when:Date.now(),speed:DATA[loc].ops[op].speed.map(v=>({down:near(v.down,.2),up:near(v.up,.2),ping:near(v.ping,.2)}))});results();shine()};
 function results(){phones();place();traffic()}
-function draw(){results();$('#now').textContent=nameOf(loc)+(isAvg(loc)?' average':'');showMap(loc);$('#mLoc').innerHTML=$('#fLoc').innerHTML=`<button data-l="${LOCS.length+areaOf(loc)}" aria-pressed="${isAvg(loc)}">All (average)</button>`+ORDER.map(i=>`<button data-l="${i}" aria-pressed="${i===loc}">${LOCS[i]}</button>`).join('');centre();tick()}
+function draw(){results();$('#now').textContent=nameOf(loc)+(isAvg(loc)?' average':'');showMap(loc);$('#mLoc').innerHTML=(PICK.size>1?route():spots()).map(l=>`<button data-l="${l}" aria-pressed="${l===loc}">${nameOf(l)}${isAvg(l)?' average':''}</button>`).join('');centre();tick()}
 $('#mOp').innerHTML=$('#fOp').innerHTML=OPS.map((n,i)=>`<button data-o="${i}">${n}</button>`).join('');
 /* true when this page stands on its own, or inside our own launch page on the same host */
 const OWN=(()=>{if(self===top)return true;try{return parent===top&&parent.document.getElementById('dash')?.contentWindow===self}catch{return false}})();
@@ -794,8 +805,17 @@ const LIVE={results:false,video:true,chat:true};
 const live=(k,ok)=>{if(k)LIVE[k]=ok;const on=!booting&&navigator.onLine&&Object.values(LIVE).every(Boolean),e=$('#lv');if(on!==e.classList.contains('on')){e.classList.toggle('on',on);e.innerHTML='<i></i>Live'}};
 ['online','offline'].forEach(k=>addEventListener(k,()=>live()));
 /* the spots in the current cycle, in order; after Smart, Globe and DITO have each been in front, the next spot comes up */
-const spots=()=>scope<0?ORDER:AREAS[scope][1],route=()=>{if(isAvg(loc)){const v=scope<0?AREAS.map((_,i)=>LOCS.length+i):[LOCS.length+scope],r=v.filter(tested);return r.length?r:v}const r=spots().filter(tested);return r.length?r:spots()}; /* places without any test yet are left out of the cycle */
-const areas=()=>{$('#fAr').innerHTML=[['All',-1],...AREAS.map(([n],i)=>[n,i])].map(([n,i])=>`<button data-a="${i}" aria-pressed="${i===scope}">${n}</button>`).join('')};
+const areas=()=>{$('#fAr').innerHTML=[['All',-1],...AREAS.map(([n],i)=>[n,i])].map(([n,i])=>`<button data-a="${i}" aria-pressed="${i<0?!AR.size:AR.has(i)}">${n}</button>`).join('');
+ $('#fLoc').innerHTML=`<button data-k="-1" aria-pressed="${PICK.size>1&&PICK.size===spots().length}">All (average)</button>`+spots().map(l=>`<button data-k="${l}" aria-pressed="${PICK.has(l)}">${LOCS[l]}</button>`).join('');
+ $('#how').textContent=PICK.size>1?'average per area':PICK.size?'only this one':'one by one'};
+/* after a change of choice: new averages, and a place that belongs to the choice */
+const chosen=()=>{areas();avgNow();const r=route();if(!r.includes(loc)){front=0;goTo(r[0])}else draw();restart()};
+const pickArea=a=>{const all=PICK.size>1&&PICK.size===spots().length;if(a<0)AR.clear();else if(!AR.delete(a))AR.add(a);if(AR.size===AREAS.length)AR.clear();
+ if(all){PICK.clear();spots().forEach(l=>PICK.add(l))}else for(const l of[...PICK])if(!spots().includes(l))PICK.delete(l);chosen()};
+const pickPoint=l=>{if(l>=0){if(!PICK.delete(l))PICK.add(l)}else{const all=PICK.size===spots().length;PICK.clear();if(!all)spots().forEach(x=>PICK.add(x))}chosen()};
+/* a tap on the map or on the names above the phones goes there; it never adds to an average */
+const jump=l=>{const a=areaOf(l);if(PICK.size>1){const v=LOCS.length+a;if(!usedIn(a).length||v===loc)return;goTo(v);return restart()}
+ if(AR.size&&!AR.has(a)){AR.clear();AR.add(a)}if(PICK.size){PICK.clear();PICK.add(l)}areas();goTo(l);restart()};
 const goTo=l=>{loc=l;draw()};
 /* all three operators always take their turn, also those without a test here: otherwise the phones stand still while the sheet has only a few answers */
 const advance=()=>{front=(front+1)%3;if(front)return place();const r=route(),l=r[(r.indexOf(loc)+1)%r.length];l===loc?place():goTo(l)};
@@ -808,7 +828,7 @@ $('#drawer').addEventListener('keydown',e=>{if(e.key==='Escape'&&fOpen){e.stopPr
 $('#flc').addEventListener('click',e=>{e.stopPropagation();menu(true)});
 const turn=d=>{front=(front+d+3)%3;place();restart()},auto=on=>{clearInterval(timer);timer=on?setInterval(advance,TURN):0;$('#auto').setAttribute('aria-pressed',on)},menu=on=>$('#drawer').classList.toggle('open',on),plain=on=>{$('#screen').classList.toggle('blocks',on);$('#blocks').setAttribute('aria-pressed',on)};
 document.addEventListener('click',e=>{const b=e.target.closest('button'),p=e.target.closest('.ph');if(!b){if(p&&+p.dataset.i!==front){front=+p.dataset.i;place();restart()}return}
- if(b.dataset.t)turn(+b.dataset.t);else if(b.dataset.a){scope=+b.dataset.a;areas();const r=route();if(!r.includes(loc)){front=0;goTo(r[0])}restart()}else if(b.dataset.l){const l=+b.dataset.l;if(!isAvg(l)&&!spots().includes(l)){scope=areaOf(l);areas()}goTo(l);restart()}else if(b.dataset.o){front=+b.dataset.o;place();restart()}else if(b.id==='open')menu(true);else if(b.id==='shut')menu(false);else if(b.id==='auto')auto(!timer);else if(b.id==='smp'){byChoice=true;demo(!DEMO)}else if(b.id==='xls')exportSheet();else if(b.id==='gs'){if(RESULTS_SHEET)window.open(RESULTS_SHEET,'_blank','noopener');else put($('#gsn'),'The results sheet is not linked yet.')}else if(b.id==='png')savePicture();else if(b.id==='snd'){SOUND.on=!SOUND.on;b.setAttribute('aria-pressed',SOUND.on);try{localStorage.setItem('nye_sound',SOUND.on?'1':'0')}catch{}if(SOUND.on)beep()}else if(b.id==='reh')rehearse();else if(b.id==='demo'){menu(false);preview()}else if(b.id==='blocks'){plain(!$('#screen').classList.contains('blocks'));menu(false)}
+ if(b.dataset.t)turn(+b.dataset.t);else if(b.dataset.a)pickArea(+b.dataset.a);else if(b.dataset.k)pickPoint(+b.dataset.k);else if(b.dataset.l)jump(+b.dataset.l);else if(b.dataset.o){front=+b.dataset.o;place();restart()}else if(b.id==='open')menu(true);else if(b.id==='shut')menu(false);else if(b.id==='auto')auto(!timer);else if(b.id==='smp'){byChoice=true;demo(!DEMO)}else if(b.id==='xls')exportSheet();else if(b.id==='gs'){if(RESULTS_SHEET)window.open(RESULTS_SHEET,'_blank','noopener');else put($('#gsn'),'The results sheet is not linked yet.')}else if(b.id==='png')savePicture();else if(b.id==='snd'){SOUND.on=!SOUND.on;b.setAttribute('aria-pressed',SOUND.on);try{localStorage.setItem('nye_sound',SOUND.on?'1':'0')}catch{}if(SOUND.on)beep()}else if(b.id==='reh')rehearse();else if(b.id==='demo'){menu(false);preview()}else if(b.id==='blocks'){plain(!$('#screen').classList.contains('blocks'));menu(false)}
  else if(b.id==='full'){const f=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();f?.catch(()=>{})}else if(b.closest('.one'))b.parentElement.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b))});
 /* phone view: swipe the phones, close the menu after a choice, and a button to the chat */
 {let x0=0,y0=0,on=false;const m=$('.main');m.addEventListener('touchstart',e=>{const t=e.touches[0];on=mob()&&e.touches.length===1&&!e.target.closest('.mloc,.mop');x0=t.clientX;y0=t.clientY},{passive:true});
@@ -897,8 +917,8 @@ const exportSheet=()=>{const day=new Intl.DateTimeFormat('sv-SE',{dateStyle:'sho
  const cell=v=>{v=v??'';if(typeof v==='string'){if(/^[=+\-@\t]/.test(v))v="'"+v;if(/[",\n]/.test(v))v='"'+v.replace(/"/g,'""')+'"'}return v};
  const rows=[['Source','Area','Location','Tested at','Operator','Speed test','Download Mbps','Upload Mbps','PING ms','Network','RSRP dBm','SINR dB','PCI',...APPS]];
  if(isAvg(loc)){rows[0]=['Source','Area','Result','Date','Tests','Operator','Speed test','Download Mbps','Upload Mbps','PING ms','Network','RSRP dBm','SINR dB',...APPS];const one=v=>v==null?'':Math.round(v*10)/10;
-  AREAS.forEach(([n],a)=>OPS.forEach((name,i)=>{const l=LOCS.length+a,r=TESTED[l][i][0];if(r)r.speed.forEach((v,k)=>rows.push([!REAL||r.smp?'Sample data':'Results sheet',n,'Average of all locations',r.days>1?r.days+' dates':dayKey(r.when),r.n,name,TESTS[k],one(v.down),one(v.up),one(v.ping),r.radio[0]==='4/5G'?'4G and 5G':r.radio[0],r.radio[1],r.radio[2],...r.tries.map(([y,t])=>t?`${y} of ${t} OK`:'')]))}))}
- else DATA.slice(0,LOCS.length).forEach((d,l)=>d.ops.forEach((o,i)=>seenAt(l,o)&&o.speed.forEach(r=>rows.push([!REAL||isSample(l,i)?'Sample data':'Results sheet',AREAS[areaOf(l)][0],LOCS[l],day.format(seenAt(l,o)),o.name,r.test,r.down,r.up,r.ping,...RADIO[l][i],...o.apps.map(a=>a[1]==null?'':a[1]?'OK':'Failed')]))));
+  AREAS.forEach(([n,ls],a)=>usedIn(a).length&&OPS.forEach((name,i)=>{const l=LOCS.length+a,r=TESTED[l][i][0];if(r)r.speed.forEach((v,k)=>rows.push([!REAL||r.smp?'Sample data':'Results sheet',n,(u=>u.length===1?LOCS[u[0]]:u.length===ls.length?'Average of all test points':'Average of '+u.map(l=>LOCS[l]).join(', '))(usedIn(a)),r.days>1?r.days+' dates':dayKey(r.when),r.n,name,TESTS[k],one(v.down),one(v.up),one(v.ping),r.radio[0]==='4/5G'?'4G and 5G':r.radio[0],r.radio[1],r.radio[2],...r.tries.map(([y,t])=>t?`${y} of ${t} OK`:'')]))}))}
+ else (PICK.size?[...PICK]:spots()).map(l=>[DATA[l],l]).forEach(([d,l])=>d.ops.forEach((o,i)=>seenAt(l,o)&&o.speed.forEach(r=>rows.push([!REAL||isSample(l,i)?'Sample data':'Results sheet',AREAS[areaOf(l)][0],LOCS[l],day.format(seenAt(l,o)),o.name,r.test,r.down,r.up,r.ping,...RADIO[l][i],...o.apps.map(a=>a[1]==null?'':a[1]?'OK':'Failed')]))));
  download(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`NYE2027-${isAvg(loc)?'area-averages':'results'}-${sample?'sample-':''}${stamp()}.csv`).then(()=>toast('Sheet exported'),notSaved)};
 /* the dashboard as it looks at this moment, without the menu, as a 3840 x 2160 picture. It is drawn from a copy of the page */
 const savePicture=async()=>{menu(false);toast('Saving the picture...',0);await new Promise(r=>setTimeout(r,60));
@@ -916,7 +936,7 @@ const savePicture=async()=>{menu(false);toast('Saving the picture...',0);await n
   x.drawImage(im,0,0);await new Promise(r=>setTimeout(r,400));x.fillStyle='#050817';x.fillRect(0,0,3840,2160);x.drawImage(im,0,0);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;await download(blob,`NYE2027-dashboard-${stamp()}.png`).then(()=>toast('Picture saved'),notSaved)}
  catch{toast('This browser could not save the picture. Try Chrome or Edge.',7000)}};
-avgNow();areas();draw();setInterval(tick,200);open();if(DEMO)setTimeout(()=>demo(true),0);if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
+avgNow();if(PICK.size?!route().includes(loc):isAvg(loc))loc=route()[0];areas();draw();setInterval(tick,200);open();if(DEMO)setTimeout(()=>demo(true),0);if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
 
 /* ---- ticker: one category at a time from every spot: each speed test's download, upload and RTT, then apps, then services ---- */
 const CATS=[...TESTS.flatMap((t,i)=>[['down','DL','dl','Mbps'],['up','UL','ul','Mbps'],['ping','PING','pg','ms']].map(([k,n,c,u])=>({test:t,n,c,u,val:o=>`<span class="${c}">${N(o.speed[i][k])}</span>`}))),...[['Apps',0,4],['Services',4,8]].map(([n,a,b])=>({n,val:o=>{const q=o.apps.slice(a,b).filter(x=>x[1]!=null),bad=q.filter(x=>!x[1]);return!q.length?'<span class="pg">–</span>':bad.length?`<span class="ko${bad.length>2?' many':''}">${bad.length}/${q.length}${SAD}${bad.map(([t])=>`<span>${t==='SMS'?SMS:`<img src="${LOGO[t]}" alt="${t}">`}</span>`).join('')}</span>`:`<span class="ok">${YES}ALL OK</span>`}}))];
@@ -949,7 +969,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='34a2264617',CHECK=60000;
+const BUILD='9b060f9d0f',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -960,7 +980,7 @@ if(/^https?:$/.test(location.protocol)&&OWN){
  addEventListener('input',()=>{typed=Date.now()},true);
  /* not while someone types, and not around midnight */
  const busy=()=>{const m=MIDNIGHT-Date.now();return Date.now()-typed<20000||ahead!==0||showing||(m<15*60000&&m>-6*60000)};
- const reload=()=>{try{if(!booting)sessionStorage.setItem('nye_view',JSON.stringify({t:Date.now(),fd:[...FILTER.date],fh:[...FILTER.hour],fn:FILTER.net,...(byChoice?{demo:DEMO}:{}),loc,front,scope,auto:!!timer,run,at,draft:$('#ctt').value,name:$('#ctn').value}));sessionStorage.setItem('nye_new',due+'@'+Date.now())}catch{}const u=bare();u.searchParams.set('v',Date.now());location.replace(u.href)};
+ const reload=()=>{try{if(!booting)sessionStorage.setItem('nye_view',JSON.stringify({t:Date.now(),fd:[...FILTER.date],fh:[...FILTER.hour],fn:FILTER.net,...(byChoice?{demo:DEMO}:{}),loc,front,ar:[...AR],pk:[...PICK],auto:!!timer,run,at,draft:$('#ctt').value,name:$('#ctn').value}));sessionStorage.setItem('nye_new',due+'@'+Date.now())}catch{}const u=bare();u.searchParams.set('v',Date.now());location.replace(u.href)};
  /* if the host still sends the old page after a reload, the same version is tried again only after five minutes */
  const tried=()=>{try{const[k,t]=(sessionStorage.getItem('nye_new')||'').split('@');return k===due&&Date.now()-t<300000}catch{return false}};
  const check=async()=>{try{const h=await head();if(due||base===null||h!==mark||h==='|'){const n=await read();if(base===null&&n.build===BUILD)base=n.sum;if(n.sum===base)due='';else{due=n.sum;if(!tried()){await wait(Math.random()*3000);while(busy())await wait(5000);return reload()}}mark=h}}catch{}setTimeout(check,CHECK)};
