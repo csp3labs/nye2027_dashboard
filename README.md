@@ -51,7 +51,7 @@ The number is the dashboard's new version number. The new pages go to `source/ou
 | Folder | Contents |
 | --- | --- |
 | `source/dashboard` | `lay.html` is the base; `build.sh` shows the order in which the `mk*.py` steps add to it |
-| `source/launch` | `launch.src.html` (words and times are in SETTINGS), the Opti film, the photos, and the music and sound effects in `sound` (original, made by `music.py`; loudness is MUSIC in SETTINGS) |
+| `source/launch` | `launch.src.html` (words and times are in SETTINGS), the Opti film, the photos, and the close-ups of the deployed solutions in `solutions` (SOLUTIONS in SETTINGS turns that step off), and the music and sound effects in `sound` (original, made by `music.py`, which holds the step times too; loudness is MUSIC in SETTINGS) |
 | `source/midnight` | `show.src.html` (words, wishes and times are in SETTINGS), and the crowd and music in `sound` (loudness is MUSIC in SETTINGS). `music.py` makes the music: original except for the traditional Auld Lang Syne, played with the MuseScore_General sound font (MIT licence). `crowd.py` makes the crowd from computer voices (Kokoro-82M, Apache 2.0) |
 | `source/shared` | Partner logos and the font |
 

@@ -15,7 +15,9 @@ for k in('bgc','moa','mkt'):
     for p in sorted(glob.glob(f'photos/{k}-*.jpg')):
         c=p[:-4]+'.txt';L.append({'src':uri(open(p,'rb').read(),'image/jpeg'),'credit':R(c).strip() if os.path.exists(c) else ''})
     V[f'@PH_{k.upper()}@']=json.dumps(L).replace('<','\\u003c')
-s=R('launch.src.html')
+s=R('launch.src.html');import re
+sol=json.load(open('solutions/sol.json')) if re.search(r'SOLUTIONS=true',s) else {}
+V['@SOL@']=json.dumps({k:{'p':p,'img':uri(open(f'solutions/sol-{k}.webp','rb').read(),'image/webp')} for k,p in sol.items()})
 for k,v in V.items():
     assert k in s,k;s=s.replace(k,v)
 open(out,'w').write(s);print(out,len(s))

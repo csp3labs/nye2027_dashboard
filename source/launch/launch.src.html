@@ -129,6 +129,29 @@ h1{margin-top:calc(16*var(--u));font-size:calc(88*var(--u));line-height:1.2;lett
 .who{left:calc(1420*var(--u));top:calc(690*var(--u));width:calc(960*var(--u));margin-left:calc(-480*var(--u));opacity:0;transition:opacity .3s;line-height:1;text-shadow:0 0 calc(14*var(--u)) var(--bg),0 0 calc(14*var(--u)) var(--bg)}
 .who.on{opacity:1}.who b{display:block;font-size:calc(190*var(--u));font-weight:900;letter-spacing:-.03em;color:#ffd08a;filter:drop-shadow(0 0 calc(22*var(--u)) rgba(255,170,70,.55))}
 .who span{display:block;font-size:calc(62*var(--u));font-weight:800}.who small{display:block;margin-top:calc(16*var(--u));font-size:calc(32*var(--u));font-weight:600;color:#bfe6f7}
+/* ---- the solutions deployed at the three places: a close-up of each opens out of its place on the city map, and the solutions drop in ---- */
+.solve .dial,.solve .say,.solve .pin,.solve .who{opacity:0!important;transition:opacity .4s}
+.sol,.beams{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;line-height:1}
+.solve .sol,.solve .beams{opacity:1;visibility:visible}.sol>*{position:absolute}
+.beams{width:100%;height:100%}.beams polygon{fill:url(#beam);stroke:rgba(255,214,150,.7);stroke-width:1.5;opacity:0;transition:opacity .5s}.beams polygon.on{opacity:1}
+.sol::before{content:"";position:absolute;inset:calc(-600*var(--u));background:linear-gradient(90deg,rgba(3,7,20,.95) 36%,transparent 52%),linear-gradient(transparent 62%,rgba(3,7,20,.9) 82%)}
+.sol h3{left:calc(64*var(--u));top:calc(44*var(--u));font-size:calc(84*var(--u));font-weight:900;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 0 calc(24*var(--u)) rgba(60,170,255,.9),0 0 calc(14*var(--u)) var(--bg)}
+.sol .sums{left:calc(64*var(--u));top:calc(206*var(--u));width:calc(400*var(--u));display:grid;gap:calc(20*var(--u));text-align:left}
+.sums p{color:var(--amber);font-size:calc(34*var(--u))}.sums p:not(:first-child){margin-top:calc(20*var(--u));padding-top:calc(30*var(--u));border-top:calc(2*var(--u)) solid rgba(120,190,255,.5)}
+.sums div{display:grid;grid-template-columns:calc(60*var(--u)) calc(94*var(--u)) 1fr;column-gap:calc(14*var(--u));align-items:center;font-size:calc(30*var(--u));white-space:nowrap}
+.sums b{font-size:calc(70*var(--u));font-weight:900;line-height:1}.sums svg{height:calc(58*var(--u));justify-self:center}.sums .sc svg{height:calc(46*var(--u))}.sums .rru svg{height:calc(28*var(--u))}.sums .ez svg{height:calc(42*var(--u))}
+/* --r: half the width of a close-up, in sheet units */
+.spot{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:0;height:0;--k:calc(var(--r)*var(--u))}
+.spot.bgc{--x:1600;--y:545;--r:276}.spot.moa{--x:655;--y:622;--r:198}.spot.mkt{--x:1080;--y:622;--r:198}
+.spot>div{position:absolute;opacity:0;transform:translate(calc(var(--px)*var(--u)),calc(var(--py)*var(--u))) scale(.05);transition:none}
+.spot.on>div{opacity:1;transform:none;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.spot img{position:absolute;width:calc(var(--k)*2.4);left:calc(var(--k)*-1.2);top:calc(var(--k)*-1.2)}
+.spot i{position:absolute;opacity:0}.spot i svg{position:absolute;display:block}.spot.on i{animation:land .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes land{from{opacity:0;transform:translateY(calc(-120*var(--u))) scale(1.8)}}.spot.on i{opacity:1}
+.spot h4{position:absolute;top:calc(var(--k)*1.06 + 14*var(--u));left:calc(-300*var(--u));width:calc(600*var(--u));font-size:calc(54*var(--u));font-weight:900}
+.spot.bgc h4{left:calc(-340*var(--u));width:calc(680*var(--u))}.spot.bgc small{font-size:calc(28*var(--u))}.sol .key{left:calc(64*var(--u));top:calc(850*var(--u));display:grid;grid-template-columns:calc(52*var(--u)) auto;gap:calc(16*var(--u)) calc(18*var(--u));align-items:center;justify-items:start;font-size:calc(28*var(--u));color:#c9ecfa}
+.key b{width:100%;height:calc(24*var(--u));background:rgba(56,224,154,.55);border:calc(1.5*var(--u)) solid #38e09a}.key b+span+b{background:rgba(255,120,140,.5);border-color:#ffbec8;border-radius:50%;height:calc(20*var(--u))}
+.spot small{display:block;margin-top:calc(8*var(--u));font-size:calc(30*var(--u));font-weight:600;line-height:1.22;color:#c9ecfa}
 .area{position:absolute;width:0;height:0;opacity:0;transition:opacity .4s;color:var(--c)}
 .area::before{content:"";position:absolute;left:calc(-9*var(--u));top:calc(-9*var(--u));width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:#fff;box-shadow:0 0 calc(20*var(--u)) calc(4*var(--u)) var(--c)}
 .area i{position:absolute;height:calc(4*var(--u));margin-top:calc(-2*var(--u));transform-origin:0 50%;background:var(--c)}
@@ -214,11 +237,15 @@ body.part iframe{animation:come var(--open) cubic-bezier(.3,0,.2,1) both}
 &:has(.boot:not(.load)){.dial,.gyro,.wave{left:calc(540*var(--u));top:calc(960*var(--u))}.say{top:calc(1500*var(--u));font-size:calc(72*var(--u))}}
 .gyro{scale:.98}.sweep{top:calc(50% - 50vh)}.filmbox{width:124%;height:auto;aspect-ratio:16/9;mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 .who{left:calc(540*var(--u));top:calc(1585*var(--u))}.who b{font-size:calc(156*var(--u))}.who small{font-size:calc(38*var(--u))}
+/* the solutions: totals in a row on top, BGC large at the bottom */
+.sol::before{background:rgba(3,7,20,.45)}.sol h3{left:0;width:100%;top:calc(120*var(--u));font-size:calc(92*var(--u));line-height:1.02;white-space:normal}
+.sol .key{display:none}.sol .sums{left:calc(40*var(--u));top:calc(325*var(--u));width:calc(1000*var(--u));grid-template-columns:repeat(5,1fr);gap:0}.sums p,.sums p:not(:first-child){grid-area:1/1/2/3;margin:0 0 calc(16*var(--u));padding:0;border:0;text-align:center}.sums p:not(:first-child){grid-column:3/6}.sums div{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;align-items:start;justify-items:center;gap:calc(10*var(--u));white-space:normal;text-align:center;font-size:calc(34*var(--u))}.sums svg{height:calc(64*var(--u))!important}.sums .rru svg,.sums .ez svg{padding:calc(12*var(--u)) 0}
+.spot.moa{--x:285;--y:820;--r:225}.spot.mkt{--x:795;--y:820;--r:225}.spot.bgc{--x:540;--y:1420;--r:268}.spot small,.spot.bgc small{font-size:calc(32*var(--u))}.spot h4{top:calc(var(--k)*1.04 + 6*var(--u))}
 /* the photos below the words of the countdown */
 .shots{scale:.76;translate:calc(-529*var(--u)) calc(1098*var(--u))}
 h2{top:calc(560*var(--u))}.yr{font-size:calc(80*var(--u))}.es{font-size:calc(138*var(--u))}.by{top:calc(850*var(--u));font-size:calc(48*var(--u))}.leaf .sheet>.brand{top:calc(380*var(--u))}.leaf .veil{background:radial-gradient(100% 34% at 50% 48%,rgba(3,9,26,.86),rgba(3,9,26,.6) 60%,transparent)}}
 /* a computer set to show less motion gets fades in place of the split, the turning rings and the fireworks */
-@media(prefers-reduced-motion:reduce){.dial .spin,.idle .coil,.idle .dial::before,.idle .dial::after,.core .hit,.boot .tri path,.boot .helm *,.boot:not(.load) .dial,.doors .veil,.doors .leaf .brand,.doors h2 b,.doors .by,.say .in,.count .shots.in .pane,.pin.on,body.part iframe{animation:none}.gyro,.wave,.sweep{display:none}.part .seam{display:none}.doors .gate{animation:rise 1s 1.5s both}.part .leaf.l,.part .leaf.r{animation-name:fade}@keyframes fade{to{opacity:0}}}
+@media(prefers-reduced-motion:reduce){.spot.on i{animation:none}.spot.on>div{transition:opacity .4s}.dial .spin,.idle .coil,.idle .dial::before,.idle .dial::after,.core .hit,.boot .tri path,.boot .helm *,.boot:not(.load) .dial,.doors .veil,.doors .leaf .brand,.doors h2 b,.doors .by,.say .in,.count .shots.in .pane,.pin.on,body.part iframe{animation:none}.gyro,.wave,.sweep{display:none}.part .seam{display:none}.doors .gate{animation:rise 1s 1.5s both}.part .leaf.l,.part .leaf.r{animation-name:fade}@keyframes fade{to{opacity:0}}}
 </style></head><body>
 <iframe id="dash" name="nye-launch" title="NYE 2027 dashboard" src="@DASH@" onload="this.dataset.in=1" allow="fullscreen; autoplay" tabindex="-1"></iframe>
 <main class="show idle" id="show">
@@ -231,6 +258,7 @@ h2{top:calc(560*var(--u))}.yr{font-size:calc(80*var(--u))}.es{font-size:calc(138
   <button class="dial" id="go" aria-label="Launch NYE 2027 Event Support"><svg viewBox="0 0 1000 1000" aria-hidden="true" id="rings"></svg><span class="core"><span id="core">Launch<small>NYE 2027</small><small>Event Support</small></span></span></button>
   <div class="gyro" id="gyro" aria-hidden="true"></div>
   <p class="say" id="say" aria-live="polite">Press the button to begin</p>
+  <svg class="beams" id="beams" viewBox="0 0 1920 1080" aria-hidden="true"><defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcd82" stop-opacity=".6"/><stop offset="1" stop-color="#6fe3ff" stop-opacity=".1"/></linearGradient></defs></svg><div class="sol" id="sol"></div>
   <p class="who" id="who"><b></b><span>expected attendees</span><small></small></p>
    <p class="credit" id="credit">© OpenStreetMap, Overture Maps</p>
  </div>
@@ -262,6 +290,11 @@ const MUSIC=.65,FILM=true,SOUND=true,START=1,LAND=15.6,FILMBOOT=19.8;
 const POWER=['Powering up','Scanning the city','Get ready for the countdown'];
 /* the three places come first. The map flies to each and stays EACH seconds, while a light for every 100 people expected gathers there; then all three stand together for SUM seconds */
 const EACH=5,SUM=3.8;
+/* then the solutions deployed at the three places: the map moves aside in GLIDE seconds, each place takes TURN seconds, and all of it stays for STAY more. event: brought in for the event; the others are already in place (29 December 2026). SOLUTIONS=false leaves this step out (and out of the file).
+   Counts are from the deployments image of 29 December 2026; the positions are in the folder solutions. BGC's 16th Book RRU is hidden under a SCAFF in the image, so its place is a guess */
+const SOLUTIONS=true,GLIDE=1.2,TURN=3,STAY=5.8,SOLTITLE='Territory 4 deployed solutions',SOLS=[
+ {key:'cow',name:'Macro COW',color:'#ff6b7a',event:true,bgc:1,moa:2,mkt:1},{key:'sc',name:'Macro SCAFF',color:'#ff6b7a',event:true,bgc:2},
+ {key:'ex',name:'Existing Macro',color:'#d3ecff',bgc:9,moa:6,mkt:5},{key:'ez',name:'Easy Macro',color:'#2fd2ff',bgc:8},{key:'rru',name:'Book RRU',color:'#ffa63d',bgc:16}];
 /* after the three places come Globe's territories, in this order, each as one area, REST seconds each. parts: its cities and provinces (names as in terr.json; a province that is in no list
    stays dark). view: 'metro' is the close view, then 'mid', 'wide' and 'all'. at: longitude and latitude its label points to; to: where the label stands from there, in sheet units, left of
    zero or right; up: the same on an upright phone; near, upnear: the same in the close view. The loading gets longer by itself.
@@ -292,7 +325,18 @@ $('pins').insertAdjacentHTML('beforeend',TERR.map(a=>`<div class="area${a.to[0]<
 const areas=[...$('pins').querySelectorAll('.area')];let close=true;const LABELS=[...TERR,...ZONES];
 const placeLabels=()=>areas.forEach((e,i)=>{const L=LABELS[i],up=PHONE_VIEW&&innerWidth<innerHeight,[x,y]=close&&(up&&L.upnear||L.near)||up&&L.up||L.to,l=Math.hypot(x,y),[ln,p]=e.children;e.classList.toggle('left',x<0);e.classList.toggle('near',close);ln.style.cssText=`width:calc(${l}*var(--u));transform:rotate(${Math.atan2(y,x)}rad)`;p.style.cssText=`left:calc(${x+(x<0?-14:14)}*var(--u));top:calc(${y}*var(--u))`});placeLabels();addEventListener('resize',placeLabels);
 /* when each territory begins and each of its places lights up, in seconds of the loading */
-const FIRST=.7,CITY=FIRST+PLACES.length*EACH,WIDE=CITY+SUM,LIT={};let LOAD=WIDE+.9;TERR.forEach((a,i)=>{if(i&&a.view!==TERR[i-1].view)LOAD+=PAN;a.from=LOAD;const n=parseInt(a.color.slice(1),16),col=[n>>16,n>>8&255,n&255].map(v=>(v/255)**1.8);a.parts.forEach(p=>LIT[p]={at:a.from,col,no:a.no});LOAD+=REST});const FULL=LOAD;const PHIL=FULL+LUZON;LIT['+']={at:PHIL+.5,col:[.15,.52,.78],no:9};LOAD+=TERR.length?LUZON+PAN+COUNTRY:0;
+const FIRST=.7,CITY=FIRST+PLACES.length*EACH,ASK=CITY+SUM,WIDE=ASK+(SOLUTIONS?GLIDE+PLACES.length*TURN+STAY:0),LIT={};let LOAD=WIDE+.9;TERR.forEach((a,i)=>{if(i&&a.view!==TERR[i-1].view)LOAD+=PAN;a.from=LOAD;const n=parseInt(a.color.slice(1),16),col=[n>>16,n>>8&255,n&255].map(v=>(v/255)**1.8);a.parts.forEach(p=>LIT[p]={at:a.from,col,no:a.no});LOAD+=REST});const FULL=LOAD;const PHIL=FULL+LUZON;LIT['+']={at:PHIL+.5,col:[.15,.52,.78],no:9};LOAD+=TERR.length?LUZON+PAN+COUNTRY:0;
+/* the drawings of the solutions: width, height, the point that stands on the map, the picture */
+const SOLMAP=@SOL@,ART=(()=>{const g=(d,c,w,x='')=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#04101f" stroke-width="${w+3.4}">${d}</g><g stroke="${c}" stroke-width="${w}">${d}</g></g>${x}`,C=Object.fromEntries(SOLS.map(a=>[a.key,a.color]));return{
+ cow:[40,52,20,30,g('<path d="M20 12V47M6 12H34M6 5V19M13 7V17M27 7V17M34 5V19"/>',C.cow,4.2)],sc:[44,34,22,17,g('<path d="M7 5H37M4 18H40M15 5L8 30M29 5L36 30"/>',C.sc,4.6)],
+ ex:[36,42,18,37,g('<path d="M18 15L10 38H26L18 15M13 29H23M11 8Q8.5 13 11 18M25 8Q27.5 13 25 18M6 5Q1.500 13 6 21M30 5Q34.5 13 30 21"/>',C.ex,2.4,`<circle cx="18" cy="13" r="3.6" fill="${C.ex}"/>`)],
+ ez:[22,22,11,11,`<circle cx="11" cy="11" r="8" fill="${C.ez}" stroke="#fff" stroke-width="2.4"/>`],rru:[14,14,7,7,`<circle cx="7" cy="7" r="5" fill="${C.rru}" stroke="#04101f" stroke-width="1.6"/>`]}})();
+const drawing=k=>{const[w,h,,,d]=ART[k];return`<svg viewBox="0 0 ${w} ${h}" style="width:calc(${w}*var(--u));height:calc(${h}*var(--u))">${d}</svg>`};
+if(SOLUTIONS){const line=a=>`<div class="${a.key}">${drawing(a.key).replace(/style="[^"]*"/,'')}<b>0</b>${a.name}</div>`;
+ $('sol').innerHTML=`<h3>${SOLTITLE}</h3><div class="sums"><p>Deployed for the event</p>${SOLS.filter(a=>a.event).map(line).join('')}<p>Already in place</p>${SOLS.filter(a=>!a.event).map(line).join('')}</div><div class="key"><b></b><span>Event area</span><b></b><span>Antenna direction</span></div>`+PLACES.map(p=>{let n=0;const M=SOLMAP[p.key],all=['ex','ez','sc','rru','cow'].flatMap(k=>(M.p[k]||[]).map(q=>[k,q])),L=[true,false].map(e=>SOLS.filter(a=>a[p.key]&&!!a.event===e).map(a=>a[p.key]+' '+a.name).join(', '));
+  return`<div class="spot ${p.key}"><div><img alt="Close-up map of ${p.short}, with the event area in green" src="${M.img}">${all.map(([k,[x,y]])=>`<i style="left:calc(var(--k)*${x} - ${ART[k][2]}*var(--u));top:calc(var(--k)*${y} - ${ART[k][3]}*var(--u));animation-delay:${(.7+1.2*n++/all.length).toFixed(2)}s">${drawing(k)}</i>`).join('')}<h4>${p.short}<small>${L.join('<br>')}</small></h4></div></div>`}).join('');
+ $('beams').insertAdjacentHTML('beforeend',PLACES.map(()=>'<polygon/>').join(''))}
+const sols=[...$('sol').querySelectorAll('.spot')],beams=[...$('beams').querySelectorAll('polygon')],sums=[...$('sol').querySelectorAll('.sums b')];
 const shots=PLACES.map(p=>{const d=document.createElement('div');d.className='shots '+p.key;for(const q of p.photos){const f=document.createElement('figure'),i=new Image();f.className='pane';i.alt='New Year countdown to 2027, '+p.name;i.src=q.src;f.append(i);if(q.credit){const c=document.createElement('figcaption');c.textContent=q.credit;f.append(c)}d.append(f)}$('credit').before(d);return d});
 const twin=$('gate').firstElementChild.cloneNode(true);twin.className='leaf r';twin.setAttribute('aria-hidden','true');twin.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));$('gate').append(twin);
 body.style.setProperty('--open',OPEN+'s');body.style.setProperty('--land',LAND+'s');
@@ -346,7 +390,7 @@ let holo=null;try{holo=makeHolo($('gl'),$('glow'),MAPDATA,LIT,PLACES.map((p,i)=>
 let px=0,py=0,tx=0,ty=0;addEventListener('pointermove',e=>{const b=show.getBoundingClientRect();tx=(e.clientX-b.left)/b.width*2-1;ty=Math.max(-1,Math.min(1,(e.clientY-b.top)/b.height*2-1))});
 
 /* where the hologram's middle stands on the sheet at each step: under the button, then beside the dial (below it on an upright screen) */
-let done=0;const tall=()=>PHONE_VIEW&&innerWidth<innerHeight,spots=()=>tall()?{sheet:[1080,1920],idle:[540,1058],side:[540,1500],mid:[540,960],gate:[540,1300],near:1.5,map:1.55,far:1.4,metro:[330,1550,.13],mid2:[430,1530,.46],wide:[440,1640,1.5],all:[430,1530,2.1],ph:[400,1385,3.6],close:[540,1400,.86]}:{sheet:[1920,1080],idle:[960,700],side:[1420,500],mid:[960,540],gate:[960,800],near:1.2,map:1.5,far:1.14,metro:[1068,590,.133],mid2:[1300,720,.42],wide:[1290,772,1.2],all:[1280,522,1.85],ph:[1180,408,2.85],close:[1420,400,.8]};
+let done=0;const tall=()=>PHONE_VIEW&&innerWidth<innerHeight,spots=()=>tall()?{sheet:[1080,1920],idle:[540,1058],side:[540,1500],mid:[540,960],gate:[540,1300],near:1.5,map:1.55,far:1.4,metro:[330,1550,.13],mid2:[430,1530,.46],wide:[440,1640,1.5],all:[430,1530,2.1],ph:[400,1385,3.6],sol:[540,850,1.5],close:[540,1400,.86]}:{sheet:[1920,1080],idle:[960,700],side:[1420,500],mid:[960,540],gate:[960,800],near:1.2,map:1.5,far:1.14,metro:[1068,590,.133],mid2:[1300,720,.42],wide:[1290,772,1.2],all:[1280,522,1.85],ph:[1180,408,2.85],sol:[1200,262,1.5],close:[1420,400,.8]};
 const go=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 
 /* ---- the sequence: idle, boot, load, count, doors, part, done ---- */
@@ -377,7 +421,12 @@ const frame=now=>{
   if(!wide||!TERR.length){
    /* the camera: the whole city, then from place to place, a little higher on the way, and back out */
    const j=Math.min(PLACES.length,Math.floor((t-FIRST)/EACH)),from=t-FIRST-j*EACH,e=j<0?0:ease(from/1.3),near=i=>i>=0&&i<PLACES.length,spot=i=>near(i)&&holo?holo.place(i):[0,0],lens=i=>near(i)?P.close[2]:P.map,mid=i=>near(i)?P.close:P.side;
-   holo?.draw('all',s,{up:Math.min(.12+.88*ease(t/1.6),wide?1:1-.9*ease((t-WIDE+.55)/.55)),k:t/LOAD,far:(j<=0?P.near+(P.map-P.near)*ease(t/1.2):lens(j-1))*(1-e)+lens(j)*e+(j>0&&near(j)?.4*Math.sin(Math.PI*e):0)+(wide?0:3*ease((t-WIDE+.55)/.55)),tilt:-19*(1-ease(t/1.2)),at:j<=0?go(go(P.mid,P.side,ease(t/.9)),mid(j),e):go(mid(j-1),mid(j),e),on:go(spot(j-1),spot(j),e),who:t,...lean});
+   holo?.draw('all',s,{up:Math.min(.12+.88*ease(t/1.6),wide?1:1-.9*ease((t-WIDE+.55)/.55)),k:t/LOAD,far:(j<=0?P.near+(P.map-P.near)*ease(t/1.2):lens(j-1))*(1-e)+lens(j)*e+(j>0&&near(j)?.4*Math.sin(Math.PI*e):0)+(wide?0:3*ease((t-WIDE+.55)/.55)),tilt:-19*(1-ease(t/1.2)),at:t>ASK?go(P.side,P.sol,ease((t-ASK)/(GLIDE+.3))):j<=0?go(go(P.mid,P.side,ease(t/.9)),mid(j),e):go(mid(j-1),mid(j),e),on:go(spot(j-1),spot(j),e),who:t,...lean});
+   /* the solutions: each close-up opens in its turn, joined to its place on the map by light, and the totals count along */
+   if(SOLUTIONS){const w=t-ASK-GLIDE,W=P.sheet[0],H=P.sheet[1];show.classList.toggle('solve',t>ASK&&t<WIDE-.55);if(t>ASK-.1){$('beams').setAttribute('viewBox',`0 0 ${W} ${H}`);
+    sols.forEach((e,i)=>{const on=w>=i*TURN;if(holo){const[a,b]=holo.spot(i),c=getComputedStyle(e),v=n=>+c.getPropertyValue(n),X=(a/100-.5)*show.clientWidth/lean.u+W/2,Y=(b/100-.5)*show.clientHeight/lean.u+H/2,x=v('--x'),y=v('--y'),r=v('--r');
+      beams[i].setAttribute('points',`${X},${Y} ${x-r},${y-r*.1} ${x+r},${y-r*.1}`);beams[i].classList.toggle('on',on);if(!on){e.style.setProperty('--px',X-x);e.style.setProperty('--py',Y-y)}}e.classList.toggle('on',on)});
+    SOLS.forEach((a,n)=>set(sums[n],''+PLACES.reduce((q,p,i)=>q+Math.round((a[p.key]||0)*Math.max(0,Math.min(1,(w-i*TURN-.7)/1.4))),0)))}}
    /* the mark round the place, and its number counting up while the crowd comes in */
    const on=near(j)&&from>.9&&from<EACH-.15,c=ease((from-.65)/2);$('pins').classList.toggle('near',near(j)&&from>.05);if(j>=PLACES.length&&!$('pins').classList.contains('sum')){$('pins').classList.add('sum');say('BGC, MOA and Makati','Event Support Active',true)}
    pins.forEach((p,i)=>{p.classList.toggle('hot',i===j&&near(j));p.classList.toggle('on',!!holo&&(i===j?on:j>=PLACES.length&&from>.9));if(j>=PLACES.length)set(p.lastChild,PLACES[i].people.toLocaleString('en-US'))});

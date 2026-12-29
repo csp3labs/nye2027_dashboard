@@ -5,7 +5,8 @@ import sys,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 SR=44100;rng=np.random.default_rng(27);out=sys.argv[1]
 FIRST,EACH,SUM,REST,PAN,LUZON,COUNTRY,HOLD,OPEN=.7,5,3.8,1.7,1.1,3.4,5,13,3
-CITY=FIRST+3*EACH;WIDE=CITY+SUM;TER=[];x=WIDE+.9
+GLIDE,TURN,STAY=1.2,3,5.8                                  # the solutions step; all three 0 when SOLUTIONS is false in the page. Together 16 s, two rounds of the chords
+CITY=FIRST+3*EACH;ASK=CITY+SUM;WIDE=ASK+GLIDE+3*TURN+STAY;TER=[];x=WIDE+.9
 for zoom in(0,0,1,1,1):x+=PAN*zoom;TER.append(x);x+=REST          # Territories 4, 3, 2, 1, 5
 FULL=x;PHIL=FULL+LUZON;LOAD=PHIL+PAN+COUNTRY
 n_=lambda s:int(round(s*SR));tt=lambda d:np.arange(n_(d))/SR;hz=lambda m:440*2**((m-69)/12)
@@ -136,6 +137,13 @@ for i in range(3):
     m.add('fx',t+.85,lock(),.30,.35,.3);m.add('fx',t+.95,swirl(1.7),.17,0,.4);m.add('fx',t+2.65,bell(86,1.8),.22,.2,.5);m.add('fx',t+2.65,bell(93,1.8),.13,-.2,.5);m.add('fx',t+2.65,boom(1.2,48),.4)
 m.add('fx',CITY-.15,whoosh(1.3),.5,0,.3)
 for j,nn in enumerate((81,86,89)):m.add('fx',CITY+.95+j*.12,bell(nn),.2,(j-1)*.4,.5)
+if TURN:                                                  # a close-up opens, then its solutions land one after another
+    m.add('fx',ASK-.1,whoosh(1.5),.5,0,.3)
+    for i in range(3):
+        t=ASK+GLIDE+i*TURN;p=(.4,-.4,0)[i];m.add('fx',t-.1,whoosh(1.0),.5,p,.3);m.add('fx',t,boom(1.3,46),.5,0,.2);m.add('fx',t,power(.7,120,900),.22,p,.4);m.add('fx',t+.7,lock(),.24,p,.3)
+        for j in range((12,6,5)[i]):m.add('fx',t+.8+j*1.2/(12,6,5)[i],tick(1500+60*j),.3,p,.25)
+        m.add('fx',t+2.1,bell((81,86,89)[i],1.6),.2,p,.5)
+    tune(m,t0,ASK+GLIDE+3*TURN,WIDE-1,.12)
 riser(m,TER[0],1.9,.6);m.add('fx',WIDE-.4,whoosh(1.4),.5,0,.3)
 for i,t in enumerate(TER):
     m.add('fx',t,boom(1.4,44),.62,0,.2);m.add('fx',t,power(.55,140,900),.24,(-.4,.4)[i%2],.4);m.add('fx',t+.05,bell((74,77,81,84,86)[i]),.24,(.4,-.4)[i%2],.5)
