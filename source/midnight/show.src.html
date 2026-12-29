@@ -25,6 +25,18 @@ body{color:#fffaf0;font:700 16px/1.25 "Red Hat Display","Segoe UI",system-ui,san
 .brand .gl{height:calc(82*var(--b))}.brand i{width:calc(3*var(--b));height:calc(92*var(--b));background:#1b469d;opacity:.35}.brand .bg{height:calc(134*var(--b))}
 .brand p{display:grid;justify-items:center;gap:calc(8*var(--b));font-size:calc(31*var(--b));font-weight:800;line-height:1;letter-spacing:.02em;color:#0a1a4f}.brand p img{height:calc(76*var(--b))}
 .credit{position:absolute;right:calc(26*var(--u));bottom:calc(16*var(--u));font-size:calc(20*var(--u));font-weight:500;color:#a9b4cf;visibility:hidden}
+/* how the show ends, as the launch page does: the last picture splits in the middle, its halves slide up and down off a sheet of white-blue light, and the light fades. In the dashboard's frame the dashboard is behind it */
+#part{position:fixed;inset:0;overflow:hidden;pointer-events:none;--open:3s}
+.leaf{position:absolute;inset:0;background:#04050f}.leaf.l{clip-path:inset(0 0 50% 0);animation:upper var(--open) cubic-bezier(.65,0,.2,1) both}.leaf.r{clip-path:inset(50% 0 0 0);animation:lower var(--open) cubic-bezier(.65,0,.2,1) both}
+@keyframes upper{0%,16%{transform:none}72%,100%{transform:translateY(-54%)}}@keyframes lower{0%,16%{transform:none}72%,100%{transform:translateY(54%)}}
+.light{position:absolute;inset:0;background:radial-gradient(90% 90% at 50% 50%,#fff 12%,#d3f5ff 42%,#74d3f8 100%);animation:light var(--open) both}
+@keyframes light{0%,48%{opacity:1}100%{opacity:0}}
+.seam{position:absolute;top:50%;left:0;right:0;height:calc(8*var(--u));translate:0 -50%;background:linear-gradient(90deg,transparent,#fff 22%,#fff 78%,transparent);box-shadow:0 0 calc(60*var(--u)) calc(20*var(--u)) rgba(80,210,255,.9);animation:seam var(--open) both}
+@keyframes seam{0%{transform:scaleX(0);opacity:1}20%{transform:scaleX(1);opacity:1}42%,100%{transform:scale(1,22);opacity:0}}
+.parted>#show{opacity:0}.held #part *{animation-play-state:paused}
+/* a frame is only see-through when its color scheme is the same as that of the page around it */
+html:has(.embed){color-scheme:normal}html:has(.embed.parted),.embed.parted{background:transparent}
+@media(prefers-reduced-motion:reduce){.leaf.l,.leaf.r{animation-name:fade}.seam{display:none}@keyframes fade{to{opacity:0}}}
 /* preview controls: they hide while the show plays */
 #start{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:rgba(4,5,15,.55)}
 #start h1{font-size:clamp(30px,4.4vw,72px);line-height:1.05;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 20px #04050f}
@@ -68,6 +80,8 @@ body.pick #bar{opacity:1;pointer-events:auto}.pick #seek,.pick #start{display:no
 {
 /* ============ SETTINGS ============ times are seconds after midnight */
 const END=150,LEAD=10,SPARKS=46000;
+/* the last OPEN seconds: the picture splits open onto the dashboard */
+const OPEN=3,SPLIT=END-OPEN;
 /* MUSIC is the loudness of the music and sound effects, 0 to 1; 0 leaves them out. One recording, made by music.py, which has the same times as this page: change both together.
    It begins at MUSIC_FROM with a crowd that gathers, while the dashboard is still on the screen; the crowd shouts the ten numbers and the music starts at midnight */
 const MUSIC=.65,MUSIC_FROM=-12;
@@ -96,7 +110,7 @@ const CAPS=[
  [P.head+11,P.duo-.6,'Kind, creative, patient and loyal|The Lunar New Year begins on February 6, 2027',{x:1030,y:330,s:104,w:850,t:[1130,108]}],
  [P.logos+1.2,P.wishes-.4,'Congratulations, Globe and Huawei!|Strategic partners, welcoming 2027 together',{mid:1,y:740,s:102,t:[1240,108]}],
  ...WISHES.map(([,w],i)=>[P.wishes+i*WISH+1,P.wishes+(i+1)*WISH-.3,w,{x:880,y:360,s:102,w:950,t:[1200,104]}]),
- [P.finale+4,END-3,'Happy New Year!|From all of us at Globe and Huawei',{mid:1,y:625,s:128,t:[1150,132]}]];
+ [P.finale+4,END+9,'Happy New Year!|From all of us at Globe and Huawei',{mid:1,y:625,s:128,t:[1150,132]}]];
 const SCENES=[['Countdown',-LEAD],['Midnight',0],['Three cities',P.places],['Zodiac wheel',P.wheel],['Year of the Goat',P.head],['Globe and Huawei',P.duo],['Well wishes',P.wishes],['Finale',P.finale]];
 
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=v=>{v=cl(v);return v*v*(3-2*v)},out=v=>1-(1-cl(v))**4,mix=(a,b,k)=>a+(b-a)*k,span=(t,a,b,f=1)=>ease((t-a)/f)*(1-ease((t-b)/f));
@@ -139,7 +153,7 @@ const build=()=>{S??=makeSparks(SPARKS);L.length=0;look();const G=S.shape,air=G(
  L=L.filter(e=>!e.sync)};if(CHOICES){document.body.classList.add('pick');document.title='Goat choices for the midnight show'}
 
 const brand=$('brand');
-const plate=t=>{const a=span(t,P.logos,P.finale-1,.9),b=span(t,P.finale+6,END-2.4,.9),on=a>0||b>0;brand.style.visibility=on?'visible':'hidden';if(!on)return;let s,y;
+const plate=t=>{const a=span(t,P.logos,P.finale-1,.9),b=span(t,P.finale+6,END+9,.9),on=a>0||b>0;brand.style.visibility=on?'visible':'hidden';if(!on)return;let s,y;
  if(tall){const k=ease((t-P.wishes+.8)/1.6);s=b>0?1.2:mix(1.4,1.05,k)*mix(.8,1,a);y=b>0?1745:mix(700,190,k)}else if(b>0){s=.95;y=960}else{const k=ease((t-P.wishes+.8)/1.6);s=mix(1.62,.92,k)*mix(.8,1,a);y=mix(400,130,k)}
  brand.style.opacity=b||a;brand.style.setProperty('--b',`calc(${s.toFixed(4)}*var(--u))`);brand.style.transform=`translate(-50%,-50%) translateY(calc(${y.toFixed(1)}*var(--u)))`};
 
@@ -147,10 +161,10 @@ const plate=t=>{const a=span(t,P.logos,P.finale-1,.9),b=span(t,P.finale+6,END-2.
 const draw=t=>{
  drawCaps(t);plate(t);
  let i=0;while(i<L.length-1&&L[i+1].t0<=t)i++;const b=L[i],a=L[Math.max(0,i-1)],m=cl((t-b.t0)/b.d);
- S.set(a.s,b.s,calm?ease(m):m,{burst:calm?0:b.burst||0,sa:a.spin?.(t)||0,sb:b.spin?.(t)||0,sway:calm?0:mix(a.sway||0,b.sway||0,ease(m))*Math.sin(t*.7),dim:t>END-1.5?1-ease((t-END+1.5)/1.5):1});
- const red=span(t,P.wheel-1.2,P.duo-.2,1.4),duo=ease((t-P.duo+.6)/1.6)*(1-ease((t-P.finale+.6)/1.2)),B=S.BU,A=Math.max(red,duo,t<P.duo||t>P.finale?0:1,.42*(span(t,1.2,P.places-.6,1.4)+span(t,P.finale+1.2,END-2.5,1.4)));
+ S.set(a.s,b.s,calm?ease(m):m,{burst:calm?0:b.burst||0,sa:a.spin?.(t)||0,sb:b.spin?.(t)||0,sway:calm?0:mix(a.sway||0,b.sway||0,ease(m))*Math.sin(t*.7),dim:1});
+ const red=span(t,P.wheel-1.2,P.duo-.2,1.4),duo=ease((t-P.duo+.6)/1.6)*(1-ease((t-P.finale+.6)/1.2)),B=S.BU,A=Math.max(red,duo,t<P.duo||t>P.finale?0:1,.42*(span(t,1.2,P.places-.6,1.4)+span(t,P.finale+1.2,END+9,1.4)));
  B.uA.value=A;const sum=red+duo||1;B.uRed.value=red/sum;B.uDuo.value=duo/sum*(1-.42*ease((t-P.wishes)/2));B.uX.value=tall?0:-.82*ease((t-P.head)/2.6);B.uMeet.value=ease((t-P.duo-1.5)/3);
- const fin=t>P.finale;S.LU.uLs.value=fin?1:0;S.LU.uLa.value=fin?span(t,P.finale+2,END-2.5,2)*.9:span(t,P.wheel+.4,P.duo-1.2,1.6);
+ const fin=t>P.finale;S.LU.uLs.value=fin?1:0;S.LU.uLa.value=fin?span(t,P.finale+2,END+9,2)*.9:span(t,P.wheel+.4,P.duo-1.2,1.6);
  const over=R=>S.draw(R,t+20),base={over,u:UN(),sheet:SHEET()};
  const s=(t-P.places)/SITE;
  if(A>.995)H.only(over);
@@ -187,25 +201,31 @@ const pause=document.createElement('button');chips.append(pause);
 for(const[n,x]of SCENES){const b=document.createElement('button');b.textContent=n;b.dataset.t=x;b.onclick=()=>{b.blur();run(x)};chips.append(b)}
 {const f=document.createElement('button');f.textContent='Full screen';f.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>f.hidden=true);f.hidden=!document.fullscreenEnabled;chips.append(f)}
 if(MUSIC){const b=document.createElement('button'),say=()=>b.textContent=soundOn?'Sound off':'Sound on';b.onclick=()=>{b.blur();soundOn=!soundOn;say();syncNow()};say();chips.append(b)}
+/* the split: two copies of the last picture, each showing one half. The dashboard is told, so that its panels open from halfway through it on */
+let part=null;
+const split=()=>{draw(SPLIT);part=document.createElement('div');part.id='part';part.innerHTML='<div class="light"></div><section class="leaf l"></section><section class="leaf r"></section><div class="seam"></div>';
+ for(const leaf of part.querySelectorAll('.leaf')){const c=$('show').cloneNode(true);for(const i of c.querySelectorAll('img'))i.decoding='sync';for(const id of['gl','glow']){const to=c.querySelector('#'+id),from=$(id);to.width=from.width;to.height=from.height;to.getContext('2d').drawImage(from,0,0)}leaf.append(c)}
+ part.style.setProperty('--open',OPEN+'s');$('start').before(part);root.classList.add('parted');tell({nye:'opening',after:OPEN*500})};
+const whole=()=>{part?.remove();part=null;root.classList.remove('parted')};
 const label=()=>{pause.textContent=play?'Pause':'Play'};
 const wake=()=>{root.classList.remove('hide');idle=performance.now()};
-const run=(x,mid)=>{if(!S)return;live=mid??null;zero=null;if(x!=null)t=x;ended=false;play=true;$('start').hidden=true;last=0;label();wake();syncNow()};
-const hold=()=>{play=false;live=zero=null;label();wake();syncNow()};
+const run=(x,mid)=>{if(!S)return;live=mid??null;zero=null;if(x!=null)t=x;if(part&&(x!=null||ended))whole();root.classList.remove('held');ended=false;play=true;$('start').hidden=true;last=0;label();wake();syncNow()};
+const hold=()=>{root.classList.add('held');play=false;live=zero=null;label();wake();syncNow()};
 pause.onclick=()=>play?hold():run(ended?-LEAD:null);$('go').onclick=()=>run(-LEAD);
-seek.oninput=()=>{t=+seek.value;live=zero=null;ended=false;$('start').hidden=true;draw(t);wake()};
+seek.oninput=()=>{whole();t=+seek.value;live=zero=null;ended=false;$('start').hidden=true;draw(t);wake()};
 for(const e of['pointermove','pointerdown','focusin'])addEventListener(e,()=>{if($('start').hidden)wake()});
 addEventListener('keydown',e=>{if(e.target.matches?.('button,input')&&e.key!=='Escape')return;if(e.key===' '||e.key==='Enter'){e.preventDefault();play?hold():run(ended?-LEAD:null)}});
 /* the dashboard loads this page ahead of time in a frame named nye-celebrate, and is told 'nye:show-ready' once the 3D graphics work.
    It then sends {nye:'celebrate',at,zero}. at: seconds from midnight (-10 at 11:59:50 PM, more than 0 if it is late). zero: midnight on Date.now()'s clock; worked out from at if left out. From then on the show
-   follows the real clock, so a slow computer skips pictures but never runs behind. {nye:'celebrated'} is sent back when it is over.
+   follows the real clock, so a slow computer skips pictures but never runs behind. {nye:'opening',after} is sent back when the picture splits, after: ms until the dashboard shows through, and {nye:'celebrated'} when it is over.
    For the crowd that gathers before the numbers it sends {nye:'sound',on,zero} before that, while this page is still hidden; on:false keeps the show silent, at any time */
 const tell=m=>parent!==self&&parent.postMessage(m,'*');let asked=null;
 addEventListener('message',e=>{if(e.data?.nye==='sound'){soundOn=e.data.on!==false;if(!play&&!ended&&Number.isFinite(e.data.zero))zero=e.data.zero;return syncNow()}if(e.data?.nye!=='celebrate')return;const x=Number.isFinite(e.data.at)?e.data.at:-LEAD,z=Number.isFinite(e.data.zero)?e.data.zero:Date.now()-x*1000;if(window.NYE)run((Date.now()-z)/1000,z);else asked=z});
 const tick=now=>{requestAnimationFrame(tick);const dt=last?now-last:0;last=now;if(!play){if(!embed&&!$('start').hidden)draw(-60+now/1000%40);return}
- if(CHOICES&&t>P.duo-1.4){t=P.head-.6}t=live===null?t+Math.min(dt,500)/1000:(Date.now()-live)/1000;if(dt)H.pace(dt);if(t>=END){t=END;play=false;ended=true;label();wake();tell({nye:'celebrated'})}
- draw(t);if(!root.classList.contains('hide')){seek.value=t;let c=null;for(const b of chips.querySelectorAll('[data-t]')){b.removeAttribute('aria-current');if(+b.dataset.t<=t)c=b}c?.setAttribute('aria-current','true');if(play&&now-idle>3000)root.classList.add('hide')}};
+ if(CHOICES&&t>P.duo-1.4){t=P.head-.6}t=live===null?t+Math.min(dt,500)/1000:(Date.now()-live)/1000;if(dt&&!part)H.pace(dt);if(t>=SPLIT&&!part&&!CHOICES)split();if(t>=END){t=END;play=false;ended=true;label();wake();tell({nye:'celebrated'})}
+ if(!part)draw(t);if(!root.classList.contains('hide')){seek.value=t;let c=null;for(const b of chips.querySelectorAll('[data-t]')){b.removeAttribute('aria-current');if(+b.dataset.t<=t)c=b}c?.setAttribute('aria-current','true');if(play&&now-idle>3000)root.classList.add('hide')}};
 Promise.all([['900 20px "Red Hat Display"','2'],['700 20px Animals','🐐'],['900 20px Chars','羊']].map(([f,c])=>document.fonts.load(f,c))).then(()=>{H=makeHolo($('gl'),$('glow'),MAPDATA);build();label();if(embed)root.classList.add('embed');
- $('go').textContent='Play the show';$('go').disabled=false;/* every kind of scene is drawn once now, so that none of them stutters the first time */for(const x of CHOICES?[60]:[1,18,25,32,48,60,86,95,135,-LEAD])draw(x);window.NYE={draw,run,L,now:()=>t,sound:()=>({at:song&&!song.paused?song.currentTime+MUSIC_FROM:null,show:where(),state:song?.paused?'paused':'running',loaded:!!song,song})};addEventListener('resize',()=>{if(turned()){for(const c of caps)c.e.place();build()}else look();draw(t)});if(location.hash==='#test'){$('start').hidden=true;return}if(CHOICES){chips.replaceChildren(...Object.keys(GOATS).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=k+'. '+GOATS[k][0];b.onclick=()=>{b.blur();pick(k)};return b}));requestAnimationFrame(tick);pick('B');return}requestAnimationFrame(tick);tell('nye:show-ready');if(asked!==null)run((Date.now()-asked)/1000,asked);else if(location.hash==='#auto')run(-LEAD)}).catch(e=>{console.error(e);$('note').textContent='This browser could not start the 3D graphics. Open the page in Chrome or Edge on a computer with graphics turned on.';$('go').hidden=true});
+ $('go').textContent='Play the show';$('go').disabled=false;/* every kind of scene is drawn once now, so that none of them stutters the first time */for(const x of CHOICES?[60]:[1,18,25,32,48,60,86,95,135,-LEAD])draw(x);window.NYE={draw,run,L,now:()=>t,sound:()=>({at:song&&!song.paused?song.currentTime+MUSIC_FROM:null,show:where(),state:song?.paused?'paused':'running',loaded:!!song,song})};addEventListener('resize',()=>{if(turned()){for(const c of caps)c.e.place();build()}else look();if(!part)draw(t)});if(location.hash==='#test'){$('start').hidden=true;return}if(CHOICES){chips.replaceChildren(...Object.keys(GOATS).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=k+'. '+GOATS[k][0];b.onclick=()=>{b.blur();pick(k)};return b}));requestAnimationFrame(tick);pick('B');return}requestAnimationFrame(tick);tell('nye:show-ready');if(asked!==null)run((Date.now()-asked)/1000,asked);else if(location.hash==='#auto')run(-LEAD)}).catch(e=>{console.error(e);$('note').textContent='This browser could not start the 3D graphics. Open the page in Chrome or Edge on a computer with graphics turned on.';$('go').hidden=true});
 @TURN@
 }
 </script>

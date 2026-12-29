@@ -304,6 +304,9 @@ html.mob,.mob body{height:auto;overflow:visible}.mob body{overflow-x:clip}
 #show{position:fixed;z-index:50;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .5s}#show.on{opacity:1;pointer-events:auto}
 #stop{position:fixed;z-index:51;top:1.5vmin;right:1.5vmin;height:44px;padding:0 18px;border-radius:22px;background:#0a1238e6;border:2px solid #c9a8ff;color:#fff;font:600 18px 'Red Hat Display',sans-serif;cursor:pointer}#stop[hidden]{display:none}
 .covered .screen{visibility:hidden}
+#show.open{pointer-events:none}
+/* after midnight the small clock on a phone holds the whole 2027! */
+.mob .count:not(.run) #hms{font-size:calc(52*var(--u));line-height:1}
 
 /* ---- an operator or an app without a test yet ---- */
 .st.none p{background:rgba(255,255,255,.16);color:#fff}.st li.na{opacity:.45}.mini .s2.none{background:rgba(255,255,255,.16);color:#fff}
@@ -566,7 +569,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 74, Dec 30, 2026, 12:28 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 75, Dec 30, 2026, 12:42 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -802,11 +805,15 @@ const lastMinutes=x=>{const was=left;left=x;if(booting)return;
  if(showing&&gone>400)return endShow(); /* never stuck on the show */
  if(!frame&&gone>-LOAD&&gone<LATE_JOIN&&!lastMinutes.done)loadShow();
  if(ready&&frame)tellSound(SOUND.on);
- if(ready&&!showing&&gone>=-10&&gone<LATE_JOIN+10){showing=true;menu(false);toast('',0);frame.contentWindow.postMessage({nye:'celebrate',at:gone,zero:MIDNIGHT-ahead},'*');frame.classList.add('on');setTimeout(()=>showing&&document.body.classList.add('covered'),700)}};
+ if(ready&&!showing&&gone>=-10&&(gone<LATE_JOIN+10||frame.ending)){showing=true;menu(false);toast('',0);frame.contentWindow.postMessage({nye:'celebrate',at:gone,zero:MIDNIGHT-ahead},'*');frame.classList.add('on');setTimeout(()=>showing&&document.body.classList.add('covered'),700)}};
 const tellSound=on=>{const zero=MIDNIGHT-ahead,k=on+' '+zero;if(frame.told===k)return;frame.told=k;frame.contentWindow.postMessage({nye:'sound',on,zero},'*')};
 const loadShow=()=>{frame=document.createElement('iframe');frame.id='show';frame.name='nye-celebrate';frame.title='New Year celebration';frame.allow='autoplay; fullscreen';frame.tabIndex=-1;frame.src=SHOW;document.body.append(frame)};
 const endShow=()=>{const f=frame;if(f&&ready)tellSound(false);lastMinutes.done=!ahead;frame=null;ready=showing=false;ahead=0;left=null;$('#stop').hidden=true;$('#fx').getAnimations().forEach(a=>a.cancel());document.body.classList.remove('covered');if(f){f.classList.remove('on');setTimeout(()=>f.remove(),700)}};
-addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow)return;if(e.data==='nye:show-ready')ready=true;else if(e.data?.nye==='celebrated')endShow()});
+addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow)return;if(e.data==='nye:show-ready'){ready=true;if(frame.ending)ahead=MIDNIGHT+136000-Date.now()}
+ else if(e.data?.nye==='opening'&&showing){document.body.classList.remove('covered');frame.classList.add('open');$('#stop').hidden=true;open({after:e.data.after||0,auto:!!timer})}
+ else if(e.data?.nye==='celebrated')endShow()});
+/* index.html#ending plays the last seconds of the show and its split onto this page, to look at it on any day */
+if(location.hash==='#ending')setTimeout(()=>{const m=MIDNIGHT-Date.now();if(m<13*60000&&m>-6*60000)return;$('#stop').hidden=false;loadShow();frame.ending=true},500);
 /* the preview starts at 11:58:50 PM: the 11:59 beep, the 10-second ones, then the celebration */
 const rehearse=()=>{const m=MIDNIGHT-Date.now();if(m<13*60000&&m>-6*60000)return toast('No preview now: the real countdown is running.',5000);menu(false);endShow();ahead=MIDNIGHT-70000-Date.now();$('#stop').hidden=false;loadShow();
  setTimeout(()=>{if(ahead&&!ready)toast('celebrate.html did not load. Put it in the same folder as the dashboard.',9000)},30000)};
@@ -901,8 +908,8 @@ const PANELS=[['.menu','Menu',500,'right'],['.count','Countdown',600,'right'],['
  ['.video','Video feed',800,'shutter'],['.chat','Live chat',900,'down'],['.tick','Latest results',800,'left']],NEXT=.8;
 const WAYS={right:'inset(0 100% 0 0)',left:'inset(0 0 0 100%)',up:'inset(100% 0 0 0)',down:'inset(0 0 100% 0)',doors:'inset(0 50%)',shutter:'inset(50% 0)',round:'circle(0% at 50% 45%)'};
 let booting=false;
-const open=()=>{
- const scr=$('#screen'),go=()=>{auto(BACK.auto!==false);live()};if(!scr.classList.contains('boot')||mob()){scr.classList.remove('boot');return go()}
+const open=(again=null)=>{ /* again: after the midnight show, {after: ms to wait, auto: were the places changing by themselves} */
+ const scr=$('#screen'),go=()=>{auto(again?again.auto:BACK.auto!==false);live()};if(again){if(booting||mob()||matchMedia('(prefers-reduced-motion:reduce)').matches)return;scr.classList.add('boot')}if(!scr.classList.contains('boot')||mob()){scr.classList.remove('boot');return go()}
  booting=true;const box=scr.getBoundingClientRect(),layer=document.createElement('div'),moves=[];layer.className='cards';scr.prepend(layer);
  let at=0;const list=PANELS.filter(([sel])=>$(sel)?.offsetParent).map(([sel,name,time,way])=>{const el=$(sel),r=el.getBoundingClientRect(),c=document.createElement('div');c.className='card'+(sel==='.main'?' big':'');
   c.style.cssText=`left:${(r.left-box.left)/box.width*100}%;top:${(r.top-box.top)/box.height*100}%;width:${r.width/box.width*100}%;height:${r.height/box.height*100}%`;c.innerHTML=`<p><span>${name}</span>${sel==='.main'||sel==='.tick'?'<b></b>':''}</p><i></i>`;layer.append(c);
@@ -916,6 +923,7 @@ const open=()=>{
   if(list.every(o=>o.open)&&moves.every(m=>m.playState==='finished'))return end();requestAnimationFrame(step)};
  const start=()=>{['pointerdown','keydown'].forEach(k=>addEventListener(k,end,true));requestAnimationFrame(step)};
  /* inside the kickoff page (it names its frame nye-launch): wait for its message, sent when it splits open. Messages work on any host, also where this page can't look into that one */
+ if(again)return setTimeout(start,again.after);
  if(self===top||window.name!=='nye-launch')return start();
  let told=false;addEventListener('message',e=>{if(e.source===parent&&e.data?.nye==='open'&&!told){told=true;setTimeout(start,e.data.after||0)}});parent.postMessage('nye:ready','*')
 };
@@ -993,7 +1001,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='7cdf72b4a7',CHECK=60000;
+const BUILD='e76bb12ec3',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));

@@ -296,10 +296,14 @@ for i in range(3):                                            # three last blows
 add('bass',LAST+1,filt(supersaw(26,4.5,.01,3.5),420),.4)
 for j,nn in enumerate((74,78,81,86,90,93)):add('fx',LAST+1.8+j*.13,bell(nn,2.6),.11,(j-2.5)*.3,.6)
 
+# the picture splits open onto the dashboard: the launch page's sound for it, under the last chord
+SPLIT=END-3;rise(SPLIT+.5,2,.30);add('fx',SPLIT+.1,power(1.1,70,900),.25,0,.4);add('fx',SPLIT+.35,whoosh(2.2),.70,0,.4);hit(SPLIT+.5,.45)
+for j,nn in enumerate((74,78,81,86,90,93)):add('fx',SPLIT+1.0+j*.11,bell(nn,1.8),.15,(j-2.5)*.3,.5)
+
 perform()
 if os.environ.get('SCORE'):raise SystemExit
 write=subprocess.run;subprocess.run=lambda *a,**k:0             # finish() only mixes here
 t=np.arange(m.b['fx'].shape[1])/SR-PRE;m.b['fx']*=1+.20*np.clip((t-WISHES-.6)/1.5,0,1)*np.clip((WISHES+15.6-t)/2,0,1)          # the quiet verse, a little closer
-y=finish(m,[],'show',2.5)
+y=finish(m,[],'show',1.3)
 write(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','128k',f'{out}/show.mp3'],input=y.T.astype('<f4').tobytes(),check=True)
 print('show.mp3',y.shape[1]/SR,'s')
