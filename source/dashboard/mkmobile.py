@@ -1,6 +1,6 @@
-# chime.html -> mobile.html: turns the phone view on and brings it up to date with the parts added after it. Runs last, after mkchime.py
+# parts.html -> mobile.html: turns the phone view on and brings it up to date with the parts added after it. Runs last, after mkparts.py
 import re,hashlib
-s=open('chime.html').read()
+s=open('parts.html').read()
 def sub(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:90]);s=s.replace(a,b)

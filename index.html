@@ -348,6 +348,20 @@ html.mob,.mob body{height:auto;overflow:visible}.mob body{overflow-x:clip}
 .bk{position:absolute!important;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;background:#fff3cf}.ph.fresh .bk{animation:bk 1.25s ease-in-out 5}@keyframes bk{45%,55%{opacity:.36}}
 @media(prefers-reduced-motion:reduce){.ph.fresh .bk{animation:none}}
 
+/* ---- parts that can be hidden ---- */
+.gone{display:none!important}
+.menu,.count{z-index:2}.drawer{z-index:30}
+/* --z: the phones grow with their panel. --ox: room kept for the menu and the countdown when they stand on the panel */
+.main{--z:1;--ox:0px}.ph{left:calc(50% + var(--ox)/2)}
+html:not(.mob) .ph{width:calc(404*var(--u)*var(--z));height:calc(668*var(--u)*var(--z));margin:calc(-334*var(--u)*var(--z)) 0 0 calc(-202*var(--u)*var(--z))}
+html:not(.mob) .ph:not([data-at="0"]){width:calc(274*var(--u)*var(--z));height:calc(510*var(--u)*var(--z));margin:calc(-262*var(--u)*var(--z)) 0 0 calc(-137*var(--u)*var(--z))}
+html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-368*var(--u)*var(--z))) rotateY(14deg)}html:not(.mob) .ph[data-at="1"]{transform:translateX(calc(368*var(--u)*var(--z))) rotateY(-14deg)}
+.main.over{--ox:calc(378*var(--u))}.main.over .now{left:calc(404*var(--u))}
+/* the charts alone in the middle */
+html:not(.mob) .charts.big{zoom:1.9;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:calc(36*var(--u)) repeat(2,minmax(0,1fr))}
+.drawer .col+.col{gap:calc(9*var(--u))}.drawer .col+.col :is(.opt) :is(button,a){height:calc(52*var(--u))}.drawer .col+.col h4{margin-top:calc(2*var(--u))}
+.mob .drawer .col+.col :is(.opt) :is(button,a){height:calc(58*var(--u))}
+
 /* ---- phone view, additions ---- */
 .mob .menu .brg{width:calc(64*var(--u));height:calc(64*var(--u))}
 .mob .sd{justify-content:center}
@@ -378,7 +392,8 @@ try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&
 <section class="tile tick" id="tick" aria-label="Latest results from all test spots"><div class="lb" id="tkl"></div><div class="vw"><div class="rn" id="tkr"></div></div><div class="name">Ticker<small>latest results, all spots</small></div></section>
 <aside class="tile drawer" id="drawer" aria-label="Filters and controls"><header>Filters and controls<button id="shut" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1L1 13"/></svg></button></header>
 <div class="cols"><div class="col"><h4>Show tests from</h4><div class="fms" id="fms"><button type="button" data-f="date" aria-expanded="false" aria-controls="fml"><span>All dates</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><button type="button" data-f="hour" aria-expanded="false" aria-controls="fml"><span>All hours</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2l7 7 7-7"/></svg></button><div class="fml" id="fml" role="group" hidden></div></div><div class="fmr"><p class="note" id="fmn" role="status"></p><div class="opt"><button type="button" id="fmc" hidden>Clear</button></div></div><h4>Cycle through</h4><div class="opt" id="fAr"></div><h4>Test location</h4><div class="opt" id="fLoc"></div><h4>In front</h4><div class="opt" id="fOp"></div><h4>Network</h4><div class="opt one" id="fNet"><button data-n="" aria-pressed="true">All</button><button data-n="4G" aria-pressed="false">LTE</button><button data-n="5G" aria-pressed="false">5G</button></div>
-</div><div class="col"><h4>Controls</h4><div class="opt"><button id="auto" aria-pressed="true">Auto cycle</button><button id="run" aria-pressed="true">Move ticker</button><button id="sch" aria-pressed="true">Show chat</button><button id="snd" aria-pressed="true">Sound</button><button id="full" aria-pressed="false">Full screen</button><button id="demo">Try highlight</button><button id="smp" aria-pressed="false">Sample data</button><button id="blocks" aria-pressed="false">Tile names only</button></div>
+</div><div class="col"><h4>Controls</h4><div class="opt"><button id="auto" aria-pressed="true">Auto cycle</button><button id="run" aria-pressed="true">Move ticker</button><button id="snd" aria-pressed="true">Sound</button><button id="full" aria-pressed="false">Full screen</button><button id="demo">Try highlight</button><button id="smp" aria-pressed="false">Sample data</button><button id="blocks" aria-pressed="false">Tile names only</button></div>
+<h4>Show on screen</h4><div class="opt" id="shw"></div>
 <h4>Connections</h4><ul class="cn" id="cn"></ul>
 <h4>Results and picture</h4><div class="opt"><button id="xls">Export sheet</button><button id="gs">Go to GSheet</button><button id="png">Save as PNG</button></div><p class="note" id="gsn"></p>
 <h4>Event</h4><div class="opt"><a id="lp" href="launch.html">Launch page</a></div><p class="note ver" id="ver"></p></div></div></aside><div class="toast" id="toast" role="status"></div><button id="stop" hidden>Stop the preview</button>
@@ -495,11 +510,12 @@ const hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit
 const peakOf=v=>v.reduce((p,q,i)=>q[1]>v[p][1]?i:p,0),pathOf=(v,m,w,h)=>v.map(([,n],i)=>[i/(v.length-1)*w,h-n/m*h]),drawn=p=>'M'+p.map(q=>q.map(z=>z.toFixed(1)).join(' ')).join('L');
 const dot=q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8" fill="#fff" stroke="#0a1130" stroke-width="3"/>`;
 /* view 1: four tiles, the peak over its curve */
-const tile1=(name,unit,k,v)=>{const p=peakOf(v),m=v[p][1],q=pathOf(v,m,214,52).map(([x,y])=>[x,y+8]);return`<section class="tile ch tf" style="--c:${TF_C[k%2]}" aria-label="${name}: peak ${many(m)}${unit?' '+unit:''} at ${clockH(v[p][0])}"><h3><u></u>${name}</h3><p class="pk"><b>${many(m)}</b>${unit}</p><p class="at">peak at ${clockH(v[p][0])}</p><svg viewBox="0 0 216 60" aria-hidden="true"><path d="${drawn(q)}L214 60L0 60Z" fill="${TF_C[k%2]}" fill-opacity=".24"/><path d="${drawn(q)}" fill="none" stroke="${TF_C[k%2]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M${q[p][0].toFixed(1)} ${q[p][1].toFixed(1)}V60" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>${dot(q[p])}</svg><div class="name">${name}<small>peak</small></div></section>`};
+let wide1=214,wide2=216;const wideCharts=()=>{wide1=214;wide2=216;const e=$('#charts'),W=e.getBoundingClientRect().width/($('#screen').getBoundingClientRect().width/1920);if(!HIDE.size||mob()||!W)return;const big=e.classList.contains('big'),w=W/(big?1.9:1);wide1=Math.max(120,Math.round(big?(w-18)/2-38:214+(w-1064)/4));wide2=Math.max(120,Math.round(big?w-308:216+(w-1064)/2))};
+const tile1=(name,unit,k,v)=>{const p=peakOf(v),m=v[p][1],q=pathOf(v,m,wide1,52).map(([x,y])=>[x,y+8]);return`<section class="tile ch tf" style="--c:${TF_C[k%2]}" aria-label="${name}: peak ${many(m)}${unit?' '+unit:''} at ${clockH(v[p][0])}"><h3><u></u>${name}</h3><p class="pk"><b>${many(m)}</b>${unit}</p><p class="at">peak at ${clockH(v[p][0])}</p><svg viewBox="0 0 ${wide1+2} 60" style="width:calc(${wide1+2}*var(--u))" aria-hidden="true"><path d="${drawn(q)}L${wide1} 60L0 60Z" fill="${TF_C[k%2]}" fill-opacity=".24"/><path d="${drawn(q)}" fill="none" stroke="${TF_C[k%2]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M${q[p][0].toFixed(1)} ${q[p][1].toFixed(1)}V60" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>${dot(q[p])}</svg><div class="name">${name}<small>peak</small></div></section>`};
 /* view 2: two wide tiles, 5G against 4G */
-const tile2=(name,unit,five,four)=>{const R=[['5G',five,TF_C[1]],['4G',four,TF_C[0]]].map(([n,v,c])=>({n,v,c,p:peakOf(v)})),m=Math.max(...R.map(r=>r.v[r.p][1]));for(const r of R){r.q=pathOf(r.v,m,216,136).map(([x,y])=>[x,y+10]);r.y=r.q.at(-1)[1]+9}
+const tile2=(name,unit,five,four)=>{const R=[['5G',five,TF_C[1]],['4G',four,TF_C[0]]].map(([n,v,c])=>({n,v,c,p:peakOf(v)})),m=Math.max(...R.map(r=>r.v[r.p][1]));for(const r of R){r.q=pathOf(r.v,m,wide2,136).map(([x,y])=>[x,y+10]);r.y=r.q.at(-1)[1]+9}
  const g=R[1].y-R[0].y;if(Math.abs(g)<27){const d=(27-Math.abs(g))/2*(g<0?-1:1);R[1].y+=d;R[0].y-=d}
- return`<section class="tile ch w tf" aria-label="${name}: ${R.map(r=>`${r.n} peak ${many(r.v[r.p][1])} at ${clockH(r.v[r.p][0])}`).join(', ')}"><h3>${name}<small>peak${unit?' in '+unit:''}</small></h3>${R.map(r=>`<div class="rw" style="--c:${r.c}"><u></u><span>${r.n}</span><b>${many(r.v[r.p][1])}</b><p class="at">at ${clockH(r.v[r.p][0])}</p></div>`).join('')}<svg viewBox="0 0 262 150" aria-hidden="true"><path d="M0 149H216" stroke="#35529f" stroke-width="2"/>${R.map(r=>`<path d="${drawn(r.q)}" fill="none" stroke="${r.c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}${R.map(r=>dot(r.q[r.p])+`<text x="226" y="${r.y.toFixed(1)}">${r.n}</text>`).join('')}</svg><div class="name">${name}<small>4G and 5G</small></div></section>`};
+ return`<section class="tile ch w tf" aria-label="${name}: ${R.map(r=>`${r.n} peak ${many(r.v[r.p][1])} at ${clockH(r.v[r.p][0])}`).join(', ')}"><h3>${name}<small>peak${unit?' in '+unit:''}</small></h3>${R.map(r=>`<div class="rw" style="--c:${r.c}"><u></u><span>${r.n}</span><b>${many(r.v[r.p][1])}</b><p class="at">at ${clockH(r.v[r.p][0])}</p></div>`).join('')}<svg viewBox="0 0 ${wide2+46} 150" style="width:calc(${wide2+46}*var(--u))" aria-hidden="true"><path d="M0 149H${wide2}" stroke="#35529f" stroke-width="2"/>${R.map(r=>`<path d="${drawn(r.q)}" fill="none" stroke="${r.c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}${R.map(r=>dot(r.q[r.p])+`<text x="${wide2+10}" y="${r.y.toFixed(1)}">${r.n}</text>`).join('')}</svg><div class="name">${name}<small>4G and 5G</small></div></section>`};
 const TF_TURN=12000;let tfView=0,tfArea=-1,tfTimer=0,tfWas='';
 /* the location and the time stand once, above the charts */
 function traffic(fade=false){const a=areaOf(loc),moved=a!==tfArea;if(moved){tfView=0;tfArea=a;clearInterval(tfTimer);tfTimer=setInterval(()=>{if(booting||!timer||document.hidden)return;tfView=1-tfView;traffic(true)},TF_TURN)}
@@ -522,7 +538,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 69, Dec 29, 2026, 6:16 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 70, Dec 29, 2026, 6:24 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -624,7 +640,7 @@ const viaGoogle=async()=>{const base=`https://docs.google.com/spreadsheets/d/${S
 let misses=0;const readSheet=async()=>{try{sync(readRows(await(window.claude?.use?viaClaude():viaGoogle())));misses=0}catch(e){if(++misses>1||!LINK.good)syncFailed()}setTimeout(readSheet,(document.hidden?4:1)*(misses>2?2:1)*(window.claude?.use?2:1)*READ)};
 /* runs five times a second with the clock */
 const light=(l,o)=>{for(const k of isAvg(loc)?[l,LOCS.length+areaOf(l)]:[l]){Object.assign(NEWS[k][o],{came:Date.now(),till:0});if(k===loc)$('#phones').children[o]?.classList.remove('fresh')}};
-const ding=()=>{const d=(MIDNIGHT-now())/1000;if(!SOUND.on||showing||d<=60&&d>-400||Date.now()-(ding.at||0)<3000)return;ding.at=Date.now();wakeSound();const c=SOUND.ctx;
+const ding=()=>{if(HIDE.has('main'))return;const d=(MIDNIGHT-now())/1000;if(!SOUND.on||showing||d<=60&&d>-400||Date.now()-(ding.at||0)<3000)return;ding.at=Date.now();wakeSound();const c=SOUND.ctx;
  if(c?.state!=='running'){if(!ding.told)setTimeout(()=>{if(SOUND.ctx?.state!=='running'){ding.told=true;toast('Click anywhere to turn on the sound',9000)}},300);return}
  const t=c.currentTime+.02;[[1174.7,.15,1.5],[2349.3,.04,.8],[3520,.015,.4]].forEach(([f,v,l])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(c.destination);o.start(t);o.stop(t+l+.05)});ding.n=(ding.n||0)+1};
 const shine=()=>{let lit=false;if(booting||document.hidden)return;const now=Date.now();[...$('#phones').children].forEach((p,i)=>{const n=NEWS[loc][i];if(n.came){if(now-n.came<STALE){n.till=now+GLOW;lit=true}n.came=0}p.classList.toggle('fresh',n.till>now)});if(lit)ding()};
@@ -699,7 +715,7 @@ $('#ctg').onclick=()=>{send();txt.focus()};txt.onkeydown=e=>{if(e.key==='Enter'&
 /* quick emoji: each tap rises at once; taps are sent together as one message */
 let taps={},tapT=0;$('#qrx').innerHTML=RX.map(e=>`<button type="button" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('');
 $('#qrx').onclick=e=>{const b=e.target.closest('button');if(!b)return;const em=b.dataset.e;b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),250);taps[em]=(taps[em]||0)+1;burst(em,taps[em]>4?2:1);clearTimeout(tapT);tapT=setTimeout(()=>{const o=taps;taps={};sentAt=Date.now();for(const k in o)post(o[k]>1?k+'×'+Math.min(o[k],99):k)},1300)};
-$('.chat').addEventListener('click',e=>e.stopPropagation());$('#sch').addEventListener('click',()=>{const o=$('.chat').classList.toggle('off');$('#sch').setAttribute('aria-pressed',!o);if(!o)toEnd()});
+$('.chat').addEventListener('click',e=>e.stopPropagation());
 new ResizeObserver(()=>{if(Date.now()-touched>15000)toEnd()}).observe(msgs);
 if(LIVE&&inClaude()){for(const q of[who,txt,$('#ctg'),...$('#qrx').children])q.disabled=true;txt.placeholder='Read only here'}
 showChat();loadChat();setInterval(loadChat,LIVE&&inClaude()?15000:3000);if(LIVE)setInterval(()=>readCfg().catch(()=>{}),60000);document.addEventListener('visibilitychange',loadChat);document.fonts.ready.then(toEnd)}
@@ -798,12 +814,40 @@ document.addEventListener('click',e=>{const b=e.target.closest('button'),p=e.tar
 {let x0=0,y0=0,on=false;const m=$('.main');m.addEventListener('touchstart',e=>{const t=e.touches[0];on=mob()&&e.touches.length===1&&!e.target.closest('.mloc,.mop');x0=t.clientX;y0=t.clientY},{passive:true});
 m.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))turn(dx<0?1:-1)},{passive:true});
 $('#drawer').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&mob()&&(b.dataset.l||b.dataset.o))setTimeout(menu,150,false)});
-$('#goChat').addEventListener('click',()=>{if($('.chat').classList.contains('off'))$('#sch').click();$('.chat').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('#goChat').addEventListener('click',()=>{if(HIDE.has('chat'))showPart('chat');$('.chat').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 new IntersectionObserver(q=>$('#goChat').classList.toggle('gone',q[q.length-1].isIntersecting),{rootMargin:'0px 0px -35% 0px'}).observe($('.chat'));
 const typing=()=>document.documentElement.classList.toggle('typing',$('#ctf').contains(document.activeElement));$('#ctf').addEventListener('focusin',typing);$('#ctg').addEventListener('mousedown',e=>e.preventDefault()); /* the keyboard stays open after Send */
 $('#ctf').addEventListener('focusout',()=>setTimeout(typing,50));addEventListener('resize',()=>setTimeout(centre,300));document.fonts.ready.then(centre)}
 document.addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key==='ArrowRight')turn(1);else if(e.key==='ArrowLeft')turn(-1);else if(e.key==='Escape')menu(false)});
 document.addEventListener('fullscreenchange',()=>$('#full').setAttribute('aria-pressed',!!document.fullscreenElement));
+/* ============ SHOW ON SCREEN ============
+   Each part can be hidden on this device; the choice is kept until it is changed. The menu button always stays. Test results have the middle; without them the
+   video takes it, then the charts, then the chat. Without the map, the menu and the countdown stand on the middle panel. A hidden part keeps running:
+   the last-minute chimes and the midnight show come with or without the countdown. */
+const PARTS=[['count','Countdown'],['map','Map'],['main','Test results'],['charts','Charts'],['video','Video'],['chat','Chat'],['tick','Ticker']],partOf=k=>$('.screen>.'+k);
+const HIDE=new Set((()=>{try{const v=JSON.parse(localStorage.getItem('nye_hide')||'[]');return Array.isArray(v)?v.filter(k=>PARTS.some(p=>p[0]===k)):[]}catch{return[]}})());
+const arrange=()=>{const scr=$('#screen'),on=k=>!HIDE.has(k),st=scr.style;for(const[k]of PARTS)partOf(k).classList.toggle('gone',!on(k));
+ $('#shw').innerHTML=PARTS.map(([k,n])=>`<button data-p="${k}" aria-pressed="${on(k)}">${n}</button>`).join('')+(HIDE.size?'<button data-p="">Show all</button>':'');
+ const hero=['main','video','charts','chat'].find(on)||'',over=!mob()&&!on('map')&&(hero==='main'||hero==='video');
+ $('.main').classList.toggle('over',over);partOf('charts').classList.toggle('big',!mob()&&hero==='charts');
+ for(const k of['menu','count'])$('.'+k).style.gridArea='';
+ if(!HIDE.size){st.gridTemplateAreas=st.gridTemplateRows=st.gridTemplateColumns='';return size()}
+ if(mob()){st.gridTemplateRows=st.gridTemplateColumns='';st.gridTemplateAreas=[on('count')?'"menu count"':'"menu menu"',...['main','map','charts','video','chat'].filter(on).map(k=>`"${k} ${k}"`)].join(' ');return size()}
+ const side=['video','chat'].filter(k=>on(k)&&k!==hero),low=on('charts')&&hero!=='charts',mid=hero||'.',left=on('map')?'map':over?mid:'.',px=n=>`calc(${n}*var(--u))`;
+ const rows=[[over?mid:'menu',mid,side[0]],[over?mid:on('count')?'count':left,mid,side[0]],[over?mid:on('count')?'count':left,mid,side.at(-1)],[left,mid,side.at(-1)]];
+ if(low)rows.push([over?'charts':left,'charts',side.at(-1)]);if(on('tick'))rows.push(['tick','tick',side.length?'tick':undefined]);
+ st.gridTemplateAreas=rows.map(r=>`"${r.filter(Boolean).join(' ')}"`).join(' ');st.gridTemplateColumns=`${px(360)} minmax(0,1fr)${side.length?' '+px(420):''}`;
+ st.gridTemplateRows=[px(88),px(150),px(10),'minmax(0,1fr)',...(low?[px(240)]:[]),...(on('tick')?[px(80)]:[])].join(' ');
+ if(over){$('.menu').style.gridArea='1/1/2/2';$('.count').style.gridArea='2/1/4/2'}
+ size()};
+/* the phones fill their panel, up to one and a half times their usual size */
+const size=()=>{const m=$('.main'),snap=z=>z<1.03?1:z,u=$('#screen').offsetWidth/1920;if(mob()||!m.offsetWidth)return;const w=m.offsetWidth/u-(m.classList.contains('over')?378:0);m.style.setProperty('--z',HIDE.size?snap(Math.min(1.5,m.offsetHeight/u/706,w/1062)).toFixed(3):'1')};
+const showPart=k=>{const tick=HIDE.has('tick');if(!k)HIDE.clear();else if(!HIDE.delete(k))HIDE.add(k);try{localStorage.setItem('nye_hide',JSON.stringify([...HIDE]))}catch{}arrange();wideCharts();traffic();
+ if(tick!==HIDE.has('tick'))restartTicker();if(shown>=0)names(shown);dispatchEvent(new Event('resize'))};
+$('#shw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showPart(b.dataset.p)});
+/* turning a tablet changes between the two views: set the places again once the new view is on */
+let view=mob();const refit=()=>{if(mob()!==view){view=mob();arrange()}else size();wideCharts();traffic()};addEventListener('resize',()=>setTimeout(refit));new MutationObserver(()=>{if(mob()!==view)refit()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+arrange();wideCharts();
 /* ============ OPENING ============
    The panels load one after the other in this order: selector, name on the card, loading time in ms, how it opens.
    The bars are for show: nothing is really being fetched. NEXT is how far through one panel's bar the next one starts.
@@ -816,7 +860,7 @@ let booting=false;
 const open=()=>{
  const scr=$('#screen'),go=()=>{auto(BACK.auto!==false);live()};if(!scr.classList.contains('boot')||mob()){scr.classList.remove('boot');return go()}
  booting=true;const box=scr.getBoundingClientRect(),layer=document.createElement('div'),moves=[];layer.className='cards';scr.prepend(layer);
- let at=0;const list=PANELS.map(([sel,name,time,way])=>{const el=$(sel),r=el.getBoundingClientRect(),c=document.createElement('div');c.className='card'+(sel==='.main'?' big':'');
+ let at=0;const list=PANELS.filter(([sel])=>$(sel)?.offsetParent).map(([sel,name,time,way])=>{const el=$(sel),r=el.getBoundingClientRect(),c=document.createElement('div');c.className='card'+(sel==='.main'?' big':'');
   c.style.cssText=`left:${(r.left-box.left)/box.width*100}%;top:${(r.top-box.top)/box.height*100}%;width:${r.width/box.width*100}%;height:${r.height/box.height*100}%`;c.innerHTML=`<p><span>${name}</span>${sel==='.main'||sel==='.tick'?'<b></b>':''}</p><i></i>`;layer.append(c);
   const o={el,c,time,way,at,num:c.querySelector('b')};at+=time*NEXT;return o});
  let t0=0,over=false;
@@ -891,20 +935,21 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,rail=$('#tkr');
 const box=f=>{const b=$('#tkl');b.className='lb'+(f.logo?'':' tx');b.innerHTML=`${tkLogo(f.logo)}<div><p>${f.tag}</p><b>${f.title}</b></div>`;if(!calm)b.querySelector('b').animate([{opacity:0,transform:'translateY(50%)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'})};
 const add=()=>{for(let k=0;k<FEED.length&&FEED[made%FEED.length].on?.()===false;k++)made++;const i=made++%FEED.length,d=document.createElement('div');d.className='it';d.n=i;d.innerHTML=`<i class="mk">${PIN}</i>${FEED[i].body()}`;rail.append(d)};
 /* move the first block out to the left, then hand over to the next one at the moment its pin reaches the box */
-function crawl(){const need=rail.parentElement.clientWidth;if(!rail.firstChild)add();const w=rail.firstChild.offsetWidth;while(rail.scrollWidth-w<need)add();
+const restartTicker=()=>{if(move){move.onfinish=null;move.cancel();move=null}rail.replaceChildren();made=at;crawl()};
+function crawl(){if(HIDE.has('tick'))return;const need=rail.parentElement.clientWidth;if(!rail.firstChild)add();const w=rail.firstChild.offsetWidth;while(rail.scrollWidth-w<need)add();
  at=rail.firstChild.n;box(FEED[at]);move=rail.animate([{transform:'none'},{transform:`translateX(${-w}px)`}],{duration:w/($('#screen').offsetWidth/(mob()?560:1920))/SPEED*1000,easing:calm?'steps(1)':'linear',fill:'forwards'});if(!run)move.pause();
  move.onfinish=()=>{const done=move;rail.firstChild.remove();crawl();done.cancel()}}
-$('#run').addEventListener('click',()=>{run=!run;$('#run').setAttribute('aria-pressed',run);run?move.play():move.pause()});
+$('#run').addEventListener('click',()=>{run=!run;$('#run').setAttribute('aria-pressed',run);run?move?.play():move?.pause()});
 /* after a change of window size, start the current item again at the new size */
 let rz,rw=innerWidth;addEventListener('resize',()=>{if(mob()&&rw===innerWidth)return;rw=innerWidth;clearTimeout(rz);rz=setTimeout(refeed,250)});
 function refeed(){if(!move)return;move.onfinish=null;move.cancel();rail.replaceChildren();made=at;crawl()}
 document.fonts.ready.then(crawl);
-if(BACK.chat===false)$('#sch').click();if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn').value=String(BACK.name);
+if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn').value=String(BACK.name);
 
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='3cc6e630ea',CHECK=60000;
+const BUILD='34a2264617',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -915,7 +960,7 @@ if(/^https?:$/.test(location.protocol)&&OWN){
  addEventListener('input',()=>{typed=Date.now()},true);
  /* not while someone types, and not around midnight */
  const busy=()=>{const m=MIDNIGHT-Date.now();return Date.now()-typed<20000||ahead!==0||showing||(m<15*60000&&m>-6*60000)};
- const reload=()=>{const on=$('.chat').classList.contains('off');try{if(!booting)sessionStorage.setItem('nye_view',JSON.stringify({t:Date.now(),fd:[...FILTER.date],fh:[...FILTER.hour],fn:FILTER.net,...(byChoice?{demo:DEMO}:{}),loc,front,scope,auto:!!timer,run,at,chat:!on,draft:$('#ctt').value,name:$('#ctn').value}));sessionStorage.setItem('nye_new',due+'@'+Date.now())}catch{}const u=bare();u.searchParams.set('v',Date.now());location.replace(u.href)};
+ const reload=()=>{try{if(!booting)sessionStorage.setItem('nye_view',JSON.stringify({t:Date.now(),fd:[...FILTER.date],fh:[...FILTER.hour],fn:FILTER.net,...(byChoice?{demo:DEMO}:{}),loc,front,scope,auto:!!timer,run,at,draft:$('#ctt').value,name:$('#ctn').value}));sessionStorage.setItem('nye_new',due+'@'+Date.now())}catch{}const u=bare();u.searchParams.set('v',Date.now());location.replace(u.href)};
  /* if the host still sends the old page after a reload, the same version is tried again only after five minutes */
  const tried=()=>{try{const[k,t]=(sessionStorage.getItem('nye_new')||'').split('@');return k===due&&Date.now()-t<300000}catch{return false}};
  const check=async()=>{try{const h=await head();if(due||base===null||h!==mark||h==='|'){const n=await read();if(base===null&&n.build===BUILD)base=n.sum;if(n.sum===base)due='';else{due=n.sum;if(!tried()){await wait(Math.random()*3000);while(busy())await wait(5000);return reload()}}mark=h}}catch{}setTimeout(check,CHECK)};
