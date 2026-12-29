@@ -1,4 +1,4 @@
-# pick.html -> mobile.html: turns the phone view on and brings it up to date with the parts added after it. Runs last, after mkpick.py
+# pick.html -> mobile.html: turns the phone view on and brings it up to date with the parts added after it. Runs after mkpick.py, before mkwide.py
 import re,hashlib
 s=open('pick.html').read()
 def sub(a,b):

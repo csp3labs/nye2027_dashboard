@@ -382,6 +382,13 @@ html:not(.mob) .charts.big{zoom:1.9;grid-template-columns:repeat(2,minmax(0,1fr)
 .mob .gochat{position:static;flex:none;justify-content:center;width:calc(62*var(--u));height:calc(62*var(--u));margin-left:auto;padding:0;border:0;border-radius:calc(16*var(--u));box-shadow:none}
 .mob .screen{padding-bottom:calc(70*var(--u))}.mob .chat{height:min(calc(840*var(--u)),calc(100svh - 180*var(--u)))}
 .mob .drawer{padding-bottom:calc(28*var(--u))}
+
+/* ---- a phone held sideways: the sheet gets as wide as the screen (--sw, 1920 elsewhere). The panels on the right take a third of the extra width, the middle the rest ---- */
+.screen{--ex:calc(var(--sw,1920) - 1920);width:calc(var(--sw,1920)*var(--u))}
+html:not(.mob) .screen{--c3:calc((420 + .33*var(--ex))*var(--u));grid-template-columns:calc(360*var(--u)) minmax(0,1fr) var(--c3)}
+html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + .23*var(--ex))*var(--u)*var(--z))) rotateY(14deg)}html:not(.mob) .ph[data-at="1"]{transform:translateX(calc((368 + .23*var(--ex))*var(--u)*var(--z))) rotateY(-14deg)}
+.gofull{position:fixed;z-index:60;left:50%;bottom:18vh;translate:-50% 0;display:flex;align-items:center;gap:10px;padding:13px 22px 14px;border:2px solid #d9c4ff;border-radius:99px;background:#6b35e0;color:#fff;font:700 18px/1 "Red Hat Display",sans-serif;box-shadow:0 6px 30px rgba(5,8,23,.8)}
+.gofull[hidden]{display:none}.gofull svg{width:20px;height:20px}
 </style></head><body><div class="screen" id="screen"><script>const PHONE_VIEW=true; /* false: the big screen layout on every device */
 try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&innerWidth<=1100&&innerHeight>innerWidth)&&!b&&!/^#(blocks|menu)$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.getElementById('screen').classList.add('boot')}catch{}</script>
 <section class="tile menu"><button class="brg" id="open" aria-label="Open filters and controls"><i></i><i></i><i></i></button><b>NYE 2027</b><span class="lv" id="lv" role="status"></span><button class="mb gochat" id="goChat" aria-label="Go to the live chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg></button><div class="name">Menu button</div></section>
@@ -521,7 +528,8 @@ const hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit
 const peakOf=v=>v.reduce((p,q,i)=>q[1]>v[p][1]?i:p,0),pathOf=(v,m,w,h)=>v.map(([,n],i)=>[i/(v.length-1)*w,h-n/m*h]),drawn=p=>'M'+p.map(q=>q.map(z=>z.toFixed(1)).join(' ')).join('L');
 const dot=q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8" fill="#fff" stroke="#0a1130" stroke-width="3"/>`;
 /* view 1: four tiles, the peak over its curve */
-let wide1=214,wide2=216;const wideCharts=()=>{wide1=214;wide2=216;const e=$('#charts'),W=e.getBoundingClientRect().width/($('#screen').getBoundingClientRect().width/1920);if(!HIDE.size||mob()||!W)return;const big=e.classList.contains('big'),w=W/(big?1.9:1);wide1=Math.max(120,Math.round(big?(w-18)/2-38:214+(w-1064)/4));wide2=Math.max(120,Math.round(big?w-308:216+(w-1064)/2))};
+const sheet=()=>+getComputedStyle(document.documentElement).getPropertyValue('--sw')||1920; /* width of the sheet in its own units */
+let wide1=214,wide2=216;const wideCharts=()=>{wide1=214;wide2=216;const e=$('#charts'),W=e.getBoundingClientRect().width/($('#screen').getBoundingClientRect().width/sheet());if(!HIDE.size&&sheet()===1920||mob()||!W)return;const big=e.classList.contains('big'),w=W/(big?1.9:1);wide1=Math.max(120,Math.round(big?(w-18)/2-38:214+(w-1064)/4));wide2=Math.max(120,Math.round(big?w-308:216+(w-1064)/2))};
 const tile1=(name,unit,k,v)=>{const p=peakOf(v),m=v[p][1],q=pathOf(v,m,wide1,52).map(([x,y])=>[x,y+8]);return`<section class="tile ch tf" style="--c:${TF_C[k%2]}" aria-label="${name}: peak ${many(m)}${unit?' '+unit:''} at ${clockH(v[p][0])}"><h3><u></u>${name}</h3><p class="pk"><b>${many(m)}</b>${unit}</p><p class="at">peak at ${clockH(v[p][0])}</p><svg viewBox="0 0 ${wide1+2} 60" style="width:calc(${wide1+2}*var(--u))" aria-hidden="true"><path d="${drawn(q)}L${wide1} 60L0 60Z" fill="${TF_C[k%2]}" fill-opacity=".24"/><path d="${drawn(q)}" fill="none" stroke="${TF_C[k%2]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M${q[p][0].toFixed(1)} ${q[p][1].toFixed(1)}V60" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>${dot(q[p])}</svg><div class="name">${name}<small>peak</small></div></section>`};
 /* view 2: two wide tiles, 5G against 4G */
 const tile2=(name,unit,five,four)=>{const R=[['5G',five,TF_C[1]],['4G',four,TF_C[0]]].map(([n,v,c])=>({n,v,c,p:peakOf(v)})),m=Math.max(...R.map(r=>r.v[r.p][1]));for(const r of R){r.q=pathOf(r.v,m,wide2,136).map(([x,y])=>[x,y+10]);r.y=r.q.at(-1)[1]+9}
@@ -549,7 +557,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 71, Dec 29, 2026, 10:18 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 72, Dec 29, 2026, 11:38 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -856,12 +864,12 @@ const arrange=()=>{const scr=$('#screen'),on=k=>!HIDE.has(k),st=scr.style;for(co
  const side=['video','chat'].filter(k=>on(k)&&k!==hero),low=on('charts')&&hero!=='charts',mid=hero||'.',left=on('map')?'map':over?mid:'.',px=n=>`calc(${n}*var(--u))`;
  const rows=[[over?mid:'menu',mid,side[0]],[over?mid:on('count')?'count':left,mid,side[0]],[over?mid:on('count')?'count':left,mid,side.at(-1)],[left,mid,side.at(-1)]];
  if(low)rows.push([over?'charts':left,'charts',side.at(-1)]);if(on('tick'))rows.push(['tick','tick',side.length?'tick':undefined]);
- st.gridTemplateAreas=rows.map(r=>`"${r.filter(Boolean).join(' ')}"`).join(' ');st.gridTemplateColumns=`${px(360)} minmax(0,1fr)${side.length?' '+px(420):''}`;
+ st.gridTemplateAreas=rows.map(r=>`"${r.filter(Boolean).join(' ')}"`).join(' ');st.gridTemplateColumns=`${px(360)} minmax(0,1fr)${side.length?' var(--c3)':''}`;
  st.gridTemplateRows=[px(88),px(150),px(10),'minmax(0,1fr)',...(low?[px(240)]:[]),...(on('tick')?[px(80)]:[])].join(' ');
  if(over){$('.menu').style.gridArea='1/1/2/2';$('.count').style.gridArea='2/1/4/2'}
  size()};
 /* the phones fill their panel, up to one and a half times their usual size */
-const size=()=>{const m=$('.main'),snap=z=>z<1.03?1:z,u=$('#screen').offsetWidth/1920;if(mob()||!m.offsetWidth)return;const w=m.offsetWidth/u-(m.classList.contains('over')?378:0);m.style.setProperty('--z',HIDE.size?snap(Math.min(1.5,m.offsetHeight/u/706,w/1062)).toFixed(3):'1')};
+const size=()=>{const m=$('.main'),snap=z=>z<1.03?1:z,u=$('#screen').offsetWidth/sheet();if(mob()||!m.offsetWidth)return;const w=m.offsetWidth/u-(m.classList.contains('over')?378:0);m.style.setProperty('--z',HIDE.size?snap(Math.min(1.5,m.offsetHeight/u/706,w/(1062+.46*(sheet()-1920)))).toFixed(3):'1')};
 const showPart=k=>{const tick=HIDE.has('tick');if(!k)HIDE.clear();else if(!HIDE.delete(k))HIDE.add(k);try{localStorage.setItem('nye_hide',JSON.stringify([...HIDE]))}catch{}arrange();wideCharts();traffic();
  if(tick!==HIDE.has('tick'))restartTicker();if(shown>=0)names(shown);dispatchEvent(new Event('resize'))};
 $('#shw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showPart(b.dataset.p)});
@@ -922,18 +930,18 @@ const exportSheet=()=>{const day=new Intl.DateTimeFormat('sv-SE',{dateStyle:'sho
  download(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`NYE2027-${isAvg(loc)?'area-averages':'results'}-${sample?'sample-':''}${stamp()}.csv`).then(()=>toast('Sheet exported'),notSaved)};
 /* the dashboard as it looks at this moment, without the menu, as a 3840 x 2160 picture. It is drawn from a copy of the page */
 const savePicture=async()=>{menu(false);toast('Saving the picture...',0);await new Promise(r=>setTimeout(r,60));
- try{const scr=$('#screen'),w=scr.offsetWidth,h=scr.offsetHeight,moving=new Map();
+ try{const scr=$('#screen'),w=scr.offsetWidth,h=scr.offsetHeight,moving=new Map(),W=sheet()*2;
   for(const a of document.getAnimations()){const e=a.effect.target;if(a instanceof CSSAnimation||a.effect.pseudoElement||!scr.contains(e))continue;const c=getComputedStyle(e);moving.set(e,['transform','translate','rotate','opacity','clip-path','width','height','margin'].map(k=>[k,c.getPropertyValue(k)]))}
   const all=[...scr.querySelectorAll('*')],copy=scr.cloneNode(true),twin=[...copy.querySelectorAll('*')];
   all.forEach((e,i)=>{const m=moving.get(e);if(m)for(const[k,v]of m)twin[i].style.setProperty(k,v);if(e.scrollTop){for(const c of twin[i].children)c.style.transform=`translateY(${-e.scrollTop}px)`}if(e.tagName==='INPUT')twin[i].setAttribute('value',e.value)});
   copy.querySelectorAll('script,.drawer,.toast,.cards').forEach(e=>e.remove());copy.style.scale='';
   const body=document.createElement('body'),st=document.createElement('style');st.textContent=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n')+'\n*,*::before,*::after{animation:none!important;transition:none!important}';
-  body.style.cssText=`--u:${w/1920}px;position:relative;width:${w}px;height:${h}px;margin:0`;copy.style.position='absolute';body.append(st,copy);
+  body.style.cssText=`--sw:${sheet()};--u:${w/sheet()}px;position:relative;width:${w}px;height:${h}px;margin:0`;copy.style.position='absolute';body.append(st,copy);
   const xml=new XMLSerializer().serializeToString(body).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,''),im=new Image();
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 ${w} ${h}"><foreignObject width="${w}" height="${h}">${xml}</foreignObject></svg>`);
-  await im.decode();const cv=document.createElement('canvas');cv.width=3840;cv.height=2160;const x=cv.getContext('2d');
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="2160" viewBox="0 0 ${w} ${h}"><foreignObject width="${w}" height="${h}">${xml}</foreignObject></svg>`);
+  await im.decode();const cv=document.createElement('canvas');cv.width=W;cv.height=2160;const x=cv.getContext('2d');
   /* drawn twice: the fonts inside the copy are ready only the second time */
-  x.drawImage(im,0,0);await new Promise(r=>setTimeout(r,400));x.fillStyle='#050817';x.fillRect(0,0,3840,2160);x.drawImage(im,0,0);
+  x.drawImage(im,0,0);await new Promise(r=>setTimeout(r,400));x.fillStyle='#050817';x.fillRect(0,0,W,2160);x.drawImage(im,0,0);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;await download(blob,`NYE2027-dashboard-${stamp()}.png`).then(()=>toast('Picture saved'),notSaved)}
  catch{toast('This browser could not save the picture. Try Chrome or Edge.',7000)}};
 avgNow();if(PICK.size?!route().includes(loc):isAvg(loc))loc=route()[0];areas();draw();setInterval(tick,200);open();if(DEMO)setTimeout(()=>demo(true),0);if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
@@ -957,7 +965,7 @@ const add=()=>{for(let k=0;k<FEED.length&&FEED[made%FEED.length].on?.()===false;
 /* move the first block out to the left, then hand over to the next one at the moment its pin reaches the box */
 const restartTicker=()=>{if(move){move.onfinish=null;move.cancel();move=null}rail.replaceChildren();made=at;crawl()};
 function crawl(){if(HIDE.has('tick'))return;const need=rail.parentElement.clientWidth;if(!rail.firstChild)add();const w=rail.firstChild.offsetWidth;while(rail.scrollWidth-w<need)add();
- at=rail.firstChild.n;box(FEED[at]);move=rail.animate([{transform:'none'},{transform:`translateX(${-w}px)`}],{duration:w/($('#screen').offsetWidth/(mob()?560:1920))/SPEED*1000,easing:calm?'steps(1)':'linear',fill:'forwards'});if(!run)move.pause();
+ at=rail.firstChild.n;box(FEED[at]);move=rail.animate([{transform:'none'},{transform:`translateX(${-w}px)`}],{duration:w/($('#screen').offsetWidth/(mob()?560:sheet()))/SPEED*1000,easing:calm?'steps(1)':'linear',fill:'forwards'});if(!run)move.pause();
  move.onfinish=()=>{const done=move;rail.firstChild.remove();crawl();done.cancel()}}
 $('#run').addEventListener('click',()=>{run=!run;$('#run').setAttribute('aria-pressed',run);run?move?.play():move?.pause()});
 /* after a change of window size, start the current item again at the new size */
@@ -969,7 +977,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='9b060f9d0f',CHECK=60000;
+const BUILD='5e33f05eb2',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -989,6 +997,20 @@ if(/^https?:$/.test(location.protocol)&&OWN){
 </script><script>
 /* PHONE_VIEW: false shows the big screen layout on every device; true gives upright phones and tablets the one-column view */
 /* upright screens up to 1100 px wide get the phone view; everything else the big screen, shrunk as a whole when small. A keyboard that opens changes only the height, so the view stays */
-(()=>{const st=document.querySelector('#screen'),h=document.documentElement;let w0=0,mob=false;const fit=()=>{if(innerWidth!==w0||!mob)mob=PHONE_VIEW&&innerWidth<=1100&&innerHeight>innerWidth;w0=innerWidth;h.classList.toggle('mob',mob);const k=Math.min(innerWidth/1920,innerHeight/1080),small=k>0&&k<.75,u=Math.min(h.clientWidth,640)/560;
+/* A phone held sideways: the sheet is as wide as the phone's screen, up to WIDEST, so nothing is left empty beside it */
+const WIDEST=2600,PHONE=PHONE_VIEW&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+(()=>{const st=document.querySelector('#screen'),h=document.documentElement;let w0=0,mob=false,sw=1920;const fit=()=>{if(innerWidth!==w0||!mob)mob=PHONE_VIEW&&innerWidth<=1100&&innerHeight>innerWidth;w0=innerWidth;h.classList.toggle('mob',mob);const was=sw;sw=PHONE&&!mob&&innerHeight?Math.round(Math.max(1920,Math.min(WIDEST,innerWidth/innerHeight*1080))):1920;if(sw===1920)h.style.removeProperty('--sw');else h.style.setProperty('--sw',sw);if(sw!==was)setTimeout(()=>dispatchEvent(new Event('resize')));
+const k=Math.min(innerWidth/sw,innerHeight/1080),small=k>0&&k<.75,u=Math.min(h.clientWidth,640)/560;
 h.style.setProperty('--u',mob?u+'px':small?'1px':'min(100vw/1920,100vh/1080)');h.style.setProperty('--mu',(528*u-4)/356+'px');st.style.scale=!mob&&small?k:''};addEventListener('resize',fit);fit()})();
+/* ...and in full screen. Browsers allow that without a tap only at the moment the phone is turned (Chrome and Samsung Internet do); otherwise a button offers it for a while.
+   Turned upright again, it leaves full screen, unless full screen was chosen in the menu. Inside the kickoff page this waits until that page has opened */
+(()=>{const so=screen.orientation,h=document.documentElement;if(!PHONE||!document.fullscreenEnabled||!so)return;
+const b=document.createElement('button');b.className='gofull';b.hidden=true;b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>Full screen';document.body.append(b);
+let free=self===top||window.name!=='nye-launch',mine=false,timer=0;
+const side=()=>so.type.startsWith('landscape'),offer=on=>{clearTimeout(timer);b.hidden=!(on&&free&&side()&&!document.fullscreenElement);if(!b.hidden)timer=setTimeout(offer,15000,false)},
+enter=()=>h.requestFullscreen({navigationUI:'hide'}).then(()=>{mine=true;offer(false)},()=>offer(true));
+so.addEventListener('change',()=>{if(!free)return;if(side()){if(!document.fullscreenElement)enter()}else{offer(false);if(mine&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}});
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)offer(false);else mine=false});
+b.addEventListener('click',enter);
+addEventListener('message',e=>{if(!free&&e.source===parent&&e.data?.nye==='open'){setTimeout(()=>{free=true;offer(true)},(e.data.after||0)+1500)}});offer(true)})();
 </script></body></html>

@@ -5,7 +5,7 @@ Three web pages for the New Year 2027 countdown event support. They are made for
 | Page | What it is |
 | --- | --- |
 | `launch.html` | Kickoff page: a guest presses the button, then loading, countdown and title page, and it opens onto the dashboard |
-| `index.html` | The dashboard (version 71) |
+| `index.html` | The dashboard (version 72) |
 | `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time. A crowd shouts the last ten numbers and the music starts at midnight. The Sound button in the dashboard's menu silences it. To rehearse it, set `TRY` to `True` in `source/dashboard/mklast.py`, which adds "Try last minute" to the menu; keep it off on the live site |
 
 **Keep the three files in the same folder with these names.** They open each other by name.
@@ -34,7 +34,7 @@ Everyone who can open the page can also find these addresses. Never put a passwo
 
 ## Phone layout
 
-`PHONE_VIEW` turns the layout for upright phones and tablets on or off. It is in `source/dashboard/mkmobile.py`, `source/launch/launch.src.html` and `source/midnight/show.src.html`. Held sideways, a phone shows the big screen layout.
+`PHONE_VIEW` turns the layout for upright phones and tablets on or off. It is in `source/dashboard/mkmobile.py`, `source/launch/launch.src.html` and `source/midnight/show.src.html`. Held sideways, a phone shows the big screen layout; the dashboard then fills the phone's whole screen (`source/dashboard/mkwide.py`).
 
 ## Changing the pages
 
@@ -44,7 +44,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 72
+bash build.sh 73
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.
