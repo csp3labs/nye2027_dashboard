@@ -566,7 +566,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 73, Dec 30, 2026, 12:25 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 74, Dec 30, 2026, 12:28 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -993,7 +993,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='37b2f9de50',CHECK=60000;
+const BUILD='7cdf72b4a7',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1019,14 +1019,14 @@ const WIDEST=2600,PHONE=PHONE_VIEW&&matchMedia('(pointer:coarse)').matches&&Math
 const k=Math.min(innerWidth/sw,innerHeight/1080),small=k>0&&k<.75,u=Math.min(h.clientWidth,640)/560;
 h.style.setProperty('--u',mob?u+'px':small?'1px':'min(100vw/1920,100vh/1080)');h.style.setProperty('--mu',(528*u-4)/356+'px');st.style.scale=!mob&&small?k:''};addEventListener('resize',fit);fit()})();
 /* ...and in full screen. Browsers allow that without a tap only at the moment the phone is turned (Chrome and Samsung Internet do); otherwise a button offers it for a while.
-   Turned upright again, it leaves full screen, unless full screen was chosen in the menu. Inside the kickoff page this waits until that page has opened */
-(()=>{const so=screen.orientation,h=document.documentElement;if(!PHONE||!document.fullscreenEnabled||!so)return;
+   Turned upright again, it leaves full screen, unless full screen was chosen in the menu. Inside the kickoff page, that page looks after it */
+(()=>{const so=screen.orientation,h=document.documentElement;if(!PHONE||!document.fullscreenEnabled||!so||self!==top&&window.name==='nye-launch')return;
 const b=document.createElement('button');b.className='gofull';b.hidden=true;b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>Full screen';document.body.append(b);
-let free=self===top||window.name!=='nye-launch',mine=false,timer=0;
-const side=()=>so.type.startsWith('landscape'),offer=on=>{clearTimeout(timer);b.hidden=!(on&&free&&side()&&!document.fullscreenElement);if(!b.hidden)timer=setTimeout(offer,15000,false)},
+let mine=false,timer=0;
+const side=()=>so.type.startsWith('landscape'),offer=on=>{clearTimeout(timer);b.hidden=!(on&&side()&&!document.fullscreenElement);if(!b.hidden)timer=setTimeout(offer,15000,false)},
 enter=()=>h.requestFullscreen({navigationUI:'hide'}).then(()=>{mine=true;offer(false)},()=>offer(true));
-so.addEventListener('change',()=>{if(!free)return;if(side()){if(!document.fullscreenElement)enter()}else{offer(false);if(mine&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}});
+so.addEventListener('change',()=>{if(side()){if(!document.fullscreenElement)enter()}else{offer(false);if(mine&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}});
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)offer(false);else mine=false});
 b.addEventListener('click',enter);
-addEventListener('message',e=>{if(!free&&e.source===parent&&e.data?.nye==='open'){setTimeout(()=>{free=true;offer(true)},(e.data.after||0)+1500)}});offer(true)})();
+offer(true)})();
 </script></body></html>

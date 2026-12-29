@@ -30,15 +30,15 @@ const WIDEST=2600,PHONE=PHONE_VIEW&&matchMedia('(pointer:coarse)').matches&&Math
 sub("const k=Math.min(innerWidth/1920,innerHeight/1080),","const was=sw;sw=PHONE&&!mob&&innerHeight?Math.round(Math.max(1920,Math.min(WIDEST,innerWidth/innerHeight*1080))):1920;if(sw===1920)h.style.removeProperty('--sw');else h.style.setProperty('--sw',sw);if(sw!==was)setTimeout(()=>dispatchEvent(new Event('resize')));\nconst k=Math.min(innerWidth/sw,innerHeight/1080),")
 sub("addEventListener('resize',fit);fit()})();","""addEventListener('resize',fit);fit()})();
 /* ...and in full screen. Browsers allow that without a tap only at the moment the phone is turned (Chrome and Samsung Internet do); otherwise a button offers it for a while.
-   Turned upright again, it leaves full screen, unless full screen was chosen in the menu. Inside the kickoff page this waits until that page has opened */
-(()=>{const so=screen.orientation,h=document.documentElement;if(!PHONE||!document.fullscreenEnabled||!so)return;
+   Turned upright again, it leaves full screen, unless full screen was chosen in the menu. Inside the kickoff page, that page looks after it */
+(()=>{const so=screen.orientation,h=document.documentElement;if(!PHONE||!document.fullscreenEnabled||!so||self!==top&&window.name==='nye-launch')return;
 const b=document.createElement('button');b.className='gofull';b.hidden=true;b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>Full screen';document.body.append(b);
-let free=self===top||window.name!=='nye-launch',mine=false,timer=0;
-const side=()=>so.type.startsWith('landscape'),offer=on=>{clearTimeout(timer);b.hidden=!(on&&free&&side()&&!document.fullscreenElement);if(!b.hidden)timer=setTimeout(offer,15000,false)},
+let mine=false,timer=0;
+const side=()=>so.type.startsWith('landscape'),offer=on=>{clearTimeout(timer);b.hidden=!(on&&side()&&!document.fullscreenElement);if(!b.hidden)timer=setTimeout(offer,15000,false)},
 enter=()=>h.requestFullscreen({navigationUI:'hide'}).then(()=>{mine=true;offer(false)},()=>offer(true));
-so.addEventListener('change',()=>{if(!free)return;if(side()){if(!document.fullscreenElement)enter()}else{offer(false);if(mine&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}});
+so.addEventListener('change',()=>{if(side()){if(!document.fullscreenElement)enter()}else{offer(false);if(mine&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}});
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)offer(false);else mine=false});
 b.addEventListener('click',enter);
-addEventListener('message',e=>{if(!free&&e.source===parent&&e.data?.nye==='open'){setTimeout(()=>{free=true;offer(true)},(e.data.after||0)+1500)}});offer(true)})();""")
+offer(true)})();""")
 b=re.search(r"const BUILD='([^']+)'",s)[1];s=s.replace(b,hashlib.sha256(s.encode()).hexdigest()[:10])
 open('wide.html','w').write(s);print(len(s))

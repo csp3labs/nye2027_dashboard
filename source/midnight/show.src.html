@@ -31,6 +31,8 @@ body{color:#fffaf0;font:700 16px/1.25 "Red Hat Display","Segoe UI",system-ui,san
 #start p{font-size:clamp(16px,1.5vw,24px);max-width:44ch;text-shadow:0 1px 10px #04050f}
 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* an upright phone: the picture fills the screen */
+/* a phone held sideways: the picture fills the whole screen, the words keep their places in its 16:9 middle */
+.wide{#show{width:100%;height:100%}#caps{position:absolute;top:0;left:50%;width:calc(1920*var(--u));height:100%;margin-left:calc(-960*var(--u))}}
 .tall{--u:min(100vw/1080,100dvh/1920);#show{width:100%;height:100%}.shade{background:linear-gradient(transparent 58%,rgba(3,4,18,.8))}
 .cap{left:50%;width:calc(1000*var(--u));margin-left:calc(-500*var(--u));text-align:center;line-height:1.05}.cap small{font-size:.5em}
 #caps{position:absolute;left:0;width:100%;top:50%;height:calc(1920*var(--u));margin-top:calc(-960*var(--u))}
@@ -99,8 +101,9 @@ const SCENES=[['Countdown',-LEAD],['Midnight',0],['Three cities',P.places],['Zod
 
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=v=>{v=cl(v);return v*v*(3-2*v)},out=v=>1-(1-cl(v))**4,mix=(a,b,k)=>a+(b-a)*k,span=(t,a,b,f=1)=>ease((t-a)/f)*(1-ease((t-b)/f));
 /* the sheet: 1920 x 1080, or 1080 x 1920 on an upright phone. UN: screen pixels to one unit of it */
-let tall=false;const SHEET=()=>tall?[1080,1920]:[1920,1080],UN=()=>{const e=$('show'),[w,h]=SHEET();return Math.min(e.clientWidth/w,e.clientHeight/h)};
-const turned=()=>{const was=tall;tall=PHONE_VIEW&&!CHOICES&&innerHeight>innerWidth;document.documentElement.classList.toggle('tall',tall);return was!==tall};turned();
+const PHONE=PHONE_VIEW&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600; /* a phone, not a tablet or computer */
+let tall=false,wide=false;const SHEET=()=>tall?[1080,1920]:[1920,1080],UN=()=>{const e=$('show'),[w,h]=SHEET();return Math.min(e.clientWidth/w,e.clientHeight/h)};
+const turned=()=>{const was=tall;tall=PHONE_VIEW&&!CHOICES&&innerHeight>innerWidth;document.documentElement.classList.toggle('tall',tall);wide=PHONE&&!CHOICES&&innerWidth>innerHeight*16/9;document.documentElement.classList.toggle('wide',wide);return was!==tall};turned();
 /* captions: words arrive one by one */
 const caps=CAPS.map(([a,b,text,o])=>{const e=document.createElement('p');e.className='cap'+(o.mid?' mid':'')+(o.zh?' zh':'');e.place=()=>{e.style.cssText=tall?`top:calc(${o.t[0]}*var(--u));font-size:calc(${o.t[1]}*var(--u));visibility:${e.style.visibility||'hidden'}`:`top:calc(${o.y}*var(--u));font-size:calc(${o.s}*var(--u));visibility:${e.style.visibility||'hidden'};`+(o.mid?'':`left:calc(${o.x}*var(--u));width:calc(${o.w||1700}*var(--u))`)};e.place();if(o.zh)e.lang='zh-Hant';
  const words=(s,to)=>(o.zh?[...s]:s.split(' ')).map((w,i,l)=>{const q=document.createElement('span');q.textContent=w;to.append(q);if(i<l.length-1&&!o.zh)to.append(' ');return q}),[big,sub]=text.split('|'),list=words(big,e);if(sub){const s=document.createElement('small');list.push(...words(sub,s));e.append(s)}$('caps').append(e);return{a,b,e,list,on:false}});
@@ -203,6 +206,7 @@ const tick=now=>{requestAnimationFrame(tick);const dt=last?now-last:0;last=now;i
  draw(t);if(!root.classList.contains('hide')){seek.value=t;let c=null;for(const b of chips.querySelectorAll('[data-t]')){b.removeAttribute('aria-current');if(+b.dataset.t<=t)c=b}c?.setAttribute('aria-current','true');if(play&&now-idle>3000)root.classList.add('hide')}};
 Promise.all([['900 20px "Red Hat Display"','2'],['700 20px Animals','🐐'],['900 20px Chars','羊']].map(([f,c])=>document.fonts.load(f,c))).then(()=>{H=makeHolo($('gl'),$('glow'),MAPDATA);build();label();if(embed)root.classList.add('embed');
  $('go').textContent='Play the show';$('go').disabled=false;/* every kind of scene is drawn once now, so that none of them stutters the first time */for(const x of CHOICES?[60]:[1,18,25,32,48,60,86,95,135,-LEAD])draw(x);window.NYE={draw,run,L,now:()=>t,sound:()=>({at:song&&!song.paused?song.currentTime+MUSIC_FROM:null,show:where(),state:song?.paused?'paused':'running',loaded:!!song,song})};addEventListener('resize',()=>{if(turned()){for(const c of caps)c.e.place();build()}else look();draw(t)});if(location.hash==='#test'){$('start').hidden=true;return}if(CHOICES){chips.replaceChildren(...Object.keys(GOATS).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=k+'. '+GOATS[k][0];b.onclick=()=>{b.blur();pick(k)};return b}));requestAnimationFrame(tick);pick('B');return}requestAnimationFrame(tick);tell('nye:show-ready');if(asked!==null)run((Date.now()-asked)/1000,asked);else if(location.hash==='#auto')run(-LEAD)}).catch(e=>{console.error(e);$('note').textContent='This browser could not start the 3D graphics. Open the page in Chrome or Edge on a computer with graphics turned on.';$('go').hidden=true});
+@TURN@
 }
 </script>
 <script type="text/plain" id="sounddata">@SOUND@</script></body></html>

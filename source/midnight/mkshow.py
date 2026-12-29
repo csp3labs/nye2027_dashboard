@@ -8,7 +8,7 @@ def pic(p,h):
     a=Image.open(f'{brand}/{p}').convert('RGBA');f=io.BytesIO();a.resize((round(a.width*h/a.height),h),Image.LANCZOS).save(f,'WEBP',quality=92);return uri(f.getvalue(),'image/webp')
 R=lambda p:open(p).read();B=lambda p:open(p,'rb').read()
 V={'@FONT@':uri(B('font.woff2'),'font/woff2'),'@ANIMALS@':uri(B('animals.ttf'),'font/ttf'),'@CHARS@':uri(B('chars.ttf'),'font/ttf'),'@GLOBE@':pic('globe.png',160),'@HUAWEI@':pic('huawei.png',200),'@CSP@':pic('csp3.png',320),
- '@DATA@':R('holo.json'),'@HOLO@':R('holo.js'),'@ART@':R('art.js'),'@SPARKS@':R('sparks.js'),'@ICONS@':R('icons.js'),'@GOATS@':R('goats.js'),'@SOUND@':base64.b64encode(B('sound/show.mp3')).decode(),'@THREE@':R('three.iife.js').replace('</script','<\\/script')}
+ '@DATA@':R('holo.json'),'@HOLO@':R('holo.js'),'@TURN@':R(brand+'/turn.js'),'@ART@':R('art.js'),'@SPARKS@':R('sparks.js'),'@ICONS@':R('icons.js'),'@GOATS@':R('goats.js'),'@SOUND@':base64.b64encode(B('sound/show.mp3')).decode(),'@THREE@':R('three.iife.js').replace('</script','<\\/script')}
 s=R('show.src.html')
 # extra words after the file name: goat=B picks the goat, choices makes the page to choose from
 for a in sys.argv[3:]:

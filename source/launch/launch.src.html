@@ -281,6 +281,7 @@ const BOOT=7,COUNT=10,HOLD=13,OPEN=3;
 const CLEAR=1.4;
 /* false: an upright phone shows the whole big screen, shrunk to fit. true: it gets its own arrangement */
 const PHONE_VIEW=true;
+const PHONE=PHONE_VIEW&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600; /* a phone, not a tablet or computer */
 /* the Opti film plays during the power-up: it starts START seconds after the press, its finished logo goes into the reactor at LAND, and the power-up then lasts FILMBOOT in all.
    SOUND=false plays it without its sound.
    FILM=false leaves it out. A device that can't play it, or is set to show less motion, gets the short power-up of BOOT seconds */
@@ -478,5 +479,6 @@ const TRI='<svg class="tri" viewBox="0 0 200 180"><path pathLength="1" d="M14 14
 $('go').addEventListener('click',press);
 /* a keyboard or a presentation clicker works too */
 addEventListener('keydown',e=>{if(!e.repeat&&[' ','Enter','PageDown','ArrowRight'].includes(e.key)&&step==='idle'){e.preventDefault();press()}});
+@TURN@
 }
 </script></body></html>
