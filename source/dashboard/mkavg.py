@@ -17,12 +17,12 @@ sub("b=r.children[loc];","b=r.querySelector('[aria-pressed=true]');")
 sub("pick(BACK.loc,0,LOCS.length-1,0)","pick(BACK.loc,0,LOCS.length+AREAS.length-1,0)")
 sub('<text x="7.6" y="7" text-anchor="middle">','<text x="7.6" y="7" text-anchor="middle"${t===\'4/5G\'?\' style="font-size:7.4px;letter-spacing:-.3px"\':\'\'}>')
 # ---- map: the whole area, every spot lit ----
-sub(" return{k,x:clamp(-P[i][0]*k,"," if(i<0)return{k,x:-(lo[0]+hi[0])/2*k,y:clamp(-(lo[1]+hi[1])/2*k-34,-150-lo[1]*k,112-hi[1]*k)};\n return{k,x:clamp(-P[i][0]*k,")
+sub(" return{k,x:clamp(-P[i][0]*k,"," if(i<0)return{k,x:-(lo[0]+hi[0])/2*k,y:clamp(-(lo[1]+hi[1])/2*k-34,(a===1?-125:-150)-lo[1]*k,Math.min(112,low)-hi[1]*k)};\n return{k,x:clamp(-P[i][0]*k,")
 sub('<b class="sp1">${LOCS[l]}</b>','<b class="sp1">${isAvg(l)?AREAS[a][1].length>2?`All ${AREAS[a][1].length} locations`:"Both locations":LOCS[l]}</b>')
 sub("p.setAttribute('aria-pressed',+p.dataset.l===l)","p.setAttribute('aria-pressed',isAvg(l)?areaOf(+p.dataset.l)===a:+p.dataset.l===l)")
 # ---- choosing it ----
 sub("$('#now').textContent=LOCS[loc]","$('#now').textContent=nameOf(loc)+(isAvg(loc)?' average':'')")
-sub("$('#mLoc').innerHTML=$('#fLoc').innerHTML=LOCS.map(","$('#mLoc').innerHTML=$('#fLoc').innerHTML=`<button data-l=\"${LOCS.length+areaOf(loc)}\" aria-pressed=\"${isAvg(loc)}\">All (average)</button>`+LOCS.map(")
+sub("$('#mLoc').innerHTML=$('#fLoc').innerHTML=ORDER.map(","$('#mLoc').innerHTML=$('#fLoc').innerHTML=`<button data-l=\"${LOCS.length+areaOf(loc)}\" aria-pressed=\"${isAvg(loc)}\">All (average)</button>`+ORDER.map(")
 sub("route=()=>{const r=spots()","route=()=>{if(isAvg(loc)){const v=scope<0?AREAS.map((_,i)=>LOCS.length+i):[LOCS.length+scope],r=v.filter(tested);return r.length?r:v}const r=spots()")
 sub("if(!spots().includes(l)){scope","if(!isAvg(l)&&!spots().includes(l)){scope")
 # ---- the averages ----

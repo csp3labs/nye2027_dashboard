@@ -22,6 +22,9 @@ css='''
 .mp .n{top:calc(400*var(--u));right:calc(18*var(--u));width:calc(48*var(--u));height:calc(48*var(--u));z-index:4}.mp .n g{transform-origin:26px 26px}.mp .cl .pt span{translate:calc(-50% + var(--dx,0px)) 0}
 /* Amphitheater and Abensons have their names under the pin, clear of Main Stage */
 .mp .cl .pt:is([data-l="1"],[data-l="2"]) span,.mp .cl .pt:is([data-l="1"],[data-l="2"])[aria-pressed=true] span{bottom:auto;top:calc(30*var(--u))}.mp .cl .pt[data-l="2"] span,.mp .cl .pt[data-l="2"][aria-pressed=true] span{top:calc(45*var(--u))}
+/* MOA South has its name under the pin and Terrapark on the left of it, clear of the spots beside them */
+.mp .cl .pt[data-l="4"] span,.mp .cl .pt[data-l="4"][aria-pressed=true] span{bottom:auto;top:calc(30*var(--u))}
+.mp .cl .pt[data-l="7"] span,.mp .cl .pt[data-l="7"][aria-pressed=true] span{bottom:auto;top:calc(-12*var(--u));translate:calc(-100% - 32*var(--u)) 0}
 /* landmarks: a name and a small diamond on the building, quieter than the test spots and not clickable */
 .mp .cl .lm{position:absolute;width:0;height:0;pointer-events:none;z-index:1}
 .mp .cl .lm::before{content:"";position:absolute;width:calc(13*var(--u));height:calc(13*var(--u));left:calc(-6.5*var(--u));top:calc(-6.5*var(--u));rotate:45deg;background:#fff;box-shadow:0 0 0 calc(3*var(--u)) rgba(5,8,23,.75)}
@@ -43,8 +46,8 @@ const mapEl=document.querySelector('#map'),plane=mapEl.querySelector('.plane'),c
 close.forEach((c,a)=>{c.insertAdjacentHTML('beforeend',AREAS[a][1].map((l,i)=>spot(l,[(SPOTS[a][i][0]/8+50),(SPOTS[a][i][1]/10.6+50)],false).replace('<span>','<i></i><i></i><span>')).join('')+MARKS[a].map(([n,x,y])=>`<div class="lm" style="left:${x/8+50}%;top:${y/10.6+50}%"><span><svg viewBox="0 0 20 22" aria-hidden="true"><path fill="#9cc3ff" fill-rule="evenodd" d="M2 22V2h10v6h6v14h-6v-4H9v4zM5 5v2h1.500V5zM8 5v2h1.500V5zM5 9.500v2h1.500v-2zM8 9.500v2h1.500v-2zM5 14v2h1.500v-2zM8 14v2h1.500v-2zM14 11v2h1.500v-2zM14 15v2h1.500v-2z"/></svg>${n}</span></div>`).join(''))});
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-(2-2*t)**3/2},soft=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 /* the resting view of a spot: as close as keeps every pin of the area in sight, with the current one as near the middle as that allows */
-const rest=l=>{const a=areaOf(l),P=[...SPOTS[a],...MARKS[a].map(m=>[m[1],m[2]+24])],i=AREAS[a][1].indexOf(l),c=q=>P.map(p=>p[q]),lo=[Math.min(...c(0)),Math.min(...c(1))],hi=[Math.max(...c(0)),Math.max(...c(1))],k=Math.min(1.35,280/(hi[0]-lo[0]||1),270/(hi[1]-lo[1]||1));
- return{k,x:clamp(-P[i][0]*k,-138-lo[0]*k,138-hi[0]*k),y:clamp(-P[i][1]*k,-125-lo[1]*k,145-hi[1]*k)}};
+const rest=l=>{const a=areaOf(l),P=[...SPOTS[a],...MARKS[a].map(m=>[m[1],m[2]+24])],i=AREAS[a][1].indexOf(l),c=q=>P.map(p=>p[q]),lo=[Math.min(...c(0)),Math.min(...c(1))],hi=[Math.max(...c(0)),Math.max(...c(1))],low=[126,92,145][a],k=Math.min(1.35,280/(hi[0]-lo[0]||1),(low+125)/(hi[1]-lo[1]||1)); /* low: how far down a pin may stand; MOA South needs room for its name */
+ return{k,x:clamp(-P[i][0]*k,-138-lo[0]*k,138-hi[0]*k),y:clamp(-P[i][1]*k,-125-lo[1]*k,low-hi[1]*k)}};
 const U=n=>`calc(${n.toFixed(2)}*var(--u))`,near=v=>`translate(${U(v.x)},${U(v.y)}) scale(${v.k.toFixed(4)})`;
 const ground=(v,c)=>`translate(${U(v.x)},${U(v.y)}) perspective(${U(FOCAL*v.k)}) rotateX(${(90-c.t).toFixed(2)}deg) rotateZ(${(-c.h).toFixed(2)}deg) scale(${(FOCAL*v.k/c.d*4).toFixed(4)}) translate(${U(-c.x/4)},${U(c.y/4)})`;
 let shown=-1,flight=[],landing=0;

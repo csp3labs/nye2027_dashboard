@@ -11,7 +11,7 @@ sub("function phones(){$('#phones').innerHTML=DATA[loc].ops.map((o,i)=>`<article
 sub("let loc=0,front=1,timer=0;","let loc=0,front=0,timer=0,scope=-1; /* scope: -1 cycles every main location, 0 to 2 stays within BGC, MOA or Makati */\nconst TURN=8000; /* how long each operator stays in front, in milliseconds */")
 sub("const turn=d=>{front=(front+d+3)%3;place()},auto=on=>{clearInterval(timer);timer=on?setInterval(()=>turn(1),8000):0;",
 '''/* the spots in the current cycle, in order; after Smart, Globe and DITO have each been in front, the next spot comes up */
-const route=()=>scope<0?LOCS.map((_,i)=>i):AREAS[scope][1];
+const route=()=>scope<0?ORDER:AREAS[scope][1];
 const areas=()=>{$('#fAr').innerHTML=[['All',-1],...AREAS.map(([n],i)=>[n,i])].map(([n,i])=>`<button data-a="${i}" aria-pressed="${i===scope}">${n}</button>`).join('')};
 const goTo=l=>{const moved=areaOf(l)!==areaOf(loc);loc=l;draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const q of moved?['#map','#charts']:['#charts'])$(q).animate([{opacity:.15},{opacity:1}],{duration:700,easing:'ease-out'})};
 const advance=()=>{front=(front+1)%3;if(front)return place();const r=route();goTo(r[(r.indexOf(loc)+1)%r.length])};

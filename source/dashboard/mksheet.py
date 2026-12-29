@@ -41,7 +41,7 @@ function today(){const now0=now(),mnl=now0+288e5,t0=Math.floor((mnl-216e5)/864e5
 """+s[i:]
 sub('<div class="r">${logo(x.test)}<div><div class="n">','<div class="r">${logo(x.test)}<div class="${N(x.down)>999?"n4 ":""}${`${N(x.up)}${N(x.ping)}`.length>5?"q6":""}"><div class="n">')
 # ---- cycle and ticker leave out places without a test ----
-sub("const route=()=>scope<0?LOCS.map((_,i)=>i):AREAS[scope][1];","const spots=()=>scope<0?LOCS.map((_,i)=>i):AREAS[scope][1],route=()=>{const r=spots().filter(tested);return r.length?r:spots()}; /* places without any test yet are left out of the cycle */")
+sub("const route=()=>scope<0?ORDER:AREAS[scope][1];","const spots=()=>scope<0?ORDER:AREAS[scope][1],route=()=>{const r=spots().filter(tested);return r.length?r:spots()}; /* places without any test yet are left out of the cycle */")
 sub("if(!route().includes(l)){scope=areaOf(l);areas()}","if(!spots().includes(l)){scope=areaOf(l);areas()}")
 sub("title:(areaOf(l)===0?'BGC ':'')+n,body:()=>BARORDER.map(n=>DATA[l].ops.find(o=>o.name===n)).map(o=>","title:(areaOf(l)===0?'BGC ':'')+n,on:()=>tested(l),body:()=>BARORDER.map(n=>DATA[l].ops.find(o=>o.name===n)).filter(o=>!REAL||lastOf(l,OPS.indexOf(o.name))).map(o=>")
 sub("val:o=>`<span class=\"${c}\">${o.speed[i][k]}</span>`","val:o=>`<span class=\"${c}\">${N(o.speed[i][k])}</span>`")
@@ -90,9 +90,9 @@ const readRows=t=>{const H=t[0].map(h=>String(h).trim().toUpperCase()),col=re=>H
  /* OK, NOT OK, NO SIGNAL or NULL; VoLTE, SMS, WhatsApp and Viber hold how many of 5 tries worked, as in the ASEAN dashboard */
  const good=v=>{v=String(v??'').trim();if(!v||/^(null|n\/?a|-)$/i.test(v))return null;if(/^(no|fail|x$|ng$)/i.test(v))return false;if(/^(ok|pass|yes|good|success)/i.test(v))return true;const f=/^(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+))?/.exec(v);return f?+f[1]>=+(f[2]||5):null};
  const when=v=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?)?/i.exec(String(v??'').trim());if(!m)return 0;let h=+(m[4]||0);if(m[7])h=h%12+(/p/i.test(m[7])?12:0);return Date.UTC(+m[3],m[1]-1,+m[2],h,+(m[5]||0),+(m[6]||0))-288e5};
- const place=r=>{const m=String(r[C.main]??'').toUpperCase(),v=k=>C[k]<0?'':String(r[C[k]]??'');return/BGC|BCG/.test(m)?[/stage/i,/amph/i,/abenson/i].findIndex(x=>x.test(v('BGC'))):/MOA/.test(m)?[/north/i,/south/i].findIndex(x=>x.test(v('MOA')))+3:/MAKATI/.test(m)?[/^(?!.*paseo).*makati/i,/paseo/i].findIndex(x=>x.test(v('MAKATI')))+5:-1};
+ const place=r=>{const m=String(r[C.main]??'').toUpperCase(),v=k=>C[k]<0?'':String(r[C[k]]??'');return/BGC|BCG/.test(m)?AREAS[0][1][[/stage/i,/amph/i,/abenson/i,/terra/i].findIndex(x=>x.test(v('BGC')))]:/MOA/.test(m)?AREAS[1][1][[/north/i,/south/i,/stage/i].findIndex(x=>x.test(v('MOA')))]:/MAKATI/.test(m)?AREAS[2][1][[/^(?!.*paseo).*makati/i,/paseo/i].findIndex(x=>x.test(v('MAKATI')))]:-1};
  let skipped=0;const out=[];for(const r of t.slice(1)){if(!r.some(v=>String(v??'').trim()))continue;const loc=place(r),op=[/smart/i,/globe/i,/dito/i].findIndex(x=>x.test(r[C.net]??'')),at=when(r[C.at])||when(r[C.day]);
-  if(loc<0||loc===2&&!/BGC|BCG/i.test(r[C.main])||loc===4&&/MAKATI/i.test(r[C.main])||op<0||!at){skipped++;continue}
+  if(!(loc>=0)||op<0||!at){skipped++;continue}
   const rs=num(r[C.rsrp]);out.push({loc,op,when:at,speed:S.map(([d,u,p])=>({down:pos(r[d]),up:pos(r[u]),ping:pos(r[p])})),
    apps:APPS.map((n,i)=>{const g=A[i].map(c=>good(r[c]));return[n,g.includes(false)?false:g.includes(true)?true:null]}),
    radio:[/5G|NR/i.test(r[C.tech]??'')?'5G':/4G|LTE/i.test(r[C.tech]??'')?'4G':'',rs==null?'':-Math.round(Math.abs(rs)),num(r[C.sinr])==null?'':Math.round(num(r[C.sinr])),num(r[C.pci])==null?'':Math.abs(Math.round(num(r[C.pci])))]})}

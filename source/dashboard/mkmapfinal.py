@@ -12,9 +12,9 @@ K=['bgc','moa','mkt'];N=['bgc','moa','mkt','all']
 def places():
     global s
     sub('<span>${PIN}${LOCS[loc]}</span>','<span${LOCS[loc].length>12?\' style="font-size:.86em"\':\'\'}>${PIN}${LOCS[loc]}</span>')
-    s=re.sub(r"const LOCS=\[.*?\],OPS=","const AREAS=[['BGC',[0,1,2]],['MOA',[3,4]],['Makati',[5,6]]],LOCS=['Main Stage','Amphitheater','Abensons','MOA North','MOA South','Makati Ave','Paseo de Roxas'],areaOf=l=>AREAS.findIndex(a=>a[1].includes(l)),OPS=",s,count=1)
-    sub("'2026-12-23T15:45:00+08:00']","'2026-12-23T15:45:00+08:00','2026-12-23T15:05:00+08:00','2026-12-23T14:20:00+08:00']")
-    sub("['5G',-92,10,380]]]","['5G',-92,10,380]],[['5G',-87,15,229],['4G',-98,5,41],['5G',-94,8,383]],[['5G',-91,11,231],['5G',-85,17,44],['4G',-106,1,386]]]")
+    s=re.sub(r"const LOCS=\[.*?\],OPS=","const AREAS=[['BGC',[0,1,2,7]],['MOA',[3,4,8]],['Makati',[5,6]]],LOCS=['Main Stage','Amphitheater','Abensons','MOA North','MOA South','Makati Ave','Paseo de Roxas','Terrapark','MOA Stage'],ORDER=AREAS.flatMap(a=>a[1]),areaOf=l=>AREAS.findIndex(a=>a[1].includes(l)),OPS=",s,count=1)
+    sub("'2026-12-23T15:45:00+08:00']","'2026-12-23T15:45:00+08:00','2026-12-23T15:05:00+08:00','2026-12-23T14:20:00+08:00','2026-12-23T13:40:00+08:00','2026-12-23T13:05:00+08:00']")
+    sub("['5G',-92,10,380]]]","['5G',-92,10,380]],[['5G',-87,15,229],['4G',-98,5,41],['5G',-94,8,383]],[['5G',-91,11,231],['5G',-85,17,44],['4G',-106,1,386]],[['5G',-89,13,216],['5G',-87,15,29],['5G',-95,7,374]],[['5G',-86,16,227],['5G',-84,18,40],['5G',-93,9,381]]]")
 places()
 sub('Tests at Main stage are done.','Tests at Main Stage are done.');sub('Moving to North gate next.','Moving to MOA North next.');sub('Crowd is growing near Food street.','Crowd is growing at Makati Ave.')
 i=s.index("$('#pic').innerHTML=PINS");j=s.index(".join('')",i)+9

@@ -36,7 +36,7 @@ const SPEED=110; /* crawl speed in 1920-wide screen units per second: lower is s
 /* everything the ticker shows, in order. Each entry has a tag and a title for the purple box, and a body for the crawl.
    To show something else, add an entry: {logo:'',tag:'News',title:'Title in the box',body:()=>'<span class="o">Text</span>'}
    body runs each time the entry comes up, so new results show on its next turn */
-const FEED=CATS.flatMap(c=>LOCS.map((n,l)=>({logo:c.test,tag:c.n+(c.u?`<small>${c.u}</small>`:''),title:(areaOf(l)===0?'BGC ':'')+n,body:()=>DATA[l].ops.map(o=>`<span class="o"><img src="${LOGO[o.name]}" alt="${o.name}">${c.val(o)}</span>`).join('')})));
+const FEED=CATS.flatMap(c=>ORDER.map(l=>[LOCS[l],l]).map(([n,l])=>({logo:c.test,tag:c.n+(c.u?`<small>${c.u}</small>`:''),title:(areaOf(l)===0?'BGC ':'')+n,body:()=>DATA[l].ops.map(o=>`<span class="o"><img src="${LOGO[o.name]}" alt="${o.name}">${c.val(o)}</span>`).join('')})));
 let at=0,made=0,move=null,run=true;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,rail=$('#tkr');
 const box=f=>{const b=$('#tkl');b.className='lb'+(f.logo?'':' tx');b.innerHTML=`${tkLogo(f.logo)}<div><p>${f.tag}</p><b>${f.title}</b></div>`;if(!calm)b.querySelector('b').animate([{opacity:0,transform:'translateY(50%)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'})};

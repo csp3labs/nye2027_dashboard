@@ -46,7 +46,7 @@ sub('</aside>\n</div>','</aside>\n<button class="mb gochat" id="goChat"><svg vie
 # the places and operators on the phone view follow the ones in the menu
 sub("document.querySelectorAll('#fOp button').forEach((b,i)=>b.setAttribute('aria-pressed',i===front))","document.querySelectorAll('#fOp button,#mOp button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.o===front))")
 sub("$('#fOp').innerHTML=","$('#mOp').innerHTML=$('#fOp').innerHTML=")
-sub("""$('#fLoc').innerHTML=LOCS.map((n,i)=>`<button data-l="${i}" aria-pressed="${i===loc}">${n}</button>`).join('');tick()}""","""$('#mLoc').innerHTML=$('#fLoc').innerHTML=LOCS.map((n,i)=>`<button data-l="${i}" aria-pressed="${i===loc}">${n}</button>`).join('');centre();tick()}""")
+sub("""$('#fLoc').innerHTML=LOCS.map((n,i)=>`<button data-l="${i}" aria-pressed="${i===loc}">${n}</button>`).join('');tick()}""","""$('#mLoc').innerHTML=$('#fLoc').innerHTML=ORDER.map(i=>`<button data-l="${i}" aria-pressed="${i===loc}">${LOCS[i]}</button>`).join('');centre();tick()}""")
 sub("let loc=0,front=0,","""const mob=()=>document.documentElement.classList.contains('mob');
 /* phone view: keep the current place in the middle of the row of places */
 const centre=()=>{const r=$('#mLoc'),b=r.children[loc];if(b&&mob())r.scrollLeft=b.offsetLeft-(r.clientWidth-b.offsetWidth)/2};
