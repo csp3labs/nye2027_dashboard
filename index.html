@@ -569,7 +569,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 75, Dec 30, 2026, 12:42 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 76, Dec 30, 2026, 7:47 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -968,7 +968,11 @@ const savePicture=async()=>{menu(false);toast('Saving the picture...',0);await n
   x.drawImage(im,0,0);await new Promise(r=>setTimeout(r,400));x.fillStyle='#050817';x.fillRect(0,0,W,2160);x.drawImage(im,0,0);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;await download(blob,`NYE2027-dashboard-${stamp()}.png`).then(()=>toast('Picture saved'),notSaved)}
  catch{toast('This browser could not save the picture. Try Chrome or Edge.',7000)}};
-avgNow();if(PICK.size?!route().includes(loc):isAvg(loc))loc=route()[0];areas();draw();setInterval(tick,200);open();if(DEMO)setTimeout(()=>demo(true),0);if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
+avgNow();if(PICK.size?!route().includes(loc):isAvg(loc))loc=route()[0];areas();draw();setInterval(tick,200);
+/* FIRST: the operator in the middle when the launch page opens onto this page, counted from that moment. If it has no result at the place on show, the first place that has one is shown */
+if(self!==top&&window.name==='nye-launch'){const FIRST=OPS.indexOf('Globe'),middle=()=>{front=FIRST;const has=l=>!REAL||TESTED[l][FIRST].length>0,l=has(loc)?loc:route().find(has);if(l===undefined||l===loc)place();else goTo(l);if(timer)auto(true)};
+ if(BACK.front===undefined)middle();let told=false;addEventListener('message',e=>{if(e.source===parent&&e.data?.nye==='open'&&!told){told=true;middle()}})}
+open();if(DEMO)setTimeout(()=>demo(true),0);if(SID)setTimeout(readSheet,500);if(location.hash==='#blocks')plain(true);if(location.hash==='#menu')menu(true);
 
 /* ---- ticker: one category at a time from every spot: each speed test's download, upload and RTT, then apps, then services ---- */
 const CATS=[...TESTS.flatMap((t,i)=>[['down','DL','dl','Mbps'],['up','UL','ul','Mbps'],['ping','PING','pg','ms']].map(([k,n,c,u])=>({test:t,n,c,u,val:o=>`<span class="${c}">${N(o.speed[i][k])}</span>`}))),...[['Apps',0,4],['Services',4,8]].map(([n,a,b])=>({n,val:o=>{const q=o.apps.slice(a,b).filter(x=>x[1]!=null),bad=q.filter(x=>!x[1]);return!q.length?'<span class="pg">–</span>':bad.length?`<span class="ko${bad.length>2?' many':''}">${bad.length}/${q.length}${SAD}${bad.map(([t])=>`<span>${t==='SMS'?SMS:`<img src="${LOGO[t]}" alt="${t}">`}</span>`).join('')}</span>`:`<span class="ok">${YES}ALL OK</span>`}}))];
@@ -1001,7 +1005,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='e76bb12ec3',CHECK=60000;
+const BUILD='de2a4050ec',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));

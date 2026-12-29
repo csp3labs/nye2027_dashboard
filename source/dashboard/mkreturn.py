@@ -1,4 +1,4 @@
-# wide.html -> return.html: after the midnight show the dashboard comes back as it does from the launch page: the show splits open (in celebrate.html) and the panels load one by one. Runs last, after mkwide.py
+# wide.html -> return.html: after the midnight show the dashboard comes back as it does from the launch page: the show splits open (in celebrate.html) and the panels load one by one. Runs after mkwide.py, before mkfront.py
 import re,hashlib
 s=open('wide.html').read()
 def sub(a,b,n=1):
