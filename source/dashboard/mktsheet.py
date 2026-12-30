@@ -15,21 +15,25 @@ sub("""   SAMPLE DATA for now. To connect the source, let series(area, k) return
 let TF_SAMPLE=true;const STEP""","""   series(area, k) gives the last 5 hours as [[time in milliseconds, value], ...], oldest first, with k: 0 = 4G traffic, 1 = 5G traffic (GB in 5 minutes), 2 = 4G users, 3 = 5G users.
    Real totals come from the chart data tool, as a table with the columns Time, Area, 4G traffic GB, 5G traffic GB, 4G users, 5G users:
    TRAFFIC_SHEET: link of the "NYE dashboard totals" sheet; its "Totals" tab is read every TF_READ milliseconds. It must be shared as "Anyone with the link: Viewer".
-   TRAFFIC_FILE: the same table as text, from "Save area totals (CSV)"; used only while there is no sheet.
+   TRAFFIC_FILE: the same table as text, from "Save area totals (CSV)"; shown until the sheet has been read.
    TF_TRIAL: true writes "Trial data" beside the charts. Set it to false for the event.
    Without either, the charts show samples. As soon as one real row is there, no sample is shown any more: what is missing says "no data". */
-const TRAFFIC_SHEET='',TRAFFIC_FILE=@@FILE@@,TF_TRIAL=true,TF_READ=30000,TF_LATE=20*60000;
+const TRAFFIC_SHEET='https://docs.google.com/spreadsheets/d/1y7vVF4NSgIP_BvNw6Q66SHi3_kfRvGHNIbmTf6WhuMU/edit',TRAFFIC_FILE=@@FILE@@,TF_TRIAL=true,TF_READ=30000,TF_LATE=20*60000;
 let TF_SAMPLE=true;const STEP""".replace('@@FILE@@',json.dumps(trial,ensure_ascii=False).replace('</','<\\/')))
 sub("const series=(area,k)=>{const end","const sampleSeries=(area,k)=>{const end")
 # the store and the reader
 sub("const hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour","""/* the groups of each main location: MOA and MOA IBS take turns. The regions of BGC are inside its total and are not added again */
 const TF_GROUPS=[['BGC'],['MOA','MOA IBS'],['Makati']],TF_COLS=['4G traffic GB','5G traffic GB','4G users','5G users'],TF={by:{},end:0,good:0,failed:false};
+/* incomplete steps are left out, so that they do not draw as drops: a zero; users without traffic; and the first or last step of a run when its traffic is under PARTIAL of the step beside it. Gives the newest time that is left */
+const PARTIAL=.6,fullSteps=by=>{let end=0;for(const o of Object.values(by)){for(const[a,b]of[[0,2],[1,3]]){const m=o[a];for(const x of[m,o[b]])for(const[t,n]of x)if(!n)x.delete(t);
+ const cut=[...m].filter(([t,n])=>{const p=m.get(t-STEP),q=m.get(t+STEP);return(p===undefined)!==(q===undefined)&&n<PARTIAL*(p??q)}).map(x=>x[0]);cut.forEach(t=>m.delete(t));for(const t of[...o[b].keys()])if(!m.has(t))o[b].delete(t)}
+ for(const x of o)for(const t of x.keys())if(t>end)end=t}return end};
 /* t: rows of the table, the first one with the column names. Only known groups, times and numbers are kept */
 const takeTotals=t=>{const H=t[0].map(h=>String(h).trim().toLowerCase()),c=n=>H.indexOf(n.toLowerCase()),T=c('Time'),A=c('Area'),K=TF_COLS.map(c),by={};if(T<0||A<0||K.includes(-1))throw new Error('other columns');let end=0;
  for(const r of t.slice(1)){const m=/^(20\\d\\d-\\d\\d-\\d\\d)[ T](\\d\\d:\\d\\d)/.exec(String(r[T]??'').trim()),g=String(r[A]??'').trim();if(!m||!(TF_GROUPS.flat().includes(g)||/^BGC Region [123]$/.test(g)))continue;
   const at=Date.parse(m[1]+'T'+m[2]+':00+08:00');if(!at)continue;const o=by[g]??=[new Map(),new Map(),new Map(),new Map()];
   K.forEach((i,k)=>{const v=String(r[i]??'').replace(/,/g,'').trim();if(/^\\d+(\\.\\d+)?$/.test(v)){o[k].set(at,+v);if(at>end)end=at}})}
- if(end){TF.by=by;TF.end=end;TF_SAMPLE=false}return end>0};
+ end=fullSteps(by);if(end){TF.by=by;TF.end=end;TF_SAMPLE=false}return end>0};
 const tfRows=(g,k)=>[...TF.by[g]?.[k]||[]].filter(x=>x[0]>=TF.end-SPAN*STEP&&x[0]<=TF.end).sort((a,b)=>a[0]-b[0]);
 /* what the charts of one group show. All groups share the same hours; they start where the data starts, at most 5 hours back */
 const series=(a,k,g)=>TF_SAMPLE?sampleSeries(a,k):tfRows(g,k);
@@ -43,7 +47,7 @@ const totalsTab=async()=>{if(window.claude?.use){const m=await window.claude.use
 /* after a failed read the last numbers stay */
 const readTotals=async()=>{try{takeTotals(await totalsTab());TF.good=Date.now();TF.failed=false;if(!booting)traffic()}catch{TF.failed=true}setTimeout(readTotals,TF_READ*(document.hidden?4:1))};
 const totalsState=()=>!TID?TF_SAMPLE?['','Sample data']:['ok','From a file, to '+clockH(TF.end)]:TF.failed&&!TF.good?['bad','Cannot read the sheet']:TF.failed||now()-TF.end>TF_LATE&&!TF_SAMPLE?['bad','Newest data '+clockH(TF.end)]:TF_SAMPLE?['','Connected, no totals yet']:['ok','Data to '+clockH(TF.end)];
-setTimeout(()=>{if(TID)readTotals();else if(TRAFFIC_FILE)try{takeTotals(toRows(TRAFFIC_FILE));if(!booting)traffic()}catch{}},0);
+setTimeout(()=>{if(TRAFFIC_FILE)try{takeTotals(toRows(TRAFFIC_FILE));if(!booting)traffic()}catch{}if(TID)readTotals()},0);
 const hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour""")
 sub("many=n=>n.toLocaleString('en-US');","many=n=>n.toLocaleString('en-US'),tidy=(n,unit)=>many(unit&&n<100?Math.round(n*10)/10:Math.round(n));")
 # points by time, and a new line after every break
