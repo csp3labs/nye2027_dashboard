@@ -9,10 +9,12 @@ i=s.index('</style></head>');s=s[:i]+'''
 .gone{display:none!important}
 .menu,.count{z-index:2}.drawer{z-index:30}
 /* --z: the phones grow with their panel. --ox: room kept for the menu and the countdown when they stand on the panel */
-.main{--z:1;--ox:0px}.ph{left:calc(50% + var(--ox)/2)}
+.main{--z:1;--zc:1;--oy:0;--sx:0;--ox:0px}.ph{left:calc(50% + var(--ox)/2)}
 html:not(.mob) .ph{width:calc(404*var(--u)*var(--z));height:calc(668*var(--u)*var(--z));margin:calc(-334*var(--u)*var(--z)) 0 0 calc(-202*var(--u)*var(--z))}
 html:not(.mob) .ph:not([data-at="0"]){width:calc(274*var(--u)*var(--z));height:calc(510*var(--u)*var(--z));margin:calc(-262*var(--u)*var(--z)) 0 0 calc(-137*var(--u)*var(--z))}
-html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-368*var(--u)*var(--z))) rotateY(14deg)}html:not(.mob) .ph[data-at="1"]{transform:translateX(calc(368*var(--u)*var(--z))) rotateY(-14deg)}
+/* --zc: the front phone grows up to a fifth more than the others where the panel is tall (the charts are hidden). It moves down a little (--oy), under the logos, and the others move apart (--sx) */
+html:not(.mob) .ph[data-at="0"]{width:calc(404*var(--u)*var(--zc));height:calc(668*var(--u)*var(--zc));margin:calc((var(--oy) - 334*var(--zc))*var(--u)) 0 0 calc(-202*var(--u)*var(--zc))}
+html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + var(--sx))*var(--u)*var(--z))) rotateY(14deg)}html:not(.mob) .ph[data-at="1"]{transform:translateX(calc((368 + var(--sx))*var(--u)*var(--z))) rotateY(-14deg)}
 .main.over{--ox:calc(378*var(--u))}.main.over .now{left:calc(404*var(--u))}
 /* the hide button of a panel: there while the mouse moves or just after a touch, and with the keyboard. Never in the way on an unattended screen */
 .hb{position:absolute;z-index:20;right:calc(10*var(--u));top:calc(10*var(--u));width:max(calc(46*var(--u)),calc(38px/var(--ks,1)));height:max(calc(46*var(--u)),calc(38px/var(--ks,1)));display:grid;place-items:center;padding:0;border:max(calc(2*var(--u)),1.5px) solid #d9c4ff;border-radius:50%;background:#40209c;color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -43,6 +45,9 @@ sub("/* ============ OPENING ============","""/* ============ HIDE A PANEL =====
    the last-minute chimes and the midnight show come with or without the countdown. */
 const PARTS=[['count','Countdown'],['map','Map'],['main','Test results'],['charts','Charts'],['video','Video'],['chat','Chat'],['tick','Ticker']],partOf=k=>$('.screen>.'+k);
 const HIDE=new Set((()=>{try{const v=JSON.parse(localStorage.getItem('nye_hide')||'[]');return Array.isArray(v)?v.filter(k=>PARTS.some(p=>p[0]===k)):[]}catch{return[]}})());
+/* The charts start hidden (since 30 December 2026). HIDE0 is what a screen starts with; HIDEV is raised when that changes, so screens
+   with a saved choice take it once too. What is shown or hidden there afterwards is kept. */
+const HIDE0=['charts'],HIDEV='2';try{if(localStorage.getItem('nye_hide_v')!==HIDEV){HIDE0.forEach(k=>HIDE.add(k));localStorage.setItem('nye_hide',JSON.stringify([...HIDE]));localStorage.setItem('nye_hide_v',HIDEV)}}catch{HIDE0.forEach(k=>HIDE.add(k))}
 const arrange=()=>{const scr=$('#screen'),on=k=>!HIDE.has(k),st=scr.style;for(const[k]of PARTS)partOf(k).classList.toggle('gone',!on(k));
  $('#hid').hidden=!HIDE.size;$('#shw').innerHTML=PARTS.filter(p=>!on(p[0])).map(([k,n])=>`<button data-p="${k}">${n}</button>`).join('')+(HIDE.size>1?'<button data-p="">Show all</button>':'');
  const hero=['main','video','charts','chat'].find(on)||'',over=!mob()&&!on('map')&&(hero==='main'||hero==='video');
@@ -59,7 +64,8 @@ const arrange=()=>{const scr=$('#screen'),on=k=>!HIDE.has(k),st=scr.style;for(co
  size()};
 /* the phones fill their panel, up to one and a half times their usual size */
 const size=()=>{const sc=$('#screen');sc.style.setProperty('--ks',sc.getBoundingClientRect().width/sc.offsetWidth||1); /* a small window shows the sheet shrunk: the buttons keep a size a finger can hit */
- const m=$('.main'),snap=z=>z<1.03?1:z,u=$('#screen').offsetWidth/1920;if(mob()||!m.offsetWidth)return;const w=m.offsetWidth/u-(m.classList.contains('over')?378:0);m.style.setProperty('--z',HIDE.size?snap(Math.min(1.5,m.offsetHeight/u/706,w/1062)).toFixed(3):'1')};
+ const m=$('.main'),snap=z=>z<1.03?1:z,u=$('#screen').offsetWidth/1920;if(mob()||!m.offsetWidth)return;const w=m.offsetWidth/u-(m.classList.contains('over')?378:0);const h=m.offsetHeight/u,z=HIDE.size?snap(Math.min(1.5,h/706,w/1062)):1,c=HIDE.size?Math.max(z,Math.min(z*1.2,(h-158)/668)):1,more=c>z*1.03;
+ for(const[k,v]of[['--z',z.toFixed(3)],['--zc',(more?c:z).toFixed(3)],['--oy',more?12:0],['--sx',more?12:0]])m.style.setProperty(k,v)};
 const showPart=k=>{const tick=HIDE.has('tick');if(!k)HIDE.clear();else if(!HIDE.delete(k))HIDE.add(k);try{localStorage.setItem('nye_hide',JSON.stringify([...HIDE]))}catch{}arrange();wideCharts();traffic();
  if(tick!==HIDE.has('tick'))restartTicker();if(shown>=0)names(shown);dispatchEvent(new Event('resize'))};
 for(const[k]of PARTS)if(k!=='charts')partOf(k).insertAdjacentHTML('beforeend',hideButton(k)); /* the charts are drawn again and again, with their button */

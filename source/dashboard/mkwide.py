@@ -8,7 +8,7 @@ i=s.index('</style></head>');s=s[:i]+'''
 /* ---- a phone held sideways: the sheet gets as wide as the screen (--sw, 1920 elsewhere). The panels on the right take a third of the extra width, the middle the rest ---- */
 .screen{--ex:calc(var(--sw,1920) - 1920);width:calc(var(--sw,1920)*var(--u))}
 html:not(.mob) .screen{--c3:calc((420 + .33*var(--ex))*var(--u));grid-template-columns:calc(360*var(--u)) minmax(0,1fr) var(--c3)}
-html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + .23*var(--ex))*var(--u)*var(--z))) rotateY(14deg)}html:not(.mob) .ph[data-at="1"]{transform:translateX(calc((368 + .23*var(--ex))*var(--u)*var(--z))) rotateY(-14deg)}
+html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + var(--sx) + .23*var(--ex))*var(--u)*var(--z))) rotateY(14deg)}html:not(.mob) .ph[data-at="1"]{transform:translateX(calc((368 + var(--sx) + .23*var(--ex))*var(--u)*var(--z))) rotateY(-14deg)}
 .gofull{position:fixed;z-index:60;left:50%;bottom:18vh;translate:-50% 0;display:flex;align-items:center;gap:10px;padding:13px 22px 14px;border:2px solid #d9c4ff;border-radius:99px;background:#6b35e0;color:#fff;font:700 18px/1 "Red Hat Display",sans-serif;box-shadow:0 6px 30px rgba(5,8,23,.8)}
 .gofull[hidden]{display:none}.gofull svg{width:20px;height:20px}
 '''+s[i:]
@@ -16,7 +16,7 @@ html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + .23*var(--e
 sub("let wide1=214,wide2=216;const wideCharts=","const sheet=()=>+getComputedStyle(document.documentElement).getPropertyValue('--sw')||1920; /* width of the sheet in its own units */\nlet wide1=214,wide2=216;const wideCharts=")
 sub("$('#screen').getBoundingClientRect().width/1920);if(!HIDE.size||mob()||!W)return;","$('#screen').getBoundingClientRect().width/sheet());if(!HIDE.size&&sheet()===1920||mob()||!W)return;")
 sub("u=$('#screen').offsetWidth/1920;","u=$('#screen').offsetWidth/sheet();")
-sub("m.offsetHeight/u/706,w/1062)","m.offsetHeight/u/706,w/(1062+.46*(sheet()-1920)))")
+sub("h/706,w/1062)","h/706,w/(1062+.46*(sheet()-1920)))")
 sub("(mob()?560:1920)","(mob()?560:sheet())")
 sub("${side.length?' '+px(420):''}","${side.length?' var(--c3)':''}")
 # the saved picture has the shape of the sheet
