@@ -5,7 +5,7 @@ Three web pages for the New Year 2027 countdown event support. They are made for
 | Page | What it is |
 | --- | --- |
 | `launch.html` | Kickoff page: a guest presses the button, then loading, countdown and title page, and it opens onto the dashboard |
-| `index.html` | The dashboard (version 77) |
+| `index.html` | The dashboard (version 78) |
 | `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time. A crowd shouts the last ten numbers and the music starts at midnight. The Sound button in the dashboard's menu silences it. To rehearse it, set `TRY` to `True` in `source/dashboard/mklast.py`, which adds "Try last minute" to the menu; keep it off on the live site |
 
 **Keep the three files in the same folder with these names.** They open each other by name.
@@ -28,6 +28,8 @@ The dashboard reads the field test results and the live chat from two Google She
 | `AR`, `PICK`, `averages` | `source/dashboard/mkpick.py`, `mkavg.py` | Areas and Test points in the menu, both with more than one choice. Areas alone are cycled point by point. Two or more test points become one average per area, of the latest day with results or the dates chosen in the filter |
 | `FIRST` | `source/dashboard/mkfront.py` | The operator in the middle when the launch page opens onto the dashboard: Globe |
 | `CHIME`, `CALLS` | `source/dashboard/mkchime.py` | The chimes of the last minute: a rising run at 11:59:00 PM, then five, four, three and two strikes every 10 seconds, and one deep strike at 11:59:50. `bells` or `tones` |
+| `LOOK` | `source/dashboard/mkregion.py` | How long the map shows a whole area with its event regions when it moves to another area, in milliseconds (0 = no stop). The regions are in `regions.json` |
+| `TRAFFIC_SHEET`, `TF_TRIAL` | `source/dashboard/mktsheet.py` | Where the 4 charts get the area totals: a shared sheet, or else the file `totals.csv` (area totals only: no region rows, no site or cell names). `TF_TRIAL` writes "Trial data" beside them |
 | `HIDE0`, `HIDEV` | `source/dashboard/mkparts.py` | The panels that start hidden (now the charts). Raise `HIDEV` when the list changes, so screens with a saved choice take it once too |
 | `PARTS` | `source/dashboard/mkparts.py` | The panels that can be hidden, each with its own button (it shows while the mouse moves or after a touch). The menu lists the hidden ones. The choice is kept on each device, and the other panels take the free space |
 | `PAGE_URL` | `source/dashboard/mkqr.py` | Address in the QR code. Empty means the address the page is hosted at |
@@ -46,7 +48,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 78
+bash build.sh 79
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.

@@ -8,7 +8,7 @@ im=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'geo/{n}.webp','rb'
 V=json.load(open('views.json'));K=['bgc','moa','mkt']
 import math
 X0,Y0=121.0150,14.5475;kx=111320*math.cos(math.radians(Y0))
-CAM=[dict(x=round((V[k]['v']['at'][0]-X0)*kx),y=round((V[k]['v']['at'][1]-Y0)*111320),h=V[k]['v']['dir'],t=V[k]['v']['tilt'],d=V[k]['v']['dist']) for k in K]
+CAM=[dict(x=round((v['at'][0]-X0)*kx),y=round((v['at'][1]-Y0)*111320),h=v['dir'],t=v['tilt'],d=v['dist']) for v in(V[k+'_w']['v'] for k in K)]
 SP=[[ [round((x-50)*8,1),round((y-50)*10.6,1)] for x,y in json.load(open(f'geo/{k}_w.pins.json'))['pins']] for k in K]
 MK=[[ [n,round((x-50)*8,1),round((y-50)*10.6,1)] for n,x,y in json.load(open(f'geo/{k}_w.pins.json')).get('marks',[])] for k in K]
 for k in K:
