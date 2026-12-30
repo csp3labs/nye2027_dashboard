@@ -5,7 +5,7 @@ Three web pages for the New Year 2027 countdown event support. They are made for
 | Page | What it is |
 | --- | --- |
 | `launch.html` | Kickoff page: a guest presses the button, then loading, countdown and title page, and it opens onto the dashboard |
-| `index.html` | The dashboard (version 81) |
+| `index.html` | The dashboard (version 82) |
 | `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time. A crowd shouts the last ten numbers and the music starts at midnight. The Sound button in the dashboard's menu silences it. To rehearse it, set `TRY` to `True` in `source/dashboard/mklast.py`, which adds "Try last minute" to the menu; keep it off on the live site |
 
 **Keep the three files in the same folder with these names.** They open each other by name.
@@ -29,7 +29,8 @@ The dashboard reads the field test results and the live chat from two Google She
 | `FIRST` | `source/dashboard/mkfront.py` | The operator in the middle when the launch page opens onto the dashboard: Globe |
 | `CHIME`, `CALLS` | `source/dashboard/mkchime.py` | The chimes of the last minute: a rising run at 11:59:00 PM, then five, four, three and two strikes every 10 seconds, and one deep strike at 11:59:50. `bells` or `tones` |
 | `LOOK` | `source/dashboard/mkregion.py` | How long the map shows a whole area with its event regions when it moves to another area, in milliseconds (0 = no stop). The regions are in `regions.json` |
-| `TRAFFIC_SHEET`, `TF_TRIAL` | `source/dashboard/mktsheet.py` | Where the 4 charts get the area totals: the "Totals" tab of a shared sheet; until that has been read, the file `totals.csv` (area totals only: no region rows, no site or cell names). Zeros and incomplete steps are left out (`PARTIAL`). `TF_TRIAL` writes "Trial data" beside them |
+| `TRAFFIC_SHEET`, `TF_START` | `source/dashboard/mktsheet.py` | Where the 4 charts get the area totals: the "Totals" tab of a shared sheet; until that has been read, the file `totals.csv` (area totals only: no region rows, no site or cell names). Zeros and incomplete steps are left out (`PARTIAL`). `TF_START` is when the event data begins (December 31, 9 AM): once the sheet has data from then on, all earlier data is ignored and "Trial data" disappears by itself |
+| `DROP`, `HISTORY`, `THEMES` | `source/dashboard/mkinsight.py` | The ticker's insights from the totals sheet: users and traffic of each area, peaks and new highs (during the event since `TF_START`, also past midnight), and the busiest site (tab "Top"). Zeros and sudden drops are never told |
 | `FIRST_WAIT` | `source/dashboard/mkfirst.py` | From midnight to the end of January 1 (Philippine time), whoever opens the dashboard sees the celebration first, once per tab, with a Skip button. Not on screens that refresh themselves, and not when the launch page opens the dashboard. If the celebration has not loaded after this many milliseconds, the dashboard shows. "Celebration page" in the menu plays it at any time |
 | `UNIT` | `source/dashboard/mkaxis.py` | The words under the chart names (what the side axis counts). The step also draws the axes and puts 4G above 5G |
 | `HIDE0`, `HIDEV` | `source/dashboard/mkparts.py` | The panels that start hidden (now the charts). Raise `HIDEV` when the list changes, so screens with a saved choice take it once too |
@@ -50,7 +51,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 82
+bash build.sh 83
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.
