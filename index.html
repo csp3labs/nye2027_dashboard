@@ -137,7 +137,7 @@ svg.g{flex:none;width:7cqw;height:7cqw;fill:none;stroke:currentColor;stroke-widt
 .mp .n{position:absolute;right:calc(16*var(--u));top:calc(16*var(--u));width:calc(52*var(--u));height:calc(52*var(--u));border-radius:50%;background:rgba(8,14,39,.85);box-shadow:inset 0 0 0 calc(2*var(--u)) #4f83f5}.mp .n svg{width:100%;height:100%}
 
 /* ---- ticker bar, and the room for it ---- */
-.screen{padding:calc(12*var(--u)) calc(20*var(--u));gap:calc(14*var(--u)) calc(18*var(--u));grid-template-rows:calc(88*var(--u)) calc(150*var(--u)) minmax(0,1fr) calc(240*var(--u)) calc(80*var(--u));grid-template-areas:"menu main video" "count main video" "map main chat" "map charts chat" "tick tick tick"}
+.screen{padding:calc(12*var(--u)) calc(20*var(--u));gap:calc(14*var(--u)) calc(18*var(--u));grid-template-rows:calc(88*var(--u)) calc(150*var(--u)) minmax(0,1fr) calc(298*var(--u)) calc(80*var(--u));grid-template-areas:"menu main video" "count main video" "map main chat" "map charts chat" "tick tick tick"}
 .ph{width:calc(404*var(--u));height:calc(668*var(--u));margin:calc(-334*var(--u)) 0 0 calc(-202*var(--u))}.ph:not([data-at="0"]){width:calc(274*var(--u));height:calc(510*var(--u));margin:calc(-262*var(--u)) 0 0 calc(-137*var(--u))}
 .ch{padding-top:calc(8*var(--u))!important;padding-bottom:0!important}.ch .ln{height:calc(182*var(--u))!important;width:auto!important;max-width:100%}
 .mp .pc{inset:calc(-22*var(--u)) 0 auto;height:auto;aspect-ratio:720/1532}
@@ -250,7 +250,7 @@ html.mob,.mob body{height:auto;overflow:visible}.mob body{overflow-x:clip}
 .lv i{position:relative;width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:#ff2f48}.lv i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#ff5468}.lv.on i::after{animation:onair 1.6s ease-out infinite}
 @keyframes onair{to{transform:scale(2.4);opacity:0}}
 /* ---- countdown: cards that flip like an old card clock. Digits: Sofia Sans Extra Condensed, SIL Open Font License 1.1 ---- */
-.screen{grid-template-rows:calc(88*var(--u)) calc(150*var(--u)) calc(10*var(--u)) minmax(0,1fr) calc(240*var(--u)) calc(80*var(--u));grid-template-areas:"menu main video" "count main video" "count main chat" "map main chat" "map charts chat" "tick tick tick"}
+.screen{grid-template-rows:calc(88*var(--u)) calc(150*var(--u)) calc(10*var(--u)) minmax(0,1fr) calc(298*var(--u)) calc(80*var(--u));grid-template-areas:"menu main video" "count main video" "count main chat" "map main chat" "map charts chat" "tick tick tick"}
 .count{padding:calc(10*var(--u)) calc(13*var(--u))}.count p{padding:0 calc(5*var(--u));font-size:calc(34*var(--u));font-weight:700;line-height:1.1}
 .count.run #hms{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.count:not(.run) .fl{display:none}
 .count:not(.run) #hms{font-size:calc(100*var(--u));line-height:1.05;text-align:center;color:#ffe066}
@@ -358,7 +358,7 @@ html.mob,.mob body{height:auto;overflow:visible}.mob body{overflow-x:clip}
 /* --z: the phones grow with their panel. --ox: room kept for the menu and the countdown when they stand on the panel */
 .main{--z:1;--zc:1;--oy:0;--sx:0;--ox:0px}.ph{left:calc(50% + var(--ox)/2)}
 html:not(.mob) .ph{width:calc(404*var(--u)*var(--z));height:calc(668*var(--u)*var(--z));margin:calc(-334*var(--u)*var(--z)) 0 0 calc(-202*var(--u)*var(--z))}
-html:not(.mob) .ph:not([data-at="0"]){width:calc(274*var(--u)*var(--z));height:calc(510*var(--u)*var(--z));margin:calc(-262*var(--u)*var(--z)) 0 0 calc(-137*var(--u)*var(--z))}
+html:not(.mob) .ph:not([data-at="0"]){width:calc(274*var(--u)*var(--z));height:calc(510*var(--u)*var(--z));margin:calc((var(--sy,0) - 262*var(--z))*var(--u)) 0 0 calc(-137*var(--u)*var(--z))}
 /* --zc: the front phone grows up to a fifth more than the others where the panel is tall (the charts are hidden). It moves down a little (--oy), under the logos, and the others move apart (--sx) */
 html:not(.mob) .ph[data-at="0"]{width:calc(404*var(--u)*var(--zc));height:calc(668*var(--u)*var(--zc));margin:calc((var(--oy) - 334*var(--zc))*var(--u)) 0 0 calc(-202*var(--u)*var(--zc))}
 html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + var(--sx))*var(--u)*var(--z))) rotateY(14deg)}html:not(.mob) .ph[data-at="1"]{transform:translateX(calc((368 + var(--sx))*var(--u)*var(--z))) rotateY(-14deg)}
@@ -411,6 +411,14 @@ html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + var(--sx) +
 
 /* ---- charts with real totals ---- */
 .tfs em.tr{color:#ffc93d}.tfs em.tr::before{background:#ffc93d}.tf .pk.no{color:var(--soft)}.w.tf .rw.no b{color:var(--soft)}
+
+/* ---- charts with axes ---- */
+.tfs em{height:calc(36*var(--u));padding:0 calc(16*var(--u));border-radius:calc(18*var(--u));background:#26346f;color:#fff;font-weight:700}.tfs em.tr{background:#ffc93d;color:#1a1200;font-weight:800}.tfs em.tr::before{background:#1a1200}
+.ch.tf .un{font-size:calc(22*var(--u));font-weight:600;line-height:calc(24*var(--u));color:var(--soft);white-space:nowrap}
+.ch:not(.w).tf .pk{height:calc(44*var(--u));line-height:calc(44*var(--u))}.ch:not(.w).tf .at{font-size:calc(22*var(--u));line-height:calc(23*var(--u))}.w.tf .rw b.long{font-size:calc(38*var(--u))}
+.ch:not(.w).tf svg{height:calc(98*var(--u));bottom:calc(8*var(--u))}.w.tf svg{height:calc(176*var(--u));bottom:calc(8*var(--u))}
+.tf svg text.ax,.w.tf svg text.ax{font:600 21px "Red Hat Display";fill:#c3d0f5}
+.w.tf .rw{margin-top:calc(6*var(--u))}.mob .ch{height:calc(248*var(--u))}
 </style></head><body><div class="screen" id="screen"><script>const PHONE_VIEW=true; /* false: the big screen layout on every device */
 try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&innerWidth<=1100&&innerHeight>innerWidth)&&!b&&!/^#(blocks|menu)$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.getElementById('screen').classList.add('boot')}catch{}</script>
 <section class="tile menu"><button class="brg" id="open" aria-label="Open filters and controls"><i></i><i></i><i></i></button><b>NYE 2027</b><span class="lv" id="lv" role="status"></span><button class="mb gochat" id="goChat" aria-label="Go to the live chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg></button><div class="name">Menu button</div></section>
@@ -599,17 +607,26 @@ const dot=q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8" fill
 /* view 1: four tiles, the peak over its curve */
 const sheet=()=>+getComputedStyle(document.documentElement).getPropertyValue('--sw')||1920; /* width of the sheet in its own units */
 let wide1=214,wide2=216;const wideCharts=()=>{wide1=214;wide2=216;const e=$('#charts'),W=e.getBoundingClientRect().width/($('#screen').getBoundingClientRect().width/sheet());if(!HIDE.size&&sheet()===1920||mob()||!W)return;const big=e.classList.contains('big'),w=W/(big?1.9:1);wide1=Math.max(120,Math.round(big?(w-18)/2-38:214+(w-1064)/4));wide2=Math.max(120,Math.round(big?w-308:216+(w-1064)/2))};
-const tile1=(name,unit,k,v,sp)=>{if(!v.length)return`<section class="tile ch tf" style="--c:${TF_C[k%2]}" aria-label="${name}: no data"><h3><u></u>${name}</h3><p class="pk no"><b>–</b></p><p class="at">no data yet</p><div class="name">${name}<small>peak</small></div></section>`;const p=peakOf(v),m=v[p][1],q=pathOf(v,m,wide1,52,sp).map(([x,y,t])=>[x,y+8,t]);return`<section class="tile ch tf" style="--c:${TF_C[k%2]}" aria-label="${name}: peak ${tidy(m,unit)}${unit?' '+unit:''} at ${clockH(v[p][0])}"><h3><u></u>${name}</h3><p class="pk"><b>${tidy(m,unit)}</b>${unit}</p><p class="at">peak at ${clockH(v[p][0])}</p><svg viewBox="0 0 ${wide1+2} 60" style="width:calc(${wide1+2}*var(--u))" aria-hidden="true"><path d="${filled(q,60)}" fill="${TF_C[k%2]}" fill-opacity=".24"/><path d="${drawn(q)}" fill="none" stroke="${TF_C[k%2]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M${q[p][0].toFixed(1)} ${q[p][1].toFixed(1)}V60" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>${dot(q[p])}</svg><div class="name">${name}<small>peak</small></div></section>`};
-/* view 2: two wide tiles, 5G against 4G */
-const tile2=(name,unit,five,four,sp)=>{const A=[['5G',five,TF_C[1]],['4G',four,TF_C[0]]].map(([n,v,c])=>({n,v,c,p:v.length?peakOf(v):-1})),R=A.filter(r=>r.p>=0),m=Math.max(...R.map(r=>r.v[r.p][1]));for(const r of R){r.q=pathOf(r.v,m,wide2,136,sp).map(([x,y,t])=>[x,y+10,t]);r.y=r.q.at(-1)[1]+9}
+/* the side axis goes from 0 to a round number just above the peak; the bottom axis from the first to the last time shown */
+const roof=m=>{if(!(m>0))return 1;const e=10**Math.floor(Math.log10(m));return e*[1,1.2,1.6,2,3,4,5,6,8,10].find(q=>q*e>=m*.9999)},short=n=>n>=1000?+(n/1000).toFixed(1)+'k':String(+n.toFixed(2)),GY=44,UNIT={GB:'GB every 5 minutes','':'average connected users'};
+const axText=(x,y,t,a='start')=>`<text class="ax" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}">${t}</text>`;
+/* side numbers, lines across and times, for a plot w wide and h high that starts at (GY, 8) */
+const axes=(w,h,top,[a,b],mid)=>{const ys=mid?[0,top/2,top]:[0,top];let o=ys.map(n=>{const y=8+h-n/top*h;return`<path d="M${GY} ${y}H${GY+w}" stroke="#35529f" stroke-width="2"${n?' stroke-dasharray="3 6"':''}/>`+axText(GY-8,y+7,short(n),'end')}).join('');const y=8+h+26;
+ o+=axText(GY-(b>a?6:0),y,clockH(a))+(b>a?axText(GY+w,y,clockH(b),'end'):'');
+ if(b>a){const step=[5,10,15,30,60,120].find(q=>(b-a)/6e4/q<=5)*6e4,t=Math.round((a+b)/2/step)*step,x=(t-a)/(b-a)*w;if(x>108&&x<w-108)o+=axText(GY+x,y,clockH(t),'middle')+`<path d="M${(GY+x).toFixed(1)} ${8+h}v6" stroke="#35529f" stroke-width="2"/>`}return o};
+const placed=(v,top,w,h,sp)=>pathOf(v,top,w,h,sp).map(([x,y,t])=>[x+GY,y+8,t]);
+const tile1=(name,unit,k,v,sp)=>{const c=TF_C[k%2],u=unit?UNIT[unit]:'average connected',nm=`<div class="name">${name}<small>peak</small></div></section>`;if(!v.length)return`<section class="tile ch tf" style="--c:${c}" aria-label="${name}: no data"><h3><u></u>${name}</h3><p class="un">${u}</p><p class="pk no"><b>–</b></p><p class="at">no data yet</p>${nm}`;
+ const p=peakOf(v),m=v[p][1],top=roof(m),w=wide1-GY,q=placed(v,top,w,56,sp);return`<section class="tile ch tf" style="--c:${c}" aria-label="${name}, ${u}: peak ${tidy(m,unit)} at ${clockH(v[p][0])}"><h3><u></u>${name}</h3><p class="un">${u}</p><p class="pk"><b>${tidy(m,unit)}</b></p><p class="at">peak at ${clockH(v[p][0])}</p><svg viewBox="0 0 ${wide1+2} 98" style="width:calc(${wide1+2}*var(--u))" aria-hidden="true">${axes(w,56,top,sp)}<path d="${filled(q,64)}" fill="${c}" fill-opacity=".24"/><path d="${drawn(q)}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M${xy(q[p])}V64" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>${dot(q[p])}</svg>${nm}`};
+/* view 2: two wide tiles, 4G above 5G */
+const tile2=(name,unit,five,four,sp)=>{const A=[['4G',four,TF_C[0]],['5G',five,TF_C[1]]].map(([n,v,c])=>({n,v,c,p:v.length?peakOf(v):-1})),R=A.filter(r=>r.p>=0),top=roof(Math.max(0,...R.map(r=>r.v[r.p][1]))),w=wide2-14;for(const r of R){r.q=placed(r.v,top,w,134,sp);r.y=r.q.at(-1)[1]+9}
  const g=R.length>1?R[1].y-R[0].y:99;if(Math.abs(g)<27){const d=(27-Math.abs(g))/2*(g<0?-1:1);R[1].y+=d;R[0].y-=d}
- return`<section class="tile ch w tf" aria-label="${name}: ${A.map(r=>r.p<0?r.n+' no data':`${r.n} peak ${tidy(r.v[r.p][1],unit)} at ${clockH(r.v[r.p][0])}`).join(', ')}"><h3>${name}<small>peak${unit?' in '+unit:''}</small></h3>${A.map(r=>r.p<0?`<div class="rw no" style="--c:${r.c}"><u></u><span>${r.n}</span><b>–</b><p class="at">no data yet</p></div>`:`<div class="rw" style="--c:${r.c}"><u></u><span>${r.n}</span><b>${tidy(r.v[r.p][1],unit)}</b><p class="at">at ${clockH(r.v[r.p][0])}</p></div>`).join('')}<svg viewBox="0 0 ${wide2+46} 150" style="width:calc(${wide2+46}*var(--u))" aria-hidden="true"><path d="M0 149H${wide2}" stroke="#35529f" stroke-width="2"/>${R.map(r=>`<path d="${drawn(r.q)}" fill="none" stroke="${r.c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}${R.map(r=>dot(r.q[r.p])+`<text x="${wide2+10}" y="${r.y.toFixed(1)}">${r.n}</text>`).join('')}</svg><div class="name">${name}<small>4G and 5G</small></div></section>`};
+ return`<section class="tile ch w tf" aria-label="${name}, ${UNIT[unit]}: ${A.map(r=>r.p<0?r.n+' no data':`${r.n} peak ${tidy(r.v[r.p][1],unit)} at ${clockH(r.v[r.p][0])}`).join(', ')}"><h3>${name}<small class="un">${UNIT[unit]}</small></h3>${A.map(r=>r.p<0?`<div class="rw no" style="--c:${r.c}"><u></u><span>${r.n}</span><b>–</b><p class="at">no data yet</p></div>`:`<div class="rw" style="--c:${r.c}"><u></u><span>${r.n}</span><b${tidy(r.v[r.p][1],unit).length>5?' class="long"':''}>${tidy(r.v[r.p][1],unit)}</b><p class="at">peak ${clockH(r.v[r.p][0])}</p></div>`).join('')}<svg viewBox="0 0 ${w+GY+38} 176" style="width:calc(${w+GY+38}*var(--u))" aria-hidden="true">${axes(w,134,top,sp,true)}${R.map(r=>`<path d="${drawn(r.q)}" fill="none" stroke="${r.c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}${R.map(r=>dot(r.q[r.p])+`<text x="${GY+w+8}" y="${r.y.toFixed(1)}">${r.n}</text>`).join('')}</svg><div class="name">${name}<small>4G and 5G</small></div></section>`};
 const hideButton=k=>{const n={count:'countdown',map:'map',main:'test results',charts:'charts',video:'video',chat:'chat',tick:'ticker'}[k];return`<button type="button" class="hb" data-h="${k}" aria-label="Hide ${n}" title="Hide ${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.900 5.200A10 10 0 0 1 12 5c6 0 9.500 7 9.500 7a17 17 0 0 1-2.700 3.600M6.300 6.800A16 16 0 0 0 2.500 12S6 19 12 19a9.500 9.500 0 0 0 4.900-1.400M10 10.100a2.800 2.800 0 0 0 3.900 3.900M3 3l18 18"/></svg></button>`};
 const TF_TURN=12000;let tfView=0,tfArea=-1,tfTimer=0,tfWas='';
 /* the location and the time stand once, above the charts */
 function traffic(fade=false){const a=areaOf(loc),moved=a!==tfArea;if(moved){tfView=0;tfArea=a;clearInterval(tfTimer);tfTimer=setInterval(()=>{if(booting||!timer||document.hidden)return;tfView++;traffic(true)},TF_TURN)}
 const G=TF_SAMPLE?[AREAS[a][0]]:TF_GROUPS[a].filter((g,i)=>!i||TF.by[g]?.some(m=>m.size)),n=tfView%(G.length*2),g=G[n>>1],wide=n%2,sp=tfSpan();
- const v=[0,1,2,3].map(k=>series(a,k,g)),last=Math.max(0,...v.map(x=>x.at(-1)?.[0]||0)),late=!TF_SAMPLE&&now()-last>TF_LATE,asOf=!last?'no data yet':`as of ${clockH(last)}${!TF_SAMPLE&&(TF_TRIAL||late)&&tfDay.format(last)!==tfDay.format(now())?', '+tfDay.format(last):''}`,note=TF_SAMPLE?'<em>Sample data</em>':TF_TRIAL?'<em class="tr">Trial data</em>':late&&last?'<em class="tr">No newer data</em>':'';
+ const v=[0,1,2,3].map(k=>series(a,k,g)),last=Math.max(0,...v.map(x=>x.at(-1)?.[0]||0)),late=!TF_SAMPLE&&now()-last>TF_LATE,asOf=!last?'no data yet':`${sp[0]<last?clockH(sp[0])+' to ':''}${clockH(last)}${!TF_SAMPLE&&(TF_TRIAL||late)&&tfDay.format(last)!==tfDay.format(now())?', '+tfDay.format(last):''}`,note=TF_SAMPLE?'<em>Sample data</em>':TF_TRIAL?'<em class="tr">Trial data</em>':late&&last?'<em class="tr">No newer data</em>':'';
  const html=`<div class="tfs"><b>${PIN}${g}</b><span>${asOf}</span>${note}</div>${hideButton('charts')}`+(wide?tile2('Traffic','GB',v[1],v[0],sp)+tile2('Users','',v[3],v[2],sp):tile1('4G traffic','GB',0,v[0],sp)+tile1('5G traffic','GB',1,v[1],sp)+tile1('4G users','',2,v[2],sp)+tile1('5G users','',3,v[3],sp));
  if(html===tfWas)return;tfWas=html;const box=$('#charts');box.innerHTML=html;if((fade||moved)&&!booting&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const e of box.querySelectorAll('.ch'))e.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'})}
 setInterval(()=>{if(!booting)traffic()},20000);
@@ -629,7 +646,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 78, Dec 30, 2026, 5:19 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 79, Dec 30, 2026, 5:29 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -944,13 +961,13 @@ const arrange=()=>{const scr=$('#screen'),on=k=>!HIDE.has(k),st=scr.style;for(co
  const rows=[[over?mid:'menu',mid,side[0]],[over?mid:on('count')?'count':left,mid,side[0]],[over?mid:on('count')?'count':left,mid,side.at(-1)],[left,mid,side.at(-1)]];
  if(low)rows.push([over?'charts':left,'charts',side.at(-1)]);if(on('tick'))rows.push(['tick','tick',side.length?'tick':undefined]);
  st.gridTemplateAreas=rows.map(r=>`"${r.filter(Boolean).join(' ')}"`).join(' ');st.gridTemplateColumns=`${px(360)} minmax(0,1fr)${side.length?' var(--c3)':''}`;
- st.gridTemplateRows=[px(88),px(150),px(10),'minmax(0,1fr)',...(low?[px(240)]:[]),...(on('tick')?[px(80)]:[])].join(' ');
+ st.gridTemplateRows=[px(88),px(150),px(10),'minmax(0,1fr)',...(low?[px(298)]:[]),...(on('tick')?[px(80)]:[])].join(' ');
  if(over){$('.menu').style.gridArea='1/1/2/2';$('.count').style.gridArea='2/1/4/2'}
  size()};
 /* the phones fill their panel, up to one and a half times their usual size */
 const size=()=>{const sc=$('#screen');sc.style.setProperty('--ks',sc.getBoundingClientRect().width/sc.offsetWidth||1); /* a small window shows the sheet shrunk: the buttons keep a size a finger can hit */
- const m=$('.main'),snap=z=>z<1.03?1:z,u=$('#screen').offsetWidth/sheet();if(mob()||!m.offsetWidth)return;const w=m.offsetWidth/u-(m.classList.contains('over')?378:0);const h=m.offsetHeight/u,z=HIDE.size?snap(Math.min(1.5,h/706,w/(1062+.46*(sheet()-1920)))):1,c=HIDE.size?Math.max(z,Math.min(z*1.2,(h-158)/668)):1,more=c>z*1.03;
- for(const[k,v]of[['--z',z.toFixed(3)],['--zc',(more?c:z).toFixed(3)],['--oy',more?12:0],['--sx',more?12:0]])m.style.setProperty(k,v)};
+ const m=$('.main'),snap=z=>z<1.03?1:z,u=$('#screen').offsetWidth/sheet();if(mob()||!m.offsetWidth)return;const w=m.offsetWidth/u-(m.classList.contains('over')?378:0);const h=m.offsetHeight/u,f=h/706,z=f<.985?f:HIDE.size?snap(Math.min(1.5,h/706,w/(1062+.46*(sheet()-1920)))):1,c=HIDE.size?Math.max(z,Math.min(z*1.2,(h-158)/668)):z,more=c>z*1.03;
+ for(const[k,v]of[['--z',z.toFixed(3)],['--sy',z<1?12:0],['--zc',(more?c:z).toFixed(3)],['--oy',more?12:0],['--sx',more?12:0]])m.style.setProperty(k,v)};
 const showPart=k=>{const tick=HIDE.has('tick');if(!k)HIDE.clear();else if(!HIDE.delete(k))HIDE.add(k);try{localStorage.setItem('nye_hide',JSON.stringify([...HIDE]))}catch{}arrange();wideCharts();traffic();
  if(tick!==HIDE.has('tick'))restartTicker();if(shown>=0)names(shown);dispatchEvent(new Event('resize'))};
 for(const[k]of PARTS)if(k!=='charts')partOf(k).insertAdjacentHTML('beforeend',hideButton(k)); /* the charts are drawn again and again, with their button */
@@ -1069,7 +1086,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='164e727a29',CHECK=60000;
+const BUILD='4264dd55d0',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
