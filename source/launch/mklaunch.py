@@ -1,8 +1,9 @@
 # kickoff launch page v2: launch.src.html + holo.js + three.iife.js + holo.json + pictures -> launch.html
-# usage: python3 mklaunch.py <brand_src folder> <out.html> [dashboard file name]   (photos: photos/bgc-1.jpg, bgc-2.jpg, bgc-3.jpg (upright), moa-1.jpg, mkt-1.jpg ...; an optional credit in photos/bgc-1.txt ...)
+# usage: python3 mklaunch.py <brand_src folder> <out.html> [dashboard file name, or the word loop for the page that plays by itself again and again]   (photos: photos/bgc-1.jpg, bgc-2.jpg, bgc-3.jpg (upright), moa-1.jpg, mkt-1.jpg ...; an optional credit in photos/bgc-1.txt ...)
 import sys,io,base64,os,glob,json
 from PIL import Image
-brand,out=sys.argv[1:3];dash=sys.argv[3] if len(sys.argv)>3 else 'index.html'
+brand,out=sys.argv[1:3];dash=sys.argv[3] if len(sys.argv)>3 else 'index.html';loop=dash=='loop'
+if loop:dash='about:blank'
 uri=lambda b,t:f'data:{t};base64,'+base64.b64encode(b).decode()
 def web(im,q):
     f=io.BytesIO();im.save(f,'WEBP',quality=q);return uri(f.getvalue(),'image/webp')
@@ -16,6 +17,7 @@ for k in('bgc','moa','mkt'):
         c=p[:-4]+'.txt';L.append({'src':uri(open(p,'rb').read(),'image/jpeg'),'credit':R(c).strip() if os.path.exists(c) else ''})
     V[f'@PH_{k.upper()}@']=json.dumps(L).replace('<','\\u003c')
 s=R('launch.src.html');import re
+if loop:assert 'const LOOP=false' in s;s=s.replace('const LOOP=false','const LOOP=true')
 sol=json.load(open('solutions/sol.json')) if re.search(r'SOLUTIONS=true',s) else {}
 V['@SOL@']=json.dumps({k:{'p':p,'img':uri(open(f'solutions/sol-{k}.webp','rb').read(),'image/webp')} for k,p in sol.items()})
 for k,v in V.items():

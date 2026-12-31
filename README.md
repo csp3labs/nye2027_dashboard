@@ -5,6 +5,7 @@ Three web pages for the New Year 2027 countdown event support. They are made for
 | Page | What it is |
 | --- | --- |
 | `launch.html` | Kickoff page: a guest presses the button, then loading, countdown and title page, and it opens onto the dashboard |
+| `launch-loop.html` | The launch page as a loop: it starts by itself, never opens the dashboard and begins again after the title page. Browsers keep it silent until one click or key press on the page. Made from the same source as `launch.html` |
 | `index.html` | The dashboard (version 90) |
 | `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time. A crowd shouts the last ten numbers and the music starts at midnight. The Sound button in the dashboard's menu silences it. To rehearse it, set `TRY` to `True` in `source/dashboard/mklast.py`, which adds "Try last minute" to the menu; keep it off on the live site |
 

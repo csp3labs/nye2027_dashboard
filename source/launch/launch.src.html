@@ -285,6 +285,9 @@ const PHONE=PHONE_VIEW&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.
 /* the Opti film plays during the power-up: it starts START seconds after the press, its finished logo goes into the reactor at LAND, and the power-up then lasts FILMBOOT in all.
    SOUND=false plays it without its sound.
    FILM=false leaves it out. A device that can't play it, or is set to show less motion, gets the short power-up of BOOT seconds */
+/* LOOP: the page starts by itself, never opens the dashboard and plays again and again (launch-loop.html, made by mklaunch.py with the word loop). FIRSTWAIT and AGAIN: seconds with the button on screen before the first and each later round;
+   AGAIN counts from the title page's split, so OPEN seconds of it pass behind the opening page */
+const LOOP=false,FIRSTWAIT=5,AGAIN=8.5;
 /* MUSIC is the loudness of the music and sound effects, 0 to 1; 0 leaves them out. SOUND=false silences everything. They are made by music.py, which has the same step times as this page: change both together */
 const MUSIC=.65,FILM=true,SOUND=true,START=1,LAND=15.6,FILMBOOT=19.8;
 /* the words during the power-up after the button is pressed, one after another. With the film the last two come after the logo is in the reactor */
@@ -350,15 +353,17 @@ const frameFit=()=>{const up=innerWidth<innerHeight*1.2,t=PHONE_VIEW&&innerWidth
 /* the music and sound effects: four recordings, each started with its step. They are played as audio files, the way the film is, and not with Web Audio: over Android Auto the film was heard and Web Audio was not.
    cue(name, seconds already gone) starts one; at: when its first moment was, on the page's clock. EARLY: a file needs about this long from play() to its first sound, so it is started that much ahead */
 const EARLY=.08;
+let still=false,tries=0,heard=false;
 const clips={},playing={},clock=()=>performance.now()/1000;
 if(SOUND&&MUSIC)try{const D=JSON.parse($('sounddata').textContent);for(const k in D){const a=clips[k]=new Audio(URL.createObjectURL(new Blob([Uint8Array.from(atob(D[k]),c=>c.charCodeAt(0))],{type:'audio/mpeg'})));a.preload='auto';a.volume=MUSIC;a.onerror=()=>console.warn('No sound:',k)}}catch(e){console.warn('No sound:',e.message)}
 $('sounddata').remove();
-const cue=(k,late=0)=>{const a=clips[k];if(!a||playing[k])return;playing[k]={a,at:clock()-late,off:false};if(late>.1)a.currentTime=late;a.play().catch(()=>{})};
+const cue=(k,late=0)=>{const a=clips[k];if(!a||playing[k])return;playing[k]={a,at:clock()-late,off:false};if(late>.1)a.currentTime=late;if(LOOP&&still)return;a.play().then(()=>{heard=true},()=>{})};
 const hush=k=>{const p=playing[k];if(!p||p.off)return;p.off=true;const n=clock(),f=setInterval(()=>{p.a.volume=MUSIC*Math.max(0,1-(clock()-n)/.3);if(!p.a.volume){clearInterval(f);p.a.pause()}},30)};
 /* twice a second: put the sound back in step with the picture if it is late, and start the film or the music again where the show is by now if a call, a car screen or another app stopped it */
-let still=false,tries=0;
-setInterval(()=>{if(document.hidden||step==='idle'||still)return;
+
+setInterval(()=>{if(document.hidden||step==='idle'||!LOOP&&still)return;
  if(step==='boot'&&filming&&!film.ended&&!film.seeking&&film.currentTime>0){const x=(performance.now()-t0)/1000-START,d=x-film.currentTime;if(x<film.duration-.3&&(film.paused||tries&&tries<5&&Math.abs(d)>.6)){tries=film.paused?1:tries+1;film.currentTime=Math.min(film.duration-.1,x+.3);if(film.paused)film.play().catch(()=>{})}}
+ if(still)return;
  for(const k in playing){const p=playing[k],a=p.a,x=clock()-p.at;if(p.off||a.seeking)continue;if(a.ended||x>a.duration-.2){p.off=x>a.duration;continue}
   if(a.paused||Math.abs(a.currentTime-x)>.25)a.currentTime=x;if(a.paused)a.play().catch(()=>{})}},500);
 /* the pause and play buttons of the phone or the car turn the sound off and on; the show itself goes on */
@@ -390,7 +395,7 @@ let loaded=false,step='idle';
 const tell=()=>$('dash').contentWindow?.postMessage({nye:step==='part'||step==='done'?'open':'wait',after:step==='part'?OPEN*500:0},'*');
 /* "Launch page" in the dashboard's menu sends nye:restart, which goes back to the button */
 addEventListener('message',e=>{if(e.source!==$('dash').contentWindow)return;if(e.data==='nye:ready')tell();else if(e.data==='nye:restart')location.reload()});
-const look=()=>{loaded=true;tell();let d=null;try{d=$('dash').contentDocument}catch{}if(d&&/^https?:/.test(location.protocol)&&$('warn'))$('warn').hidden=!!d.getElementById('screen')};
+const look=()=>{loaded=true;tell();let d=null;try{d=$('dash').contentDocument}catch{}if(!LOOP&&d&&/^https?:/.test(location.protocol)&&$('warn'))$('warn').hidden=!!d.getElementById('screen')};
 $('dash').addEventListener('load',look);
 if($('dash').dataset.in)look();
 
@@ -412,17 +417,18 @@ const ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},set=(e,v)=>{if(e.
 const say=(a,b='',same=false)=>{const e=$('say');e.classList.toggle('same',same);e.innerHTML='<div class="in"></div>';e.firstChild.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;e.firstChild.append(s)}};
 const frame=now=>{
  const gap=now-last;last=now;let t=(now-t0)/1000;const s=now/1000,f=Math.min(1,gap/160);px+=(tx-px)*f;py+=(ty-py)*f;const P=spots(),lean={px:calm?0:px,py:calm?0:py,sheet:P.sheet,u:Math.min(show.clientWidth/P.sheet[0],show.clientHeight/P.sheet[1])};
+ if(LOOP&&step==='idle'&&t>=wait&&(film.readyState>2||!film.src||t>wait+10))$('go').click();
  if(step==='idle')holo?.draw('city',s,{k:k0=calm?.5:.5-.5*Math.cos(s*.05),boom:calm?-1:100+s%15.5,at:P.idle,...lean});
  else if(step==='boot'){
   /* the city goes dark, then is scanned back in from the streets up while the camera climbs. Two bright coils chase round the ring, faster and faster, until all are lit */
-  if(filming&&t>=START&&film.paused&&!film.ended&&film.currentTime===0)film.play().catch(()=>{film.muted=true;return film.play()}).catch(()=>{if(step==='boot'){useFilm(false);$('core').innerHTML=TRI}});
+  if(filming&&t>=START&&film.paused&&!film.ended&&film.currentTime<(LOOP?.5:.001))film.play().catch(()=>{film.muted=true;return film.play()}).catch(()=>{if(step==='boot'){useFilm(false);$('core').innerHTML=TRI}});
   const z=filming?t-LAND+1.3:t,len=filming?FILMBOOT-LAND+1.3:BOOT,c=ease((z-1.3)/(len-2)),n=z>len-1.3?COUNT:0,q=Math.max(0,z),h=Math.floor(q*4+q*q*.9),w=filming?(t<START+.4?0:t<LAND+.6?-2:t<LAND+2.3?1:2):Math.min(POWER.length-1,Math.floor(t/BOOT*POWER.length));
   coils.forEach((e,i)=>e.classList.toggle('on',i<n||[0,1,2].some(j=>(h-j+COUNT*9)%(COUNT/2)===i%(COUNT/2))));
   if(w!==word){word=w;say(POWER[w]||'')}
   /* nothing to draw while the film covers the city */
   if(!filming||t<START+.4||z>1.2)holo?.draw('city',s,{k:k0+t/boot*.9,up:calm?1:t<1.1?1-ease(t/1.1):.02+.98*ease((z-1.3)/(len-2.6)),far:P.near-.1*c,tilt:26*c,at:go(P.idle,P.mid,c),...lean});
   if(t>=boot-RISE-EARLY)cue('rise',t-boot+RISE);if(t>=boot-EARLY)cue('load',t-boot);
-  if(t>=boot){enter('load',now);film.pause();URL.revokeObjectURL(film.src);film.remove()}
+  if(t>=boot){enter('load',now);film.pause();if(LOOP){film.style.display='none';film.currentTime=0}else{URL.revokeObjectURL(film.src);film.remove()}}
  }else if(step==='load'){
   /* the ring waits just short of full if the dashboard is still loading, for 10 seconds at most */
   let k=Math.min(1,t/LOAD);if(!loaded&&t<LOAD+10)k=Math.min(k,.99);
@@ -454,7 +460,7 @@ const frame=now=>{
   if(k>=1){enter('count',now);hush('load');cue('count')}
  }else if(step==='count'){
   const i=Math.floor(t),n=COUNT-i,part=(COUNT-1)/3,at=Math.min(3,Math.floor(t/part));
-  if(n<=0){enter('doors',t0+COUNT*1000);setTimeout(()=>body.classList.add('ready'),1500);requestAnimationFrame(frame);return}
+  if(n<=0){enter('doors',t0+COUNT*1000);if(!LOOP)setTimeout(()=>body.classList.add('ready'),1500);requestAnimationFrame(frame);return}
   if(i!==shown){shown=i;lit(n);const c=$('core');c.textContent=n;c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}
   if(at!==place){place=at;const p=PLACES[at];shots.forEach((d,i)=>d.classList.toggle('in',i===at));if(p)say(p.name,p.note);else say('Happy New Year 2027')}
   const l=t-at*part;
@@ -464,14 +470,37 @@ const frame=now=>{
   if(t<CLEAR)holo?.draw('all',s,{k:1,far:.8-.25*ease(t/CLEAR),at:P.mid,...lean});
   /* the camera comes down slowly over the city */
   else{const d=calm?1:ease((t-CLEAR)/7);holo?.draw('city',s,{k:.15+t/HOLD*.7,far:1.45-.45*d,tilt:9*(1-d),at:P.gate,boom:calm?-1:t-CLEAR+.4,...lean})}
-  if(t>=HOLD){for(const c of document.querySelectorAll('.leaf canvas')){c.width=$('gl').width;c.height=$('gl').height;const x=c.getContext('2d');x.fillStyle='#030714';x.fillRect(0,0,c.width,c.height);if(holo){x.drawImage($('gl'),0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.drawImage($('glow'),0,0,c.width,c.height)}}enter('part',now)}
+  if(t>=HOLD){for(const c of document.querySelectorAll('.leaf canvas')){c.width=$('gl').width;c.height=$('gl').height;const x=c.getContext('2d');x.fillStyle='#030714';x.fillRect(0,0,c.width,c.height);if(holo){x.drawImage($('gl'),0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.drawImage($('glow'),0,0,c.width,c.height)}}if(LOOP)again(now);else enter('part',now)}
  }else if(step==='part'){if(t>=OPEN+.6){step='done';holo?.stop();show.remove();body.classList.remove('part');$('dash').tabIndex=0;$('dash').focus();return}}
  if(step!=='part')holo?.pace(gap);
  requestAnimationFrame(frame)};
+/* the looping page: the title page moves to a layer of its own and splits there, onto the button of the next round */
+let wait=FIRSTWAIT;const first=$('core').innerHTML,IDLE='Get ready for the launch';
+const again=now=>{const over=document.createElement('div'),parts=[...show.children].filter(e=>e.matches('.gate,.seam,.light,.flash')),marks=parts.map(e=>{const m=document.createComment('');e.before(m);return m});
+ over.className=show.className+' part';over.style.cssText=show.style.cssText+';pointer-events:none';over.append(...parts);show.after(over);
+ /* moving the title page starts its entrance again: put that at its end, and let only the split itself run */
+ for(const a of over.getAnimations({subtree:true}))if(!['upper','lower','seam','light'].includes(a.animationName))try{a.finish()}catch{}
+ setTimeout(()=>{marks.forEach((m,i)=>m.replaceWith(parts[i]));over.remove()},(OPEN+.6)*1000);
+ show.className='show idle';done=0;shown=place=word=-1;tries=0;close=true;placeLabels();coils.forEach(c=>c.classList.remove('on'));$('pins').classList.remove('near','sum');
+ for(const e of [...pins,...areas,...sols,...beams,$('who')])e.classList.remove('on','hot');shots.forEach(d=>d.classList.remove('in'));pins.forEach((p,i)=>p.lastChild.textContent=pinText[i]);
+ $('core').classList.remove('hit');$('core').innerHTML=first;$('go').disabled=false;say(IDLE);wait=AGAIN;step='idle';t0=now};
+const pinText=pins.map(p=>p.lastChild.textContent);
+if(LOOP){say(IDLE);$('dash').remove();
+ /* sound: browsers keep a page silent until someone has clicked it once, so there is a button for it, which stays until the sound is on; a click anywhere or a key does it too. After that both buttons come with the pointer and go after a while */
+ const box=document.createElement('div'),b=document.createElement('button'),f=document.createElement('button'),css=document.createElement('style');box.className='tools';
+ css.textContent='.tools{position:fixed;z-index:70;right:20px;bottom:20px;display:flex;gap:10px;transition:opacity .5s}.tools button{min-height:46px;padding:8px 20px;border:2px solid #6fe3ff;border-radius:99px;background:rgba(6,30,66,.92);color:#fff;font:700 18px "Red Hat Display",sans-serif;cursor:pointer}.quiet .tools{opacity:0;pointer-events:none}.quiet,.quiet *{cursor:none!important}';document.head.append(css);
+ const label=()=>{b.textContent=heard&&!still?'Turn sound off':'Turn sound on';f.hidden=!document.fullscreenEnabled||!!document.fullscreenElement};let timer=0;const wake=ms=>{clearTimeout(timer);body.classList.remove('quiet');label();timer=setTimeout(()=>heard||!SOUND?body.classList.add('quiet'):wake(3000),ms)};
+ b.onclick=()=>{b.blur();still=heard&&!still;film.muted=still;for(const k in clips){const a=clips[k],p=playing[k],on=p&&!p.off&&!a.ended;if(still){a.pause();continue}
+   if(on)a.currentTime=Math.max(0,clock()-p.at);a.play().catch(()=>{});if(!on)a.pause()}heard=true;label()};
+ f.textContent='Full screen';f.onclick=()=>{f.blur();document.documentElement.requestFullscreen().catch(()=>{})};document.addEventListener('fullscreenchange',label);
+ box.append(b,f);body.append(box);wake(6000);for(const e of['pointerup','keydown'])addEventListener(e,v=>{if(!heard&&v.isTrusted&&!v.target.closest?.('.tools'))b.onclick()});for(const e of['pointermove','pointerdown'])addEventListener(e,()=>wake(4000));setInterval(label,1000);
+ /* keep the screen on */
+ const stay=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};stay();document.addEventListener('visibilitychange',stay)}
 requestAnimationFrame(frame);
-const press=()=>{if(step!=='idle')return;$('go').disabled=true;useFilm(film.readyState>2);$('core').innerHTML=filming?'':TRI;
+const press=()=>{if(step!=='idle')return;
+ if(LOOP){for(const k in playing){playing[k].a.pause();delete playing[k]}for(const k in clips){clips[k].volume=MUSIC;clips[k].currentTime=0}film.style.display=''}$('go').disabled=true;useFilm(film.readyState>2);$('core').innerHTML=filming?'':TRI;
  /* some browsers only allow sound that is asked for at the press itself */
- if(filming){film.muted=!SOUND;film.play().catch(()=>{});film.pause()}
+ if(filming){film.muted=!SOUND||LOOP&&still;film.play().catch(()=>{});film.pause()}
  for(const k in clips)if(k!=='press'){clips[k].play().catch(()=>{});clips[k].pause()}
  cue('press');
  enter('boot',performance.now())};
