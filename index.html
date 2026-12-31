@@ -424,7 +424,7 @@ html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + var(--sx) +
 #hny{position:fixed;z-index:49;inset:0;display:none;place-content:center;justify-items:center;gap:2vmin;padding:24px;text-align:center;color:#fff;background:radial-gradient(90% 80% at 50% 60%,#2a1470,#04050f 75%);font-family:'Red Hat Display',sans-serif}
 .first #hny{display:grid}#hny b{font-size:clamp(34px,8vmin,130px);font-weight:900;line-height:1.05;letter-spacing:-.02em}#hny span{font-size:clamp(17px,2.6vmin,40px);font-weight:500;color:#d9ceff}
 #stop.skip,#hear{position:fixed;z-index:51;top:max(1.5vmin,env(safe-area-inset-top));bottom:auto;left:auto;right:max(1.5vmin,env(safe-area-inset-right));height:44px;padding:0 20px;border-radius:22px;background:#0a1238b8;border:1.5px solid #ffffff73;color:#fff;font:600 17px 'Red Hat Display',sans-serif;cursor:pointer}
-#hear{right:auto;left:max(1.5vmin,env(safe-area-inset-left))}#hear[hidden]{display:none}
+#hear{right:auto;left:max(1.5vmin,env(safe-area-inset-left))}#hear[hidden],#cp[hidden]{display:none}
 
 /* ---- traffic and user insights in the ticker ---- */
 .tick .tr{color:#1a1033;gap:calc(14*var(--u))}.tick .tr small{font-size:.6em;font-weight:700;letter-spacing:-.01em}.tick .tr i{font-style:normal;font-size:.76em;font-weight:800;letter-spacing:-.02em;color:#4d2600}
@@ -464,7 +464,7 @@ try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&
 <div class="vlk" id="vk" hidden><input id="vi" type="url" placeholder="Paste a video link" aria-label="Video link" autocomplete="off" spellcheck="false"><div class="opt"><button id="vs">Show</button></div></div><div class="hid" id="hid" hidden><h4>Hidden panels<small>tap to show</small></h4><div class="opt" id="shw"></div></div>
 <h4>Connections</h4><ul class="cn" id="cn"></ul>
 <div class="opt vpick" id="vp"></div><h4>Results and picture</h4><div class="opt"><button id="xls">Export sheet</button><button id="gs">Go to GSheet</button><button id="png">Save as PNG</button></div><p class="note" id="gsn"></p>
-<h4>Event</h4><div class="opt"><a id="lp" href="launch.html">Launch page</a><a id="cp" href="celebrate.html">Celebration page</a></div><p class="note ver" id="ver"></p></div></div></aside><div class="toast" id="toast" role="status"></div><button id="stop" hidden>Stop the preview</button>
+<h4>Event</h4><div class="opt"><a id="lp" href="launch.html">Launch page</a><a id="cp" href="celebrate.html" hidden>Celebration page</a></div><p class="note ver" id="ver"></p></div></div></aside><div class="toast" id="toast" role="status"></div><button id="stop" hidden>Stop the preview</button>
 </div><script>
 {
 /* ============ SAMPLE DATA: replace with the live sheet ============ */
@@ -685,7 +685,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 87, Dec 31, 2026, 9:21 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 88, Dec 31, 2026, 9:30 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -1066,6 +1066,8 @@ const LAUNCH_PAGE='launch.html',LAUNCH_ONLINE='https://claude.ai/artifact/EMcBPa
   if(/^http/.test(location.protocol)){const r=await fetch(LAUNCH_PAGE,{method:'HEAD',cache:'no-store'}).catch(()=>null);if(!r?.ok){toast(r?'launch.html is not in the same folder as the dashboard.':'No connection. Try again.',7000);return}}
   location.href=LAUNCH_PAGE}}
 /* the celebration plays over the dashboard and splits open onto it, as at midnight. Opened in a new tab, the link shows celebrate.html by itself */
+/* the button is there from midnight on, also on a screen that is already open */
+const celebrationButton=()=>{$('#cp').hidden=Date.now()<MIDNIGHT};celebrationButton();setInterval(celebrationButton,1000);
 $('#cp').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const m=MIDNIGHT-Date.now();if(m<13*60000&&m>-160000)return toast('Not now: the real countdown is running.',5000);playShow(-10)};
 /* ============ EXPORT ============ */
 $('#ver').textContent=VERSION;
@@ -1206,7 +1208,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='4cb0dadd11',CHECK=60000;
+const BUILD='f942beb556',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
