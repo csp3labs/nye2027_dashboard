@@ -22,7 +22,7 @@ sub("/* the dashboard as it looks at this moment,","""/* ============ LIVE VIDEO
    a reload, as long as the browser may use the camera without asking. A video that stops is tried again every 5 seconds. Other visitors never see a question. */
 /* VIDEO_LINK: a video that every visitor sees: a Facebook live (the address with /videos/ in it), a YouTube link, a direct .m3u8 or .mp4 address, or a viewing page that allows being shown inside another page. It is public here, so only a link that may be public.
    "Video link" in the menu shows a link on this screen only; it is kept in this browser. "Live video" (a camera) goes before both */
-const VIDEO_LINK='https://www.facebook.com/erljohnbidesece/videos/1598545988748128';
+const VIDEO_LINK='https://www.facebook.com/erljohnbidesece/videos/1737595771220744';
 const linkNow=()=>{try{return localStorage.getItem('nye_video')||VIDEO_LINK}catch{return VIDEO_LINK}};
 const frameOf=u=>{const y=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/))([\w-]{11})/.exec(u);return y?`https://www.youtube-nocookie.com/embed/${y[1]}?autoplay=1&mute=1&playsinline=1`:u};
 /* the address of a Facebook video as Facebook's player wants it; '' for a short link, which it does not take */
