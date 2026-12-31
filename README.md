@@ -5,7 +5,7 @@ Three web pages for the New Year 2027 countdown event support. They are made for
 | Page | What it is |
 | --- | --- |
 | `launch.html` | Kickoff page: a guest presses the button, then loading, countdown and title page, and it opens onto the dashboard |
-| `index.html` | The dashboard (version 83) |
+| `index.html` | The dashboard (version 84) |
 | `celebrate.html` | The midnight celebration. The dashboard starts it at 11:59:50 PM on December 31, Philippine time. A crowd shouts the last ten numbers and the music starts at midnight. The Sound button in the dashboard's menu silences it. To rehearse it, set `TRY` to `True` in `source/dashboard/mklast.py`, which adds "Try last minute" to the menu; keep it off on the live site |
 
 **Keep the three files in the same folder with these names.** They open each other by name.
@@ -52,7 +52,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 84
+bash build.sh 85
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.

@@ -22,7 +22,7 @@ sub("/* the dashboard as it looks at this moment,","""/* ============ LIVE VIDEO
    a reload, as long as the browser may use the camera without asking. A video that stops is tried again every 5 seconds. Other visitors never see a question. */
 /* VIDEO_LINK: a video that every visitor sees: a Facebook live (the address with /videos/ in it), a YouTube link, a direct .m3u8 or .mp4 address, or a viewing page that allows being shown inside another page. It is public here, so only a link that may be public.
    "Video link" in the menu shows a link on this screen only; it is kept in this browser. "Live video" (a camera) goes before both */
-const VIDEO_LINK='';
+const VIDEO_LINK='https://www.facebook.com/erljohnbidesece/videos/1598545988748128';
 const linkNow=()=>{try{return localStorage.getItem('nye_video')||VIDEO_LINK}catch{return VIDEO_LINK}};
 const frameOf=u=>{const y=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/))([\w-]{11})/.exec(u);return y?`https://www.youtube-nocookie.com/embed/${y[1]}?autoplay=1&mute=1&playsinline=1`:u};
 /* the address of a Facebook video as Facebook's player wants it; '' for a short link, which it does not take */
@@ -30,16 +30,18 @@ const fbUrl=u=>{if(!/^https:\\/\\/(?:[\\w-]+\\.)?(?:facebook\\.com|fb\\.watch)\\
 /* Facebook's own player, silent at first because browsers only start a silent video by themselves; a visitor turns the sound on in the player. It is shown while it plays.
    Until the live starts, and when Facebook cannot be reached, the panel shows its placeholder and tries again every FB_TRY ms. After the end the placeholder stays: trying again would
    play the recording, and a new live has a new address anyway. Facebook does not start videos by itself on phones, so there the player is shown at once and the visitor taps it */
-const FB_TRY=60000;let fbReady=null,fbTurn=0;
+const FB_TRY=60000,FB_SHOW=10000;let fbReady=null,fbTurn=0;
 const fbLoad=()=>fbReady||=new Promise((ok,no)=>{window.fbAsyncInit=()=>{FB.init({xfbml:false,version:'v24.0'});ok()};const e=document.createElement('script');e.src='https://connect.facebook.net/en_US/sdk.js';e.crossOrigin='anonymous';e.onerror=()=>{e.remove();fbReady=null;no()};document.head.append(e)});
-const fbShow=href=>{const tile=$('.video'),turn=++fbTurn,id='fb'+turn,mine=()=>turn===fbTurn,shown=on=>{videoState(on?'ok':'',on?'':'Live video plays here');tile.classList.remove('on');tile.classList.toggle('link',on)},wait=()=>{clearTimeout(linkTry);linkTry=setTimeout(showLink,FB_TRY)};
+const fbShow=href=>{let ended=false;const tile=$('.video'),turn=++fbTurn,id='fb'+turn,mine=()=>turn===fbTurn,shown=on=>{videoState(on?'ok':'',on?'':'Live video plays here');tile.classList.remove('on');tile.classList.toggle('link',on)},wait=()=>{clearTimeout(linkTry);linkTry=setTimeout(showLink,FB_TRY)};
  shown(false);wait();
  fbLoad().then(()=>{if(!mine())return;const box=document.createElement('div'),d=document.createElement('div');box.className='fbv';d.className='fb-video';d.id=id;Object.assign(d.dataset,{href,autoplay:'true',allowfullscreen:'true',showText:'false',width:Math.max(220,Math.floor(Math.min(tile.clientWidth,tile.clientHeight*16/9)))});box.append(d);tile.insertBefore(box,$('#vd'));
   const ready=m=>{if(m.type!=='video'||m.id!==id)return;FB.Event.unsubscribe('xfbml.ready',ready);if(!mine())return;const p=m.instance,on=(e,f)=>p.subscribe(e,()=>mine()&&f());
    on('startedPlaying',()=>{clearTimeout(linkTry);shown(true)});on('paused',()=>clearTimeout(linkTry));on('startedBuffering',()=>{if(tile.classList.contains('link'))wait()});on('finishedBuffering',()=>{if(tile.classList.contains('link'))clearTimeout(linkTry)});
-   on('finishedPlaying',()=>{clearTimeout(linkTry);shown(false)});on('error',()=>{shown(false);wait()});
+   on('finishedPlaying',()=>{ended=true;clearTimeout(linkTry);shown(false)});on('error',()=>{ended=true;shown(false);wait()});
    if(mob()||matchMedia('(pointer:coarse)').matches){clearTimeout(linkTry);shown(true)}p.mute();p.play()};
-  FB.Event.subscribe('xfbml.ready',ready);FB.XFBML.parse(box)},()=>{})};
+  FB.Event.subscribe('xfbml.ready',ready);FB.XFBML.parse(box);
+  /* a player that is there but does not start by itself, or does not report it: shown anyway, so that the visitor can press play */
+  setTimeout(()=>{if(mine()&&!ended&&box.querySelector('iframe')&&!tile.classList.contains('link')){clearTimeout(linkTry);shown(true)}},FB_SHOW)},()=>{})};
 let linkTry=0;
 const showLink=()=>{clearTimeout(linkTry);const u=linkNow(),tile=$('.video'),v=$('#vd');fbTurn++;tile.querySelector('.fbv')?.remove();tile.querySelector('iframe')?.remove();tile.classList.remove('link');if(v.getAttribute('src')){v.onerror=null;v.removeAttribute('src');v.load();tile.classList.remove('on')}$('#vl').setAttribute('aria-pressed',!!u&&!VIDEO.want);if(VIDEO.want||!/^https:\/\//i.test(u))return false;
  if(/\.(m3u8|mp4|webm)(\?|#|$)/i.test(u)){const again=()=>{videoState('bad','The video cannot play. Trying again');linkTry=setTimeout(showLink,10000)};v.onerror=again;v.loop=/\.(mp4|webm)/i.test(u);v.src=u;v.play().then(()=>videoState('ok',''),()=>{});return true}
