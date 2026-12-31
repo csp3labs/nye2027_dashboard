@@ -45,9 +45,9 @@ sub("/* ============ OPENING ============","""/* ============ HIDE A PANEL =====
    the last-minute chimes and the midnight show come with or without the countdown. */
 const PARTS=[['count','Countdown'],['map','Map'],['main','Test results'],['charts','Charts'],['video','Video'],['chat','Chat'],['tick','Ticker']],partOf=k=>$('.screen>.'+k);
 const HIDE=new Set((()=>{try{const v=JSON.parse(localStorage.getItem('nye_hide')||'[]');return Array.isArray(v)?v.filter(k=>PARTS.some(p=>p[0]===k)):[]}catch{return[]}})());
-/* The charts start hidden (since 30 December 2026). HIDE0 is what a screen starts with; HIDEV is raised when that changes, so screens
-   with a saved choice take it once too. What is shown or hidden there afterwards is kept. */
-const HIDE0=['charts'],HIDEV='2';try{if(localStorage.getItem('nye_hide_v')!==HIDEV){HIDE0.forEach(k=>HIDE.add(k));localStorage.setItem('nye_hide',JSON.stringify([...HIDE]));localStorage.setItem('nye_hide_v',HIDEV)}}catch{HIDE0.forEach(k=>HIDE.add(k))}
+/* Every panel starts visible (the charts again since 31 December 2026). HIDE0 is what a screen starts without, SHOW0 what it gets back even if it was
+   saved as hidden; HIDEV is raised when either changes, so screens with a saved choice take the change once and keep their own choice after that */
+const HIDE0=[],SHOW0=['charts'],HIDEV='3';try{if(localStorage.getItem('nye_hide_v')!==HIDEV){HIDE0.forEach(k=>HIDE.add(k));SHOW0.forEach(k=>HIDE.delete(k));localStorage.setItem('nye_hide',JSON.stringify([...HIDE]));localStorage.setItem('nye_hide_v',HIDEV)}}catch{HIDE0.forEach(k=>HIDE.add(k))}
 const arrange=()=>{const scr=$('#screen'),on=k=>!HIDE.has(k),st=scr.style;for(const[k]of PARTS)partOf(k).classList.toggle('gone',!on(k));
  $('#hid').hidden=!HIDE.size;$('#shw').innerHTML=PARTS.filter(p=>!on(p[0])).map(([k,n])=>`<button data-p="${k}">${n}</button>`).join('')+(HIDE.size>1?'<button data-p="">Show all</button>':'');
  const hero=['main','video','charts','chat'].find(on)||'',over=!mob()&&!on('map')&&(hero==='main'||hero==='video');

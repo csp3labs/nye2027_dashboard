@@ -709,7 +709,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 90, Dec 31, 2026, 10:25 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 91, Dec 31, 2026, 11:47 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -1021,9 +1021,9 @@ document.addEventListener('fullscreenchange',()=>$('#full').setAttribute('aria-p
    the last-minute chimes and the midnight show come with or without the countdown. */
 const PARTS=[['count','Countdown'],['map','Map'],['main','Test results'],['charts','Charts'],['video','Video'],['chat','Chat'],['tick','Ticker']],partOf=k=>$('.screen>.'+k);
 const HIDE=new Set((()=>{try{const v=JSON.parse(localStorage.getItem('nye_hide')||'[]');return Array.isArray(v)?v.filter(k=>PARTS.some(p=>p[0]===k)):[]}catch{return[]}})());
-/* The charts start hidden (since 30 December 2026). HIDE0 is what a screen starts with; HIDEV is raised when that changes, so screens
-   with a saved choice take it once too. What is shown or hidden there afterwards is kept. */
-const HIDE0=['charts'],HIDEV='2';try{if(localStorage.getItem('nye_hide_v')!==HIDEV){HIDE0.forEach(k=>HIDE.add(k));localStorage.setItem('nye_hide',JSON.stringify([...HIDE]));localStorage.setItem('nye_hide_v',HIDEV)}}catch{HIDE0.forEach(k=>HIDE.add(k))}
+/* Every panel starts visible (the charts again since 31 December 2026). HIDE0 is what a screen starts without, SHOW0 what it gets back even if it was
+   saved as hidden; HIDEV is raised when either changes, so screens with a saved choice take the change once and keep their own choice after that */
+const HIDE0=[],SHOW0=['charts'],HIDEV='3';try{if(localStorage.getItem('nye_hide_v')!==HIDEV){HIDE0.forEach(k=>HIDE.add(k));SHOW0.forEach(k=>HIDE.delete(k));localStorage.setItem('nye_hide',JSON.stringify([...HIDE]));localStorage.setItem('nye_hide_v',HIDEV)}}catch{HIDE0.forEach(k=>HIDE.add(k))}
 const arrange=()=>{const scr=$('#screen'),on=k=>!HIDE.has(k),st=scr.style;for(const[k]of PARTS)partOf(k).classList.toggle('gone',!on(k));
  $('#hid').hidden=!HIDE.size;$('#shw').innerHTML=PARTS.filter(p=>!on(p[0])).map(([k,n])=>`<button data-p="${k}">${n}</button>`).join('')+(HIDE.size>1?'<button data-p="">Show all</button>':'');
  const hero=['main','video','charts','chat'].find(on)||'',over=!mob()&&!on('map')&&(hero==='main'||hero==='video');
@@ -1234,7 +1234,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='d4bfd614d3',CHECK=60000;
+const BUILD='d53228dff4',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));

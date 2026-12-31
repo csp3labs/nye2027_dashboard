@@ -36,7 +36,7 @@ The dashboard reads the field test results and the live chat from two Google She
 | `VIDEO_LINK` | `source/dashboard/mkvideo.py` | A public video link that every visitor sees in the video panel. Empty: the panel only shows what is chosen in the menu of that computer (Live video for a camera or a virtual camera, Video link for a pasted link). For a Facebook live use the address with `/videos/` in it; the video must be public |
 | `FIRST_WAIT` | `source/dashboard/mkfirst.py` | From midnight to the end of January 1 (Philippine time), whoever opens the dashboard sees the celebration first, once per tab, with a Skip button. Not on screens that refresh themselves, and not when the launch page opens the dashboard. If the celebration has not loaded after this many milliseconds, the dashboard shows. "Celebration page" in the menu plays it at any time |
 | `UNIT` | `source/dashboard/mkaxis.py` | The words under the chart names (what the side axis counts). The step also draws the axes and puts 4G above 5G |
-| `HIDE0`, `HIDEV` | `source/dashboard/mkparts.py` | The panels that start hidden (now the charts). Raise `HIDEV` when the list changes, so screens with a saved choice take it once too |
+| `HIDE0`, `SHOW0`, `HIDEV` | `source/dashboard/mkparts.py` | `HIDE0`: panels that start hidden (now none). `SHOW0`: panels that come back once even where they were saved as hidden (now the charts). Raise `HIDEV` when either changes |
 | `PARTS` | `source/dashboard/mkparts.py` | The panels that can be hidden, each with its own button (it shows while the mouse moves or after a touch). The menu lists the hidden ones. The choice is kept on each device, and the other panels take the free space |
 | `PAGE_URL` | `source/dashboard/mkqr.py` | Address in the QR code. Empty means the address the page is hosted at |
 
@@ -54,7 +54,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 91
+bash build.sh 92
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.
