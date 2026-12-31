@@ -54,7 +54,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 96
+bash build.sh 97
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.
