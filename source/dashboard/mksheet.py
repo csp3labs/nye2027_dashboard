@@ -90,8 +90,10 @@ const readRows=t=>{const H=t[0].map(h=>String(h).trim().toUpperCase()),col=re=>H
  /* OK, NOT OK, NO SIGNAL or NULL; VoLTE, SMS, WhatsApp and Viber hold how many of 5 tries worked, as in the ASEAN dashboard */
  const good=v=>{v=String(v??'').trim();if(!v||/^(null|n\/?a|-)$/i.test(v))return null;if(/^(no|fail|x$|ng$)/i.test(v))return false;if(/^(ok|pass|yes|good|success)/i.test(v))return true;const f=/^(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+))?/.exec(v);return f?+f[1]>=+(f[2]||5):null};
  const when=v=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?)?/i.exec(String(v??'').trim());if(!m)return 0;let h=+(m[4]||0);if(m[7])h=h%12+(/p/i.test(m[7])?12:0);return Date.UTC(+m[3],m[1]-1,+m[2],h,+(m[5]||0),+(m[6]||0))-288e5};
+ /* the Date the tester entered is the time of the test. A Date without a time gets the time of the answer. No Date, or one later than the answer itself: the Timestamp */
+ const tested=r=>{const t=when(r[C.at]);let d=when(r[C.day]);if(!d)return t;if(t&&!/:/.test(r[C.day]))d+=(t+288e5)%864e5;return t&&d>t+600000?t:d};
  const place=r=>{const m=String(r[C.main]??'').toUpperCase(),v=k=>C[k]<0?'':String(r[C[k]]??'');return/BGC|BCG/.test(m)?AREAS[0][1][[/stage/i,/amph/i,/abenson/i,/terra/i].findIndex(x=>x.test(v('BGC')))]:/MOA/.test(m)?AREAS[1][1][[/north/i,/south/i,/stage/i].findIndex(x=>x.test(v('MOA')))]:/MAKATI/.test(m)?AREAS[2][1][[/^(?!.*paseo).*makati/i,/paseo/i].findIndex(x=>x.test(v('MAKATI')))]:-1};
- let skipped=0;const out=[];for(const r of t.slice(1)){if(!r.some(v=>String(v??'').trim()))continue;const loc=place(r),op=[/smart/i,/globe/i,/dito/i].findIndex(x=>x.test(r[C.net]??'')),at=when(r[C.at])||when(r[C.day]);
+ let skipped=0;const out=[];for(const r of t.slice(1)){if(!r.some(v=>String(v??'').trim()))continue;const loc=place(r),op=[/smart/i,/globe/i,/dito/i].findIndex(x=>x.test(r[C.net]??'')),at=tested(r);
   if(!(loc>=0)||op<0||!at){skipped++;continue}
   const rs=num(r[C.rsrp]);out.push({loc,op,when:at,speed:S.map(([d,u,p])=>({down:pos(r[d]),up:pos(r[u]),ping:pos(r[p])})),
    apps:APPS.map((n,i)=>{const g=A[i].map(c=>good(r[c]));return[n,g.includes(false)?false:g.includes(true)?true:null]}),

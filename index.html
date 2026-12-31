@@ -685,7 +685,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 88, Dec 31, 2026, 9:30 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 89, Dec 31, 2026, 9:33 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -770,8 +770,10 @@ const readRows=t=>{const H=t[0].map(h=>String(h).trim().toUpperCase()),col=re=>H
  /* OK, NOT OK, NO SIGNAL or NULL; VoLTE, SMS, WhatsApp and Viber hold how many of 5 tries worked, as in the ASEAN dashboard */
  const good=v=>{v=String(v??'').trim();if(!v||/^(null|n\/?a|-)$/i.test(v))return null;if(/^(no|fail|x$|ng$)/i.test(v))return false;if(/^(ok|pass|yes|good|success)/i.test(v))return true;const f=/^(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+))?/.exec(v);return f?+f[1]>=+(f[2]||5):null};
  const when=v=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?)?/i.exec(String(v??'').trim());if(!m)return 0;let h=+(m[4]||0);if(m[7])h=h%12+(/p/i.test(m[7])?12:0);return Date.UTC(+m[3],m[1]-1,+m[2],h,+(m[5]||0),+(m[6]||0))-288e5};
+ /* the Date the tester entered is the time of the test. A Date without a time gets the time of the answer. No Date, or one later than the answer itself: the Timestamp */
+ const tested=r=>{const t=when(r[C.at]);let d=when(r[C.day]);if(!d)return t;if(t&&!/:/.test(r[C.day]))d+=(t+288e5)%864e5;return t&&d>t+600000?t:d};
  const place=r=>{const m=String(r[C.main]??'').toUpperCase(),v=k=>C[k]<0?'':String(r[C[k]]??'');return/BGC|BCG/.test(m)?AREAS[0][1][[/stage/i,/amph/i,/abenson/i,/terra/i].findIndex(x=>x.test(v('BGC')))]:/MOA/.test(m)?AREAS[1][1][[/north/i,/south/i,/stage/i].findIndex(x=>x.test(v('MOA')))]:/MAKATI/.test(m)?AREAS[2][1][[/^(?!.*paseo).*makati/i,/paseo/i].findIndex(x=>x.test(v('MAKATI')))]:-1};
- let skipped=0;const out=[];for(const r of t.slice(1)){if(!r.some(v=>String(v??'').trim()))continue;const loc=place(r),op=[/smart/i,/globe/i,/dito/i].findIndex(x=>x.test(r[C.net]??'')),at=when(r[C.at])||when(r[C.day]);
+ let skipped=0;const out=[];for(const r of t.slice(1)){if(!r.some(v=>String(v??'').trim()))continue;const loc=place(r),op=[/smart/i,/globe/i,/dito/i].findIndex(x=>x.test(r[C.net]??'')),at=tested(r);
   if(!(loc>=0)||op<0||!at){skipped++;continue}
   const rs=num(r[C.rsrp]);out.push({loc,op,when:at,speed:S.map(([d,u,p])=>({down:pos(r[d]),up:pos(r[u]),ping:pos(r[p])})),
    apps:APPS.map((n,i)=>{const g=A[i].map(c=>good(r[c]));return[n,g.includes(false)?false:g.includes(true)?true:null]}),
@@ -1208,7 +1210,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='f942beb556',CHECK=60000;
+const BUILD='15193d73fc',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
