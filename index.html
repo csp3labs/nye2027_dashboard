@@ -709,7 +709,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 91, Dec 31, 2026, 11:47 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 92, Dec 31, 2026, 3:17 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -1203,7 +1203,7 @@ const dayStart=t=>!TF_TRIAL?TF_START:Math.floor((t+2*36e5)/864e5)*864e5-2*36e5,f
 const factsOf=(g,k)=>{const v=[...TF.by[g]?.[k]||[]].filter(x=>x[1]>0&&x[0]<=TF.end&&x[0]>=dayStart(TF.end)).sort((a,b)=>a[0]-b[0]);if(!v.length)return null;const[t,n]=v.at(-1),p=v[peakOf(v)],w=v.filter(x=>x[0]>=t-12*STEP&&x[0]<t).map(x=>x[1]).sort((a,b)=>a-b),usual=w[w.length>>1],h=v.find(x=>x[0]===t-12*STEP)?.[1];
  const fine=TF.end-t<=4*STEP&&!(usual&&n<usual*DROP);return{t,n,fine,peak:p[1],at:p[0],rise:fine&&fresh()&&h&&n>h*1.01?Math.round((n/h-1)*100):0,high:fine&&fresh()&&v.length>=HISTORY&&p[0]===t}};
 const saidAt=t=>(tfDay.format(t)===tfDay.format(now())?'':tfDay.format(t)+', ')+clockH(t),amount=(n,u)=>tidy(n,u)+(u?` <small>${u}</small>`:''),bit=h=>`<span class="o tr">${h}</span>`,trialTag=()=>TF_TRIAL?'<span class="o part"><em>Trial data</em></span>':'';
-const factText=(net,q,u)=>!q?'':bit(`<i>${net}</i>`+(q.high?`${amount(q.n,u)}<u>${NEW()}</u>`:(q.fine&&tidy(q.n,u)!==tidy(q.peak,u)?`${amount(q.n,u)}${q.t===TF.end?'':`<i>at ${saidAt(q.t)}</i>`}<i>, peak</i>`:'<i>peak</i>')+`${amount(q.peak,u)}<i>at ${saidAt(q.at)}</i>`)+(q.high&&q.t!==TF.end?`<i>at ${saidAt(q.t)}</i>`:'')+(q.rise?`<i>+${q.rise}% in an hour</i>`:''));
+const factText=(net,q,u)=>!q?'':bit(`<i>${net}</i>`+(q.high?`${amount(q.n,u)}<u>${NEW()}</u>`:(q.fine&&tidy(q.n,u)!==tidy(q.peak,u)?`${amount(q.n,u)}${q.t===TF.end?'':`<i>as of ${saidAt(q.t)}</i>`}<i>, peak</i>`:'<i>peak</i>')+`${amount(q.peak,u)}<i>as of ${saidAt(q.at)}</i>`)+(q.high&&q.t!==TF.end?`<i>as of ${saidAt(q.t)}</i>`:'')+(q.rise?`<i>+${q.rise}% in an hour</i>`:''));
 const insight=(g,k)=>{if(k<2){const[name,a,b,u]=THEMES[k],q=()=>[factsOf(g,a),factsOf(g,b)];return{logo:'',get tag(){const l=q().filter(x=>x?.fine);return`${name}${l.length?`<small>${saidAt(Math.max(...l.map(x=>x.t)))}</small>`:''}`},title:g,on:()=>!TF_SAMPLE&&q().some(Boolean),body:()=>{const[x,y]=q();return factText('4G',x,u)+factText('5G',y,u)+trialTag()}}}
  const l=()=>[0,1].map(i=>TOP[g]?.[i]).map(x=>x&&x.at>=dayStart(TF.end)&&TF.end-x.at<=12*STEP?x:null);return{logo:'',get tag(){const e=l().filter(Boolean);return`Busiest site<small>${e.length?saidAt(Math.max(...e.map(x=>x.at))):''}</small>`},title:g,on:()=>!TF_SAMPLE&&l().some(Boolean),body:()=>{const[x,y]=l();return(y?bit(`<i>Most 4G users</i>${y.name}<i>${tidy(y.x,'')}</i>`):'')+(x?bit(`<i>Most ${x.both||!x.of?'':x.of+' '}traffic</i>${x.name}<i>${tidy(x.x,'GB')} GB</i>`):'')+trialTag()}}};
 {const n=LOCS.length,cut=ORDER.map((l,i)=>i+1===n||areaOf(ORDER[i+1])!==areaOf(l)?i:-1).filter(i=>i>=0),out=[];let turn=0;FEED.forEach((f,i)=>{out.push(f);const c=cut.indexOf(i%n);if(c<0)return;const a=areaOf(ORDER[i%n]),k=(i/n|0)%3;for(const g of TF_GROUPS[a])out.push(insight(g,k),...(k===2?[Object.assign(insight(g,(i/n|0)%2),{spare:g})]:[]))});
@@ -1234,7 +1234,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='d53228dff4',CHECK=60000;
+const BUILD='95041e6f8f',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
