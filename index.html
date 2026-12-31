@@ -437,6 +437,7 @@ html:not(.mob) .ph[data-at="-1"]{transform:translateX(calc(-1*(368 + var(--sx) +
 .vlk{display:flex;gap:calc(10*var(--u));margin-top:calc(12*var(--u))}.vlk[hidden],.mob .vlk{display:none}.vlk input{flex:1;min-width:0;height:calc(52*var(--u));padding:0 calc(18*var(--u));border:calc(2*var(--u)) solid var(--blue);border-radius:calc(26*var(--u));background:#0a1238;color:#fff;font:500 calc(22*var(--u)) 'Red Hat Display',sans-serif}
 .vlk input::placeholder{color:var(--soft);opacity:1}
 .drawer{overflow-y:auto}.vpick{margin-top:calc(12*var(--u))}.vpick:empty{display:none}.mob :is(#cam,#vl,.vpick){display:none}
+.mp .cl .pt span.lg{font-size:calc(24*var(--u))}.mob .mp .cl .pt span.lg{font-size:calc(18*var(--u))}.tick .lb b.lng{font-size:calc(28*var(--u))}.mob .tick .lb b.lng{font-size:calc(14*var(--u))}
 </style></head><body><div id="hny" role="status"><b>Happy New Year 2027!</b><span>The celebration is starting</span></div><button id="hear" hidden>Turn on the sound</button><script>
 /* CELEBRATION FIRST: from midnight to the end of January 1, Manila time. Not for a screen that has just refreshed itself (its address has a fresh ?v=), not inside the launch page, and once per tab */
 try{const n=Date.now(),v=+new URLSearchParams(location.search).get('v');let seen=null,back=null;try{seen=sessionStorage.getItem('nye_first');back=sessionStorage.getItem('nye_view')}catch{}
@@ -462,7 +463,7 @@ try{let b=null;try{b=sessionStorage.getItem('nye_view')}catch{}if(!(PHONE_VIEW&&
 {
 /* ============ SAMPLE DATA: replace with the live sheet ============ */
 const MIDNIGHT=Date.parse('2027-01-01T00:00:00+08:00');
-const AREAS=[['BGC',[0,1,2,7]],['MOA',[3,4,8]],['Makati',[5,6]]],LOCS=['Main Stage','Amphitheater','Abensons','MOA North','MOA South','Makati Ave','Paseo de Roxas','Terrapark','MOA Stage'],ORDER=AREAS.flatMap(a=>a[1]),isAvg=l=>l>=LOCS.length,areaOf=l=>isAvg(l)?l-LOCS.length:AREAS.findIndex(a=>a[1].includes(l)),nameOf=l=>isAvg(l)?AREAS[areaOf(l)][0]:LOCS[l],OPS=['Smart','Globe','DITO'];
+const AREAS=[['BGC',[0,1,2,7]],['MOA',[3,4,8]],['Makati',[5,6]]],LOCS=['Main Stage','Amphitheater','Abensons','MOA North (Biker\'s Cafe)','MOA South (Giligan\'s)','Makati Ave','Paseo de Roxas','Terrapark','MOA Stage'],ORDER=AREAS.flatMap(a=>a[1]),isAvg=l=>l>=LOCS.length,areaOf=l=>isAvg(l)?l-LOCS.length:AREAS.findIndex(a=>a[1].includes(l)),nameOf=l=>isAvg(l)?AREAS[areaOf(l)][0]:LOCS[l],shortOf=l=>nameOf(l).replace(/ \(.*/,''),siteOf=l=>/\((.*)\)/.exec(nameOf(l))?.[1]||'',OPS=['Smart','Globe','DITO'];
 const rnd=s=>{const x=Math.sin(s*127.1+11.7)*43758.5453;return x-Math.floor(x)};
 const APPS=['Facebook','TikTok','YouTube','GCash','VoLTE','SMS','WhatsApp','Viber'];
 const TESTS=['Ookla','Opensignal','Fast.com'];
@@ -510,12 +511,12 @@ const strip=o=>`<div class="ss">${half('Apps',o.apps.slice(0,4))}${half('Service
 const mini=o=>`<div class="mini c"><div class="mo"><img src="${LOGO[o.name]}" alt="${o.name}"></div><div class="rows">${o.speed.map(x=>`<div class="r">${logo(x.test)}<div class="${N(x.down)>999?"n4 ":""}${`${N(x.up)}${N(x.ping)}`.length>4?"q6":""}"><div class="n">${VT('DL')}${N(x.down)}</div><div class="q"><span class="ul">${VT('UL')}${N(x.up)}</span><span class="pg">${VT('PING')}${N(x.ping)}</span></div></div></div>`).join('')}</div>${strip(o)}</div>`;
 /* ---- map panel: A close-up of the current area, B whole map with a list, C one map per area ---- */
 const PT={"bgc":[[21.93,35.98],[56.16,19.81],[41.83,53.61]],"moa":[[30.85,16.51],[48.21,54.74]],"mkt":[[50.45,21.26],[23.04,41.47]],"all":[[88.52,43.64],[9.02,66.13],[60.62,34.5]]},NORTH=[0,0,0],KEYS=['bgc','moa','mkt'],CREDIT='© OpenStreetMap, Overture Maps';
-const spot=(l,[x,y],on,name)=>`<button class="pt" data-l="${l}" aria-label="${name||LOCS[l]}" aria-pressed="${on}" style="left:${x}%;top:${y}%;--tx:${x<15?'-14%':x<34?'-28%':x>85?'-84%':x>66?'-72%':'-50%'}">${name===''?'':`<span>${name||LOCS[l]}</span>`}</button>`;
+const spot=(l,[x,y],on,name)=>`<button class="pt" data-l="${l}" aria-label="${name||LOCS[l]}" aria-pressed="${on}" style="left:${x}%;top:${y}%;--tx:${x<15?'-14%':x<34?'-28%':x>85?'-84%':x>66?'-72%':'-50%'}">${name===''?'':`<span${siteOf(l)&&!name?' class="lg"':''}>${name||LOCS[l]}</span>`}</button>`;
 const overview=a=>`<div class="ov"><div class="in">${AREAS.map(([n,ls],i)=>spot(ls[0],PT.all[i],i===a,n)).join('')}</div></div>`;
 /* CAM: where each area's close-up was taken from (metres from the centre of the flat city, heading, tilt, distance). SPOTS: its pins, from the centre of the picture */
 const CAM=[{"x": 3556, "y": 390, "h": 0, "t": 50, "d": 1000}, {"x": -3739, "y": -1380, "h": 0, "t": 50, "d": 1500}, {"x": 981, "y": 968, "h": 0, "t": 50, "d": 1150}],SPOTS=[[[-26.2, -49.2], [149.1, -11.1], [-136.9, 32.2], [305.4, 191.5]], [[-71.5, -98.9], [-77.0, 143.5], [-67.6, -2.5]], [[36.3, 154.7], [-43.0, -128.9]]],MARKS=[[["Globe Tower", 223.6, -247.4]], [["SM Mall of Asia", 87.5, 85.5]], []],FOCAL=1252.8,WIDE=.45,FLY=4400,PAN=2400; /* FLY: between areas, PAN: between spots of one area, in milliseconds */
 const mapEl=document.querySelector('#map'),plane=mapEl.querySelector('.plane'),close=[...mapEl.querySelectorAll('.cl')],needle=mapEl.querySelector('.n g');
-close.forEach((c,a)=>{c.insertAdjacentHTML('beforeend',AREAS[a][1].map((l,i)=>spot(l,[(SPOTS[a][i][0]/8+50),(SPOTS[a][i][1]/10.6+50)],false).replace('<span>','<i></i><i></i><span>')).join('')+MARKS[a].map(([n,x,y])=>`<div class="lm" style="left:${x/8+50}%;top:${y/10.6+50}%"><span><svg viewBox="0 0 20 22" aria-hidden="true"><path fill="#9cc3ff" fill-rule="evenodd" d="M2 22V2h10v6h6v14h-6v-4H9v4zM5 5v2h1.500V5zM8 5v2h1.500V5zM5 9.500v2h1.500v-2zM8 9.500v2h1.500v-2zM5 14v2h1.500v-2zM8 14v2h1.500v-2zM14 11v2h1.500v-2zM14 15v2h1.500v-2z"/></svg>${n}</span></div>`).join(''))});
+close.forEach((c,a)=>{c.insertAdjacentHTML('beforeend',AREAS[a][1].map((l,i)=>spot(l,[(SPOTS[a][i][0]/8+50),(SPOTS[a][i][1]/10.6+50)],false).replace('<span','<i></i><i></i><span')).join('')+MARKS[a].map(([n,x,y])=>`<div class="lm" style="left:${x/8+50}%;top:${y/10.6+50}%"><span><svg viewBox="0 0 20 22" aria-hidden="true"><path fill="#9cc3ff" fill-rule="evenodd" d="M2 22V2h10v6h6v14h-6v-4H9v4zM5 5v2h1.500V5zM8 5v2h1.500V5zM5 9.500v2h1.500v-2zM8 9.500v2h1.500v-2zM5 14v2h1.500v-2zM8 14v2h1.500v-2zM14 11v2h1.500v-2zM14 15v2h1.500v-2z"/></svg>${n}</span></div>`).join(''))});
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-(2-2*t)**3/2},soft=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 /* the resting view of a spot: as close as keeps every pin of the area in sight, with the current one as near the middle as that allows */
 const rest=l=>{const a=areaOf(l),P=[...SPOTS[a],...MARKS[a].map(m=>[m[1],m[2]+24])],i=AREAS[a][1].indexOf(l),c=q=>P.map(p=>p[q]),lo=[Math.min(...c(0)),Math.min(...c(1))],hi=[Math.max(...c(0)),Math.max(...c(1))],low=[126,92,145][a],k=Math.min(1.35,280/(hi[0]-lo[0]||1),(low+125)/(hi[1]-lo[1]||1)); /* low: how far down a pin may stand; MOA South needs room for its name */
@@ -542,7 +543,7 @@ const still=l=>{const a=areaOf(l),v=rest(l);plane.style.transform=ground(v,CAM[a
 /* keep every name inside the panel */
 const names=l=>{const a=areaOf(l),v=rest(l),u=mapEl.clientWidth/356;const P=[...SPOTS[a],...MARKS[a].map(m=>[m[1],m[2]])];close[a].querySelectorAll('.pt,.lm').forEach((p,i)=>{const w=p.querySelector('span').offsetWidth/u/2+8,x=178+P[i][0]*v.k+v.x;p.style.setProperty('--dx',U(clamp(x,w,356-w)-x))})};
 function mapWords(l){const a=areaOf(l);
- mapEl.querySelector('.ft').innerHTML=`<span class="ar">${AREAS[a][0]}${regionOf(l)}</span><b class="sp1">${isAvg(l)?partName(a):LOCS[l]}</b>${overview(a)}<div class="cr" style="position:static;margin-top:.5em">${CREDIT}</div>`;
+ mapEl.querySelector('.ft').innerHTML=`<span class="ar">${siteOf(l)||AREAS[a][0]}${regionOf(l)}</span><b class="sp1">${isAvg(l)?partName(a):shortOf(l)}</b>${overview(a)}<div class="cr" style="position:static;margin-top:.5em">${CREDIT}</div>`;
  mapEl.querySelectorAll('.cl .pt').forEach(p=>p.setAttribute('aria-pressed',isAvg(l)?PICK.has(+p.dataset.l):+p.dataset.l===l));}
 function showMap(l){const from=shown,a=areaOf(l),v=rest(l);if(from===l)return isAvg(l)&&mapWords(l);shown=l;flight.forEach(f=>f.cancel());flight=[];
  mapWords(l);still(l);names(l);
@@ -566,7 +567,7 @@ addEventListener('resize',()=>setTimeout(()=>names(shown),300));document.fonts.r
 /* when the shown test was sent in; empty when that operator has no test here yet */
 const seenAt=(l,o)=>REAL||isAvg(l)?lastOf(l,OPS.indexOf(o.name))?.when:WHEN[l],stampOf=(f,l,o)=>{const w=seenAt(l,o);return w?f.format(w):''};
 /* one operator, one phone */
-const panel=(o,loc)=>`<div class="case t-${o.name.toLowerCase()}"><i class="btn vol"></i><i class="btn pow"></i><div class="scn"><i class="bk"></i>${isSample(loc,OPS.indexOf(o.name))?'<b class="stg">Sample</b>':''}<div class="bar"><time>${isAvg(loc)?avgStamp(loc,o):`<span>${stampOf(dayOf,loc,o)}</span><span>${stampOf(timeOf,loc,o)}</span>`}</time><i></i>${signal(RAD(o,loc))}</div><div class="hd"><h3 class="op"><img src="${LOGO[o.name]}" alt="${o.name}"></h3><div><span${nameOf(loc).length>12?' style="font-size:.86em"':''}>${PIN}${nameOf(loc)}</span>${isAvg(loc)?'<em>Average</em>':`<em>PCI</em> ${has(RAD(o,loc)[3])}`}</div></div>
+const panel=(o,loc)=>`<div class="case t-${o.name.toLowerCase()}"><i class="btn vol"></i><i class="btn pow"></i><div class="scn"><i class="bk"></i>${isSample(loc,OPS.indexOf(o.name))?'<b class="stg">Sample</b>':''}<div class="bar"><time>${isAvg(loc)?avgStamp(loc,o):`<span>${stampOf(dayOf,loc,o)}</span><span>${stampOf(timeOf,loc,o)}</span>`}</time><i></i>${signal(RAD(o,loc))}</div><div class="hd"><h3 class="op"><img src="${LOGO[o.name]}" alt="${o.name}"></h3><div><span${shortOf(loc).length>12?' style="font-size:.86em"':''}>${PIN}${shortOf(loc)}</span>${isAvg(loc)?'<em>Average</em>':`<em>PCI</em> ${has(RAD(o,loc)[3])}`}</div></div>
  <div class="a grow"><div class="k">${KEY}</div>${o.speed.map((r,i)=>`<div class="row">${logo(r.test)}<div class="v d dl">${VT('DL')}${N(r.down)}</div>${spark(past(o,i,loc),r.test)}<div class="e"><div class="v ul">${VT('UL')}${N(r.up)}</div>${spark(past(o,i,loc,"up"),r.test,"up")}<div class="v pg">${VT('PING')}${N(r.ping)}</div></div></div>`).join('')}</div><div class="two">${state('Apps',o.apps.slice(0,4))}${state('Services',o.apps.slice(4))}</div>${mini(o)}<i class="home"></i></div></div>`;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),COL={Smart:'var(--smart)',Globe:'var(--globe)',DITO:'var(--dito)'},avg=(o,k)=>{const v=o.speed.map(r=>r[k]).filter(x=>x!=null);return v.length?v.reduce((t,x)=>t+x,0)/v.length:null};
 const mob=()=>document.documentElement.classList.contains('mob');
@@ -678,7 +679,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 85, Dec 31, 2026, 8:49 AM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 86, Dec 31, 2026, 9:12 AM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -1182,7 +1183,7 @@ const watchHighs=()=>{if(TF_SAMPLE||TF.end===highAt)return;highAt=TF.end;highDue
 setInterval(watchHighs,5000);
 let at=pick(BACK.at,0,FEED.length-1,0),made=at,move=null,run=BACK.run!==false;$('#run').setAttribute('aria-pressed',run);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,rail=$('#tkr');
-const box=f=>{const b=$('#tkl');b.className='lb'+(f.logo?'':' tx');b.innerHTML=`${tkLogo(f.logo)}<div><p>${f.tag}</p><b>${f.title}</b></div>`;if(!calm)b.querySelector('b').animate([{opacity:0,transform:'translateY(50%)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'})};
+const box=f=>{const b=$('#tkl');b.className='lb'+(f.logo?'':' tx');b.innerHTML=`${tkLogo(f.logo)}<div><p>${f.tag}</p><b${/\(/.test(f.title)?' class="lng"':''}>${f.title}</b></div>`;if(!calm)b.querySelector('b').animate([{opacity:0,transform:'translateY(50%)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'})};
 const add=()=>{if(highDue&&rail.firstChild){highDue=false;const d=document.createElement('div');d.className='it';d.n=HIGH;d.innerHTML=`<i class="mk">${PIN}</i>${FEED[HIGH].body()}`;return rail.append(d)}for(let k=0;k<FEED.length&&FEED[made%FEED.length].on?.()===false;k++)made++;const i=made++%FEED.length,d=document.createElement('div');d.className='it';d.n=i;d.innerHTML=`<i class="mk">${PIN}</i>${FEED[i].body()}`;rail.append(d)};
 /* move the first block out to the left, then hand over to the next one at the moment its pin reaches the box */
 const restartTicker=()=>{if(move){move.onfinish=null;move.cancel();move=null}rail.replaceChildren();made=at;crawl()};
@@ -1199,7 +1200,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='a8929a4750',CHECK=60000;
+const BUILD='d782643a38',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
