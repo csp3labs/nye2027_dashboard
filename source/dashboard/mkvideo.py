@@ -11,6 +11,7 @@ i=s.index('</style></head>');s=s[:i]+'''
 .vlk{display:flex;gap:calc(10*var(--u));margin-top:calc(12*var(--u))}.vlk[hidden],.mob .vlk{display:none}.vlk input{flex:1;min-width:0;height:calc(52*var(--u));padding:0 calc(18*var(--u));border:calc(2*var(--u)) solid var(--blue);border-radius:calc(26*var(--u));background:#0a1238;color:#fff;font:500 calc(22*var(--u)) 'Red Hat Display',sans-serif}
 .vlk input::placeholder{color:var(--soft);opacity:1}
 .drawer{overflow-y:auto}.vpick{margin-top:calc(12*var(--u))}.vpick:empty{display:none}.mob :is(#cam,#vl,.vpick){display:none}
+.video.bn{background:#040a20}.video.bn.fit video{object-fit:contain}
 /* phones: a button below the picture opens the live on Facebook, for phones on which Facebook's player does not start */
 .fbo{display:none}.mob .video.fbk{aspect-ratio:auto;height:calc(377*var(--u));padding-bottom:calc(80*var(--u))}.mob .video.fbk>:is(iframe,.fbv){height:calc(100% - 80*var(--u));border-radius:0}
 .mob .video.fbk .fbo{position:absolute;left:0;right:0;bottom:0;height:calc(80*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(12*var(--u));background:#1666e0;color:#fff;font-size:calc(29*var(--u));font-weight:700;text-decoration:none;z-index:2}.mob .video.fbk .fbo:active{background:#0f4fb4}.fbo svg{width:calc(28*var(--u))!important;height:calc(28*var(--u))!important}
@@ -25,7 +26,14 @@ sub("/* the dashboard as it looks at this moment,","""/* ============ LIVE VIDEO
    a reload, as long as the browser may use the camera without asking. A video that stops is tried again every 5 seconds. Other visitors never see a question. */
 /* VIDEO_LINK: a video that every visitor sees: a Facebook live (the address with /videos/ in it), a YouTube link, a direct .m3u8 or .mp4 address, or a viewing page that allows being shown inside another page. It is public here, so only a link that may be public.
    "Video link" in the menu shows a link on this screen only; it is kept in this browser. "Live video" (a camera) goes before both */
-const VIDEO_LINK='https://www.facebook.com/erljohnbidesece/videos/2312845052619301';
+const VIDEO_LINK='';
+/* BANNER: what the panel plays without a link and without a camera: the NYE 2027 motion graphics banner, a file beside the page, silent, over and over. When it cannot be
+   loaded the panel shows its placeholder. A browser that will not start it, or a device set to show less motion, gets the finished banner as a still picture */
+const BANNER='banner.mp4',BANNER_STILL=12;
+try{if(/facebook\\.com|fb\\.watch/i.test(localStorage.getItem('nye_video')||''))localStorage.removeItem('nye_video')}catch{} /* the Facebook live has ended (1 January 2027) */
+const bannerFit=()=>{const t=$('.video');t.classList.toggle('fit',Math.abs(t.clientWidth/t.clientHeight-16/9)>.25)};new ResizeObserver(bannerFit).observe($('.video'));
+const playBanner=()=>{const v=$('#vd'),tile=$('.video'),still=()=>{v.pause();v.currentTime=BANNER_STILL};v.onerror=()=>{v.onerror=null;v.removeAttribute('src');tile.classList.remove('bn');videoState('','Live video plays here');linkTry=setTimeout(showLink,60000)};
+ v.loop=true;v.muted=true;v.src=BANNER;tile.classList.add('bn');bannerFit();v.play().then(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)still()},()=>{if(v.getAttribute('src')===BANNER&&!v.error)still()});videoState('ok','');return true};
 const linkNow=()=>{try{return localStorage.getItem('nye_video')||VIDEO_LINK}catch{return VIDEO_LINK}};
 const frameOf=u=>{const y=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/))([\w-]{11})/.exec(u);return y?`https://www.youtube-nocookie.com/embed/${y[1]}?autoplay=1&mute=1&playsinline=1`:u};
 /* the address of a Facebook video as Facebook's player wants it; '' for a short link, which it does not take */
@@ -48,7 +56,7 @@ const fbShow=href=>{let ended=false;const tile=$('.video'),turn=++fbTurn,id='fb'
   /* a player that is there but does not start by itself, or does not report it: shown anyway, so that the visitor can press play */
   setTimeout(()=>{if(mine()&&!ended&&box.querySelector('iframe')&&!tile.classList.contains('link')){clearTimeout(linkTry);shown(true)}},FB_SHOW)},()=>{})};
 let linkTry=0;
-const showLink=()=>{clearTimeout(linkTry);const u=linkNow(),tile=$('.video'),v=$('#vd');fbTurn++;tile.querySelector('.fbv')?.remove();tile.querySelector('iframe')?.remove();tile.classList.remove('link','fbk');if(v.getAttribute('src')){v.onerror=null;v.removeAttribute('src');v.load();tile.classList.remove('on')}$('#vl').setAttribute('aria-pressed',!!u&&!VIDEO.want);if(VIDEO.want||!/^https:\/\//i.test(u))return false;
+const showLink=()=>{clearTimeout(linkTry);const u=linkNow(),tile=$('.video'),v=$('#vd');fbTurn++;tile.querySelector('.fbv')?.remove();tile.querySelector('iframe')?.remove();tile.classList.remove('link','fbk','bn');if(v.getAttribute('src')){v.onerror=null;v.removeAttribute('src');v.load();tile.classList.remove('on')}$('#vl').setAttribute('aria-pressed',!!u&&!VIDEO.want);if(VIDEO.want)return false;if(!u&&BANNER)return playBanner();if(!/^https:\/\//i.test(u))return false;
  if(/\.(m3u8|mp4|webm)(\?|#|$)/i.test(u)){const again=()=>{videoState('bad','The video cannot play. Trying again');linkTry=setTimeout(showLink,10000)};v.onerror=again;v.loop=/\.(mp4|webm)/i.test(u);v.src=u;v.play().then(()=>videoState('ok',''),()=>{});return true}
  const fb=fbUrl(u);if(fb!==null){if(!fb)return false;$('#fbo').href=fb;tile.classList.add('fbk');fbShow(fb);return true}
  const f=document.createElement('iframe');f.title='Live video';f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.src=frameOf(u);tile.insertBefore(f,v);videoState('ok','');tile.classList.remove('on');tile.classList.add('link');return true};
@@ -72,7 +80,7 @@ const video=on=>{VIDEO.want=on;if(on){showLink();startVideo(true)}else{VIDEO.nam
 setInterval(()=>{if(VIDEO.want&&!VIDEO.stream&&Date.now()>VIDEO.due)startVideo(false)},1000);
 if(VIDEO.name&&!mob()){VIDEO.want=true;setTimeout(()=>startVideo(false),0)}else setTimeout(showLink,0);
 /* the dashboard as it looks at this moment,""")
-sub("if(e.tagName==='INPUT')twin[i].setAttribute('value',e.value)});","if(e.tagName==='INPUT')twin[i].setAttribute('value',e.value);if(e.tagName==='VIDEO'&&e.videoWidth&&VIDEO.stream){const c=document.createElement('canvas'),p=document.createElement('img');c.width=e.videoWidth;c.height=e.videoHeight;c.getContext('2d').drawImage(e,0,0);p.src=c.toDataURL('image/jpeg',.9);p.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit';twin[i].replaceWith(p)}});")
+sub("if(e.tagName==='INPUT')twin[i].setAttribute('value',e.value)});","if(e.tagName==='INPUT')twin[i].setAttribute('value',e.value);if(e.tagName==='VIDEO'&&e.videoWidth&&(VIDEO.stream||e.getAttribute('src')===BANNER&&/^http/.test(location.protocol))){const c=document.createElement('canvas'),p=document.createElement('img');c.width=e.videoWidth;c.height=e.videoHeight;c.getContext('2d').drawImage(e,0,0);p.src=c.toDataURL('image/jpeg',.9);p.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit';twin[i].replaceWith(p)}});")
 sub("else if(b.id==='xls')exportSheet();","else if(b.id==='cam')video(!VIDEO.want);else if(b.id==='vl'){const k=$('#vk');k.hidden=!k.hidden;if(!k.hidden){$('#vi').value=linkNow();$('#vs').textContent='Show';$('#vi').focus()}}else if(b.id==='vs'){const u=$('#vi').value.trim();if(u&&!/^https:\/\/\S+$/i.test(u))toast('The link must start with https://',6000);else if(fbUrl(u)==='')toast('Open the video on Facebook and copy the address that has /videos/ in it.',8000);else{try{u?localStorage.setItem('nye_video',u):localStorage.removeItem('nye_video')}catch{}$('#vk').hidden=true;if(VIDEO.want)video(false);else if(!showLink())videoState('','Live video plays here')}}else if(b.dataset.cam){VIDEO.name=b.dataset.cam;VIDEO.want=true;startVideo(true)}else if(b.id==='xls')exportSheet();")
 sub("copy.querySelectorAll('script,.drawer,.toast,.cards,.hb')","copy.querySelectorAll('script,.drawer,.toast,.cards,.hb,.video iframe,.fbv')")
 b=re.search(r"const BUILD='([^']+)'",s)[1];s=s.replace(b,hashlib.sha256(s.encode()).hexdigest()[:10])

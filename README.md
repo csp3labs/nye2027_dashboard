@@ -33,6 +33,7 @@ The dashboard reads the field test results and the live chat from two Google She
 | `TRAFFIC_SHEET`, `TF_START` | `source/dashboard/mktsheet.py` | Where the 4 charts get the area totals: the "Totals" tab of a shared sheet; until that has been read, the file `totals.csv` (area totals only: no region rows, no site or cell names). Zeros and incomplete steps are left out (`PARTIAL`). `TF_START` is when the event data begins (December 31, 9 AM): once the sheet has data from then on, all earlier data is ignored and "Trial data" disappears by itself |
 | `DROP`, `HISTORY`, `THEMES` | `source/dashboard/mkinsight.py` | The ticker's insights from the totals sheet: users and traffic of each area, peaks and new highs (during the event since `TF_START`, also past midnight), and the busiest site (tab "Top"). Zeros and sudden drops are never told |
 | `sites.json` | `source/dashboard/mksites.py` | The event sites that pop up on the map at a test point (COW, scaffold, macro and so on). Positions are in metres and approximate, by type only: no site names |
+| `BANNER` | `source/dashboard/mkvideo.py` | The motion graphics banner that the video panel plays while `VIDEO_LINK` is empty and no camera is chosen: `banner.mp4`, beside `index.html` |
 | `VIDEO_LINK` | `source/dashboard/mkvideo.py` | A public video link that every visitor sees in the video panel. Empty: the panel only shows what is chosen in the menu of that computer (Live video for a camera or a virtual camera, Video link for a pasted link). For a Facebook live use the address with `/videos/` in it; the video must be public |
 | `FIRST_WAIT` | `source/dashboard/mkfirst.py` | From midnight to the end of January 1 (Philippine time), whoever opens the dashboard sees the celebration first, once per tab, with a Skip button. Not on screens that refresh themselves, and not when the launch page opens the dashboard. If the celebration has not loaded after this many milliseconds, the dashboard shows. "Celebration page" in the menu plays it at any time |
 | `UNIT` | `source/dashboard/mkaxis.py` | The words under the chart names (what the side axis counts). The step also draws the axes and puts 4G above 5G |
@@ -54,7 +55,7 @@ Edit the files in `source/`, not the finished pages, then rebuild. This needs Py
 cd source
 npm install
 pip install -r requirements.txt
-bash build.sh 97
+bash build.sh 98
 ```
 
 The number is the dashboard's new version number. The new pages go to `source/out/`. Check them there, then copy them over the three pages in the top folder and commit.
