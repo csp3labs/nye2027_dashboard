@@ -533,7 +533,7 @@ const PT={"bgc":[[21.93,35.98],[56.16,19.81],[41.83,53.61]],"moa":[[30.85,16.51]
 const spot=(l,[x,y],on,name)=>`<button class="pt" data-l="${l}" aria-label="${name||LOCS[l]}" aria-pressed="${on}" style="left:${x}%;top:${y}%;--tx:${x<15?'-14%':x<34?'-28%':x>85?'-84%':x>66?'-72%':'-50%'}">${name===''?'':`<span>${name||twoLines(LOCS[l])}</span>`}</button>`;
 const overview=a=>`<div class="ov"><div class="in">${AREAS.map(([n,ls],i)=>spot(ls[0],PT.all[i],i===a,n)).join('')}</div></div>`;
 /* CAM: where each area's close-up was taken from (metres from the centre of the flat city, heading, tilt, distance). SPOTS: its pins, from the centre of the picture */
-const CAM=[{"x": 3556, "y": 390, "h": 0, "t": 50, "d": 1000}, {"x": -3739, "y": -1380, "h": 0, "t": 50, "d": 1500}, {"x": 981, "y": 968, "h": 0, "t": 50, "d": 1150}],SPOTS=[[[-26.2, -49.2], [149.1, -11.1], [-136.9, 32.2], [305.4, 191.5]], [[-71.5, -98.9], [-77.0, 143.5], [-67.6, -2.5]], [[36.3, 154.7], [-43.0, -128.9]]],MARKS=[[["Globe Tower", 223.6, -247.4]], [["SM Mall of Asia", 87.5, 85.5]], []],FOCAL=1252.8,WIDE=.45,FLY=4400,PAN=2400; /* FLY: between areas, PAN: between spots of one area, in milliseconds */
+const CAM=[{"x": 3556, "y": 390, "h": 0, "t": 50, "d": 1000}, {"x": -3739, "y": -1380, "h": 0, "t": 50, "d": 1500}, {"x": 981, "y": 968, "h": 0, "t": 50, "d": 1150}],SPOTS=[[[-26.2, -49.2], [149.1, -11.1], [-136.9, 32.2], [305.4, 191.5]], [[-71.5, -98.9], [-77.0, 143.5], [-67.6, -2.5]], [[36.3, 154.7], [-283.0, -38.2]]],MARKS=[[["Globe Tower", 223.6, -247.4]], [["SM Mall of Asia", 87.5, 85.5]], []],FOCAL=1252.8,WIDE=.45,FLY=4400,PAN=2400; /* FLY: between areas, PAN: between spots of one area, in milliseconds */
 const mapEl=document.querySelector('#map'),plane=mapEl.querySelector('.plane'),close=[...mapEl.querySelectorAll('.cl')],needle=mapEl.querySelector('.n g');
 close.forEach((c,a)=>{c.insertAdjacentHTML('beforeend',AREAS[a][1].map((l,i)=>spot(l,[(SPOTS[a][i][0]/8+50),(SPOTS[a][i][1]/10.6+50)],false).replace('<span>','<i></i><i></i><span>')).join('')+MARKS[a].map(([n,x,y])=>`<div class="lm" style="left:${x/8+50}%;top:${y/10.6+50}%"><span><svg viewBox="0 0 20 22" aria-hidden="true"><path fill="#9cc3ff" fill-rule="evenodd" d="M2 22V2h10v6h6v14h-6v-4H9v4zM5 5v2h1.500V5zM8 5v2h1.500V5zM5 9.500v2h1.500v-2zM8 9.500v2h1.500v-2zM5 14v2h1.500v-2zM8 14v2h1.500v-2zM14 11v2h1.500v-2zM14 15v2h1.500v-2z"/></svg>${n}</span></div>`).join(''))});
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-(2-2*t)**3/2},soft=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -709,7 +709,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 92, Dec 31, 2026, 3:17 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 93, Dec 31, 2026, 5:00 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -1234,7 +1234,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='95041e6f8f',CHECK=60000;
+const BUILD='37b7eeaefb',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
