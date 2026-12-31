@@ -709,7 +709,7 @@ let synced=false;
    RESULTS_SHEET: the response sheet of the test form. "Go to GSheet" opens it. It must be shared as "Anyone with the link: Viewer".
    It is read every READ milliseconds. The columns are found by their names in the first row, so their order may change.
    Until the first result is in the sheet, the page shows samples and says so. After LATE without a good read the time turns red. */
-const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 93, Dec 31, 2026, 5:00 PM';
+const RESULTS_SHEET='https://docs.google.com/spreadsheets/d/1nOLdspv1gXh3Tn4KOauICSiBsgAyEQvpBkvr7W_XnpA/edit?gid=1948710325#gid=1948710325',READ=15000,LATE=300000,VERSION='Version 94, Dec 31, 2026, 6:10 PM';
 const LINK={good:0,failed:false,skipped:0,video:''}; /* video: set to 'ok' while the stream plays, 'bad' when it stops */
 /* ============ SAMPLE MODE ============
    Until SAMPLE_UNTIL every screen shows made-up tests, marked "Sample data", and the results sheet stays as it is. A result sent from REAL_FROM on takes the
@@ -1117,7 +1117,7 @@ const exportSheet=()=>{const day=new Intl.DateTimeFormat('sv-SE',{dateStyle:'sho
    a reload, as long as the browser may use the camera without asking. A video that stops is tried again every 5 seconds. Other visitors never see a question. */
 /* VIDEO_LINK: a video that every visitor sees: a Facebook live (the address with /videos/ in it), a YouTube link, a direct .m3u8 or .mp4 address, or a viewing page that allows being shown inside another page. It is public here, so only a link that may be public.
    "Video link" in the menu shows a link on this screen only; it is kept in this browser. "Live video" (a camera) goes before both */
-const VIDEO_LINK='https://www.facebook.com/erljohnbidesece/videos/1737595771220744';
+const VIDEO_LINK='https://www.facebook.com/erljohnbidesece/videos/2312845052619301';
 const linkNow=()=>{try{return localStorage.getItem('nye_video')||VIDEO_LINK}catch{return VIDEO_LINK}};
 const frameOf=u=>{const y=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/))([\w-]{11})/.exec(u);return y?`https://www.youtube-nocookie.com/embed/${y[1]}?autoplay=1&mute=1&playsinline=1`:u};
 /* the address of a Facebook video as Facebook's player wants it; '' for a short link, which it does not take */
@@ -1234,7 +1234,7 @@ if(typeof BACK.draft==='string')$('#ctt').value=BACK.draft;if(BACK.name)$('#ctn'
 /* ============ NEW VERSIONS ============
    A hosted page looks for a newer copy of itself every CHECK milliseconds and reloads when the page has changed.
    Nothing to set up: publishing a new index.html is enough. It is off for a page opened as a file or shown inside another page, except our own launch page. */
-const BUILD='37b7eeaefb',CHECK=60000;
+const BUILD='7c3060df76',CHECK=60000;
 if(/^https?:$/.test(location.protocol)&&OWN){
  let mark=null,base=null,typed=0,due='';
  const bare=()=>{const u=new URL(location.href);u.searchParams.delete('v');u.hash='';return u},fresh=()=>{const u=bare();u.searchParams.set('_',Date.now());return u.href},wait=ms=>new Promise(r=>setTimeout(r,ms));
